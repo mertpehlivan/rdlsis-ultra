@@ -1,0 +1,16 @@
+{
+  "name": "@rdlultra/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UI message catalogues (tr, en, az), academic glossary and the catalogue validator.",
+  "exports": {
+    "./messages/tr.json": "./messages/tr.json",
+    "./messages/en.json": "./messages/en.json",
+    "./messages/az.json": "./messages/az.json",
+    "./glossary.json": "./glossary.json"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs"
+  }
+}

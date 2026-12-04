@@ -1,0 +1,378 @@
+{
+  "code": "index",
+  "name": {
+    "tr": "Dizin",
+    "en": "Index",
+    "az": "İndeks"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "wos:sci",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Science Citation Index (SCI)",
+        "en": "Science Citation Index (SCI)",
+        "az": "Science Citation Index (SCI)"
+      },
+      "meta": {
+        "wosCore": true,
+        "legacy": true
+      }
+    },
+    {
+      "code": "wos:ic",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Index Chemicus (IC)",
+        "en": "Index Chemicus (IC)",
+        "az": "Index Chemicus (IC)"
+      },
+      "meta": {
+        "wosCore": true
+      }
+    },
+    {
+      "code": "wos:ccr",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Current Chemical Reactions (CCR-EXPANDED)",
+        "en": "Current Chemical Reactions (CCR-EXPANDED)",
+        "az": "Current Chemical Reactions (CCR-EXPANDED)"
+      },
+      "meta": {
+        "wosCore": true
+      }
+    },
+    {
+      "code": "core:art_index",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Art Index",
+        "en": "Art Index",
+        "az": "Art Index"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:base",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "BASE",
+        "en": "BASE",
+        "az": "BASE"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:biosis",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "BIOSIS",
+        "en": "BIOSIS",
+        "az": "BIOSIS"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:chemical_abstracts",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Chemical Abstracts Core",
+        "en": "Chemical Abstracts Core",
+        "az": "Chemical Abstracts Core"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:compendex",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Compendex",
+        "en": "Compendex",
+        "az": "Compendex"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:computer_applied_sciences",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Computer and Applied Sciences",
+        "en": "Computer and Applied Sciences",
+        "az": "Computer and Applied Sciences"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:doaj",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "Directory of Open Access Journals (DOAJ)",
+        "en": "Directory of Open Access Journals (DOAJ)",
+        "az": "Directory of Open Access Journals (DOAJ)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:eric",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Education Resources Information Center (ERIC)",
+        "en": "Education Resources Information Center (ERIC)",
+        "az": "Education Resources Information Center (ERIC)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ebsco",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "EBSCO",
+        "en": "EBSCO",
+        "az": "EBSCO"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:education_abstracts",
+      "sortOrder": 130,
+      "labels": {
+        "tr": "Education Abstracts",
+        "en": "Education Abstracts",
+        "az": "Education Abstracts"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:environment_index",
+      "sortOrder": 140,
+      "labels": {
+        "tr": "Environment Index",
+        "en": "Environment Index",
+        "az": "Environment Index"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:film_literature_index",
+      "sortOrder": 150,
+      "labels": {
+        "tr": "Film and Literature Index",
+        "en": "Film and Literature Index",
+        "az": "Film and Literature Index"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:historical_abstracts",
+      "sortOrder": 160,
+      "labels": {
+        "tr": "Historical Abstracts",
+        "en": "Historical Abstracts",
+        "az": "Historical Abstracts"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ista",
+      "sortOrder": 170,
+      "labels": {
+        "tr": "Information Science and Technology Abstracts",
+        "en": "Information Science and Technology Abstracts",
+        "az": "Information Science and Technology Abstracts"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ijifactor",
+      "sortOrder": 180,
+      "labels": {
+        "tr": "IJIFACTOR",
+        "en": "IJIFACTOR",
+        "az": "IJIFACTOR"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:index_copernicus",
+      "sortOrder": 190,
+      "labels": {
+        "tr": "Index Copernicus",
+        "en": "Index Copernicus",
+        "az": "Index Copernicus"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:geobase",
+      "sortOrder": 200,
+      "labels": {
+        "tr": "GeoBase",
+        "en": "GeoBase",
+        "az": "GeoBase"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:inspec",
+      "sortOrder": 210,
+      "labels": {
+        "tr": "INSPEC",
+        "en": "INSPEC",
+        "az": "INSPEC"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:isi_indexing",
+      "sortOrder": 220,
+      "labels": {
+        "tr": "ISI Indexing",
+        "en": "ISI Indexing",
+        "az": "ISI Indexing"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:mathscinet",
+      "sortOrder": 230,
+      "labels": {
+        "tr": "MathSciNet",
+        "en": "MathSciNet",
+        "az": "MathSciNet"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:medline",
+      "sortOrder": 240,
+      "labels": {
+        "tr": "MEDLINE",
+        "en": "MEDLINE",
+        "az": "MEDLINE"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:music_index",
+      "sortOrder": 250,
+      "labels": {
+        "tr": "Music Index",
+        "en": "Music Index",
+        "az": "Music Index"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:oaji",
+      "sortOrder": 260,
+      "labels": {
+        "tr": "OAJI",
+        "en": "OAJI",
+        "az": "OAJI"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:open_j_gate",
+      "sortOrder": 270,
+      "labels": {
+        "tr": "Open J-Gate",
+        "en": "Open J-Gate",
+        "az": "Open J-Gate"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:public_affairs_index",
+      "sortOrder": 280,
+      "labels": {
+        "tr": "Public Affairs Index",
+        "en": "Public Affairs Index",
+        "az": "Public Affairs Index"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:research_alert",
+      "sortOrder": 290,
+      "labels": {
+        "tr": "Research Alert",
+        "en": "Research Alert",
+        "az": "Research Alert"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:researchbib",
+      "sortOrder": 300,
+      "labels": {
+        "tr": "ResearchBib",
+        "en": "ResearchBib",
+        "az": "ResearchBib"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:scopemed",
+      "sortOrder": 310,
+      "labels": {
+        "tr": "ScopeMed",
+        "en": "ScopeMed",
+        "az": "ScopeMed"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:scimagojr",
+      "sortOrder": 320,
+      "labels": {
+        "tr": "SCImago Journal Rank (SJR)",
+        "en": "SCImago Journal Rank (SJR)",
+        "az": "SCImago Journal Rank (SJR)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:sportdiscus",
+      "sortOrder": 330,
+      "labels": {
+        "tr": "SPORTDiscus",
+        "en": "SPORTDiscus",
+        "az": "SPORTDiscus"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ulrichs",
+      "sortOrder": 340,
+      "labels": {
+        "tr": "Ulrich's Periodicals Directory",
+        "en": "Ulrich's Periodicals Directory",
+        "az": "Ulrich's Periodicals Directory"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:snip",
+      "sortOrder": 350,
+      "labels": {
+        "tr": "SNIP",
+        "en": "SNIP",
+        "az": "SNIP"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other_index",
+      "sortOrder": 360,
+      "labels": {
+        "tr": "Diğer dizin",
+        "en": "Other index",
+        "az": "Digər indeks"
+      },
+      "meta": {}
+    }
+  ]
+}

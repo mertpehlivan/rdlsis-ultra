@@ -1,0 +1,476 @@
+name: Release
+
+# Signed release pipeline (K29, docs/spec/kurulum-yonetimi.md §6; infra/release/README.md):
+# CI gate → multi-arch images pushed by digest (SBOM + provenance) → index → cosign signatures → signed release
+# manifest (rdlultra.release/v1, consumed by infra/install/install.sh) → offline bundles → GitHub Release.
+#
+# Configuration (Settings → Secrets and variables → Actions; secrets preferably in the `release` environment):
+#   secrets COSIGN_PRIVATE_KEY, COSIGN_PASSWORD   release key pair (cosign generate-key-pair) — required
+#   secrets REGISTRY_USERNAME, REGISTRY_PASSWORD  only for a registry other than ghcr.io (GHCR uses GITHUB_TOKEN)
+#   vars RELEASE_IMAGE_PREFIX   image name prefix, default ghcr.io/<owner>/rdlultra- (→ …/rdlultra-api, …)
+#   vars RELEASE_ARM64_RUNNER   arm64 runner label, default ubuntu-24.04-arm (ubuntu-24.04 = QEMU emulation)
+#   vars RELEASE_COSIGN_TLOG    true (default): record signatures in the public Rekor log; false: private pipeline
+#   vars RELEASE_KEYLESS        true: add a keyless (GitHub OIDC) signature next to the key-based one
+#   vars COSIGN_PUBLIC_KEY      optional PEM; the private key must match it (as must infra/release/cosign.pub)
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, e.g. v1.4.0
+        required: true
+        type: string
+      channel:
+        description: Release channel
+        required: true
+        type: choice
+        options: [stable, lts]
+        default: stable
+      min_from:
+        description: minFromVersion override (X.Y.Z); needed for X.0.0 unless CHANGELOG/<version>.min-from exists
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  # must equal COSIGN_VERSION in infra/install/install.sh (checked in `prepare`)
+  COSIGN_RELEASE: v3.1.4
+
+jobs:
+  prepare:
+    name: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+      channel: ${{ steps.v.outputs.channel }}
+      min_from: ${{ steps.v.outputs.min_from }}
+      prefix: ${{ steps.v.outputs.prefix }}
+      registry: ${{ steps.v.outputs.registry }}
+      tlog: ${{ steps.v.outputs.tlog }}
+      commit: ${{ steps.v.outputs.commit }}
+      postgres_image: ${{ steps.third.outputs.postgres_image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0 # tags and the default branch, for the ancestry check
+          persist-credentials: false
+      - name: Validate version, channel, notes and configuration
+        id: v
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          CHANNEL: ${{ inputs.channel || 'stable' }}
+          MIN_FROM: ${{ inputs.min_from }}
+          PREFIX_VAR: ${{ vars.RELEASE_IMAGE_PREFIX }}
+          TLOG_VAR: ${{ vars.RELEASE_COSIGN_TLOG }}
+          OWNER: ${{ github.repository_owner }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          . infra/release/lib.sh
+          if [[ "$TAG" != v* ]] || ! is_semver "${TAG#v}"; then die "tag '$TAG' is not vX.Y.Z (install.sh only accepts X.Y.Z versions)"; fi
+          version=${TAG#v}
+          commit=$(git rev-parse HEAD)
+          [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$commit" ]] || die "checked-out commit is not $TAG"
+          git merge-base --is-ancestor "$commit" "origin/$DEFAULT_BRANCH" || die "$TAG is not on $DEFAULT_BRANCH"
+          [[ "$(install_const COSIGN_VERSION)" == "$COSIGN_RELEASE" ]] || die "COSIGN_RELEASE ($COSIGN_RELEASE) differs from install.sh COSIGN_VERSION"
+          is_channel "$CHANNEL" || die "channel must be stable or lts"
+          for l in tr en az; do [[ -s "CHANGELOG/$version.$l.md" ]] || die "missing release notes CHANGELOG/$version.$l.md"; done
+          if [[ -z "$MIN_FROM" && -s "CHANGELOG/$version.min-from" ]]; then MIN_FROM=$(tr -d '[:space:]' < "CHANGELOG/$version.min-from"); fi
+          [[ -n "$MIN_FROM" ]] || MIN_FROM=$(default_min_from "$version") || die "$version starts a major: set the min_from input or CHANGELOG/$version.min-from"
+          if ! is_semver "$MIN_FROM" || [[ "$(semver_cmp "$MIN_FROM" "$version")" != -1 ]]; then die "minFromVersion $MIN_FROM must be X.Y.Z below $version"; fi
+          prefix=${PREFIX_VAR:-ghcr.io/${OWNER,,}/rdlultra-}
+          [[ "$prefix" =~ ^[a-z0-9.-]+(:[0-9]+)?/[a-z0-9._/-]*$ ]] || die "RELEASE_IMAGE_PREFIX '$prefix' is not a lowercase REGISTRY/PATH prefix"
+          tlog=${TLOG_VAR:-true}
+          [[ "$tlog" == true || "$tlog" == false ]] || die "RELEASE_COSIGN_TLOG must be true or false"
+          {
+            echo "tag=$TAG"; echo "version=$version"; echo "channel=$CHANNEL"; echo "min_from=$MIN_FROM"
+            echo "prefix=$prefix"; echo "registry=${prefix%%/*}"; echo "tlog=$tlog"; echo "commit=$commit"
+          } >> "$GITHUB_OUTPUT"
+          echo "RDL Ultra $version ($CHANNEL, minFromVersion $MIN_FROM) → ${prefix}{api,web,agent,backup}, tlog=$tlog" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pin third-party images (compose.prod.yaml defaults → digests)
+        id: third
+        run: |
+          set -euo pipefail
+          infra/release/resolve-third-party.sh -o third-party.json
+          echo "postgres_image=$(jq -r '.postgres.ref + ":" + .postgres.sourceTag + "@" + .postgres.digest' third-party.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: third-party
+          path: third-party.json
+          retention-days: 7
+
+  ci:
+    name: CI gate
+    needs: prepare
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.prepare.outputs.tag }}
+
+  build:
+    name: build ${{ matrix.image }} (${{ matrix.arch }})
+    needs: [prepare, ci]
+    runs-on: ${{ matrix.arch == 'arm64' && (vars.RELEASE_ARM64_RUNNER || 'ubuntu-24.04-arm') || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        image: [api, web, agent, backup]
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - name: QEMU (only when the runner is not ${{ matrix.arch }})
+        if: (matrix.arch == 'arm64' && runner.arch != 'ARM64') || (matrix.arch == 'amd64' && runner.arch != 'X64')
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ needs.prepare.outputs.registry }}
+          username: ${{ secrets.REGISTRY_USERNAME || github.actor }}
+          password: ${{ secrets.REGISTRY_PASSWORD || secrets.GITHUB_TOKEN }}
+      - name: Build and push by digest (SBOM + provenance)
+        env:
+          IMAGE: ${{ matrix.image }}
+          ARCH: ${{ matrix.arch }}
+          PREFIX: ${{ needs.prepare.outputs.prefix }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+          POSTGRES_IMAGE: ${{ needs.prepare.outputs.postgres_image }}
+        run: |
+          set -euo pipefail
+          extra=()
+          # the backup image is built on exactly the postgres digest the manifest pins
+          [[ "$IMAGE" != backup ]] || extra=(--build-arg "POSTGRES_IMAGE=$POSTGRES_IMAGE")
+          mkdir -p digests
+          infra/release/build-image.sh --name "$IMAGE" --platform "linux/$ARCH" --repo "$PREFIX$IMAGE" \
+            --version "$VERSION" --revision "$COMMIT" --source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            "${extra[@]}" --digest-out "digests/$IMAGE-$ARCH"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.image }}-${{ matrix.arch }}
+          path: digests/${{ matrix.image }}-${{ matrix.arch }}
+          retention-days: 7
+
+  sign:
+    name: index, sign, manifest
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_RELEASE }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ needs.prepare.outputs.registry }}
+          username: ${{ secrets.REGISTRY_USERNAME || github.actor }}
+          password: ${{ secrets.REGISTRY_PASSWORD || secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: third-party
+      - name: Release public key (derived from the private key, cross-checked)
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          COSIGN_PUBLIC_KEY: ${{ vars.COSIGN_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "$COSIGN_PRIVATE_KEY" ]] || { echo "::error::secret COSIGN_PRIVATE_KEY is not set"; exit 1; }
+          mkdir -p dist
+          cosign public-key --key env://COSIGN_PRIVATE_KEY > dist/cosign.pub
+          if [[ -n "$COSIGN_PUBLIC_KEY" ]] && ! diff -q <(printf '%s\n' "$COSIGN_PUBLIC_KEY") dist/cosign.pub >/dev/null; then
+            echo "::error::COSIGN_PRIVATE_KEY does not belong to vars.COSIGN_PUBLIC_KEY"; exit 1
+          fi
+          if [[ -f infra/release/cosign.pub ]] && ! diff -q infra/release/cosign.pub dist/cosign.pub >/dev/null; then
+            echo "::error::COSIGN_PRIVATE_KEY does not belong to infra/release/cosign.pub"; exit 1
+          fi
+          echo "release key sha256 $(sha256sum dist/cosign.pub | cut -c1-64)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Multi-arch indexes
+        env:
+          PREFIX: ${{ needs.prepare.outputs.prefix }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          for name in api web agent backup; do
+            d=$(infra/release/merge-image.sh --repo "$PREFIX$name" --version "$VERSION" \
+                  --digest "$(cat "digests/$name-amd64")" --digest "$(cat "digests/$name-arm64")")
+            echo "$name=$PREFIX$name@$d" | tee -a images.env
+          done
+      - name: Sign images (release key)
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: |
+          set -euo pipefail
+          mapfile -t refs < <(cut -d= -f2- images.env)
+          infra/release/sign-image.sh --tlog "$TLOG" "${refs[@]}"
+      - name: Installer with embedded public key
+        run: infra/release/embed-pubkey.sh --key dist/cosign.pub --out dist/install.sh
+      - name: Release manifest
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
+          MIN_FROM: ${{ needs.prepare.outputs.min_from }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r line; do args+=(--image "$line"); done < images.env
+          infra/release/make-manifest.sh --version "$VERSION" --channel "$CHANNEL" --min-from "$MIN_FROM" \
+            "${args[@]}" --third-party third-party.json --public-key dist/cosign.pub --tlog "$TLOG" \
+            --installer dist/install.sh --source-repository "$GITHUB_REPOSITORY" --source-commit "$COMMIT" \
+            --source-tag "$TAG" --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            -o dist/release.json
+      - name: Sign manifest
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: infra/release/sign-manifest.sh --tlog "$TLOG" dist/release.json
+      - name: Verify like install.sh (manifest, every image signature, third-party digests)
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: |
+          set -euo pipefail
+          flags=(); [[ "$TLOG" == true ]] || flags=(--ignore-tlog)
+          infra/release/verify-release.sh --installer dist/install.sh --key dist/cosign.pub \
+            --manifest dist/release.json --version "$VERSION" --check-third-party "${flags[@]}"
+      - name: SBOM + provenance export, release site
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p attestations
+          while IFS='=' read -r name ref; do
+            docker buildx imagetools inspect "$ref" --format '{{ json .SBOM }}' > "attestations/rdlultra-$name.sbom.spdx.json"
+            docker buildx imagetools inspect "$ref" --format '{{ json .Provenance }}' > "attestations/rdlultra-$name.provenance.json"
+          done < images.env
+          tar -czf "dist/rdlultra-$VERSION-attestations.tar.gz" attestations
+          infra/release/stage-site.sh --manifest dist/release.json --installer dist/install.sh --pub dist/cosign.pub --out site
+          tar -czf "dist/rdlultra-$VERSION-release-site.tar.gz" -C site .
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-dist
+          path: dist/
+          retention-days: 30
+
+  keyless:
+    name: keyless signatures (optional)
+    if: vars.RELEASE_KEYLESS == 'true'
+    needs: [prepare, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # Fulcio certificate for this workflow's identity
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_RELEASE }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ needs.prepare.outputs.registry }}
+          username: ${{ secrets.REGISTRY_USERNAME || github.actor }}
+          password: ${{ secrets.REGISTRY_PASSWORD || secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: dist
+      - name: cosign sign (keyless) + verify identity
+        run: |
+          set -euo pipefail
+          for ref in $(jq -r '.images[] | .ref + "@" + .digest' dist/release.json); do
+            cosign sign --yes "$ref"
+            cosign verify "$ref" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-identity-regexp "^$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/\.github/workflows/release\.yml@" >/dev/null
+          done
+
+  bundle:
+    name: offline bundle (${{ matrix.arch }})
+    needs: [prepare, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: true
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - name: Free disk space and enable the containerd image store
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          cfg=/etc/docker/daemon.json
+          current=$(sudo cat "$cfg" 2>/dev/null || echo '{}')
+          jq '.features = ((.features // {}) + {"containerd-snapshotter": true})' <<< "$current" | sudo tee "$cfg" >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .DriverStatus}}'
+          df -h /
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_RELEASE }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ needs.prepare.outputs.registry }}
+          username: ${{ secrets.REGISTRY_USERNAME || github.actor }}
+          password: ${{ secrets.REGISTRY_PASSWORD || secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: dist
+      - name: Build bundle
+        env:
+          ARCH: ${{ matrix.arch }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$TLOG" == true ]]; then
+            # Sigstore trusted root, so cosign can check the transparency-log proof on an air-gapped host
+            cosign initialize >/dev/null
+            root=$(find "$HOME/.sigstore" -name trusted_root.json | head -n1)
+            [[ -s "$root" ]] || { echo "::error::no trusted_root.json after cosign initialize"; exit 1; }
+            args=(--trusted-root "$root")
+          fi
+          infra/release/make-offline-bundle.sh --manifest dist/release.json --arch "$ARCH" --out-dir bundles "${args[@]}"
+      - name: Verify bundle like install.sh (docker load + image ids)
+        env:
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: |
+          set -euo pipefail
+          flags=(); [[ "$TLOG" == true ]] || flags=(--ignore-tlog)
+          for b in bundles/*.tar.gz; do
+            infra/release/verify-release.sh --installer dist/install.sh --offline-bundle "$b" --load "${flags[@]}"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle-${{ matrix.arch }}
+          path: bundles/rdlultra-*
+          compression-level: 0 # already gzip-compressed
+          retention-days: 7
+
+  release:
+    name: GitHub Release
+    needs: [prepare, sign, keyless, bundle]
+    if: >-
+      always() && needs.sign.result == 'success' && needs.bundle.result == 'success'
+      && (needs.keyless.result == 'success' || needs.keyless.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_RELEASE }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: bundle-*
+          path: assets
+          merge-multiple: true
+      - name: Checksums (signed)
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+        run: |
+          set -euo pipefail
+          (cd assets && rm -f SHA256SUMS SHA256SUMS.sigstore.json && sha256sum -- * > SHA256SUMS)
+          infra/release/sign-manifest.sh --tlog "$TLOG" assets/SHA256SUMS
+          flags=(); [[ "$TLOG" == true ]] || flags=(--ignore-tlog)
+          infra/release/verify-release.sh --installer assets/install.sh --checksums assets/SHA256SUMS "${flags[@]}"
+      - name: Release notes (tr / en / az)
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
+          MIN_FROM: ${{ needs.prepare.outputs.min_from }}
+        run: |
+          set -euo pipefail
+          {
+            echo "**Channel:** \`$CHANNEL\` · **Upgrade from:** $MIN_FROM or later (N-1 rule)"
+            echo
+            for l in tr en az; do
+              case $l in tr) echo "## Türkçe" ;; en) echo "## English" ;; az) echo "## Azərbaycanca" ;; esac
+              echo; cat "CHANGELOG/$VERSION.$l.md"; echo
+            done
+            echo "## Verification"
+            echo
+            echo '```sh'
+            echo "sha256sum -c install.sh.sha256"
+            echo "infra/release/verify-release.sh --installer install.sh --manifest release.json   # from a checkout of this tag"
+            echo '```'
+            echo
+            echo "Release key sha256: \`$(sha256sum assets/cosign.pub | cut -c1-64)\`"
+          } > notes.md
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find assets -maxdepth 1 -type f | sort)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" --clobber "${files[@]}"
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            latest=true; [[ "$CHANNEL" == stable ]] || latest=false
+            gh release create "$TAG" --verify-tag --title "RDL Ultra $VERSION" --notes-file notes.md \
+              --latest="$latest" "${files[@]}"
+          fi

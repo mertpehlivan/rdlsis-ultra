@@ -1,0 +1,83 @@
+{
+  "code": "publication_type",
+  "name": {
+    "tr": "Eser türü",
+    "en": "Type of work",
+    "az": "Əsərin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:bulletin",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Bülten",
+        "en": "Bulletin",
+        "az": "Bülleten"
+      },
+      "meta": {
+        "coar": "http://purl.org/coar/resource_type/c_1843"
+      }
+    },
+    {
+      "code": "core:test_report",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Şirket test raporu",
+        "en": "Company test report",
+        "az": "Şirkət sınaq hesabatı"
+      },
+      "meta": {
+        "coar": "http://purl.org/coar/resource_type/c_93fc"
+      }
+    },
+    {
+      "code": "core:expert_report",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Uzmanlık raporu",
+        "en": "Expert report",
+        "az": "Ekspert rəyi"
+      },
+      "meta": {
+        "coar": "http://purl.org/coar/resource_type/c_93fc"
+      }
+    },
+    {
+      "code": "core:expert_witness_report",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Bilirkişi raporu",
+        "en": "Expert witness report",
+        "az": "Məhkəmə-ekspert rəyi"
+      },
+      "meta": {
+        "coar": "http://purl.org/coar/resource_type/c_93fc"
+      }
+    },
+    {
+      "code": "core:encyclopedia",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Ansiklopedi",
+        "en": "Encyclopaedia",
+        "az": "Ensiklopediya"
+      },
+      "meta": {
+        "coar": "http://purl.org/coar/resource_type/c_2f33"
+      }
+    },
+    {
+      "code": "core:teaching_material",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Ders kitabı / ders notu",
+        "en": "Teaching material",
+        "az": "Dərs vəsaiti / mühazirə mətni"
+      },
+      "meta": {
+        "coar": "http://purl.org/coar/resource_type/c_e059"
+      }
+    }
+  ]
+}

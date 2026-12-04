@@ -1,0 +1,71 @@
+{
+  "code": "social_contribution_type",
+  "name": {
+    "tr": "Faaliyet türü",
+    "en": "Type of activity",
+    "az": "Fəaliyyətin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:public_lecture",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Halka açık ders",
+        "en": "Public lecture",
+        "az": "Açıq mühazirə"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:community_service",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Topluma hizmet",
+        "en": "Community service",
+        "az": "İctimai xidmət"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:consultancy",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Danışmanlık",
+        "en": "Consultancy",
+        "az": "Məsləhətçilik"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:media_appearance",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Medya katılımı",
+        "en": "Media appearance",
+        "az": "Media çıxışı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:volunteering",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Gönüllü çalışma",
+        "en": "Volunteer work",
+        "az": "Könüllü fəaliyyət"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:awareness_campaign",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Farkındalık kampanyası",
+        "en": "Awareness campaign",
+        "az": "Maarifləndirmə kampaniyası"
+      },
+      "meta": {}
+    }
+  ]
+}

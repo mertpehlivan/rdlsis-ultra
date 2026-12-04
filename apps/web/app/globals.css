@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/* Dark mode follows the `.dark` class set by next-themes (class strategy). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens (PLAN §15): neutral greys, institution colour only as accent.
+ * Contrast (WCAG 2.2 AA): fg/bg ≥ 15:1, muted/surface ≥ 6:1, input borders ≥ 3:1,
+ * accent ≥ 4.5:1 against the page (computed at runtime in lib/color.ts).
+ */
+:root {
+  color-scheme: light;
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f3f3f2;
+  --surface-3: #e9e9e7;
+  --fg: #18191c;
+  --muted: #565961;
+  --border: #e2e2df;
+  --border-strong: #c9cac6;
+  --input: #8a8d93;
+  --accent: var(--accent-light, #1d4f91);
+  --accent-fg: var(--accent-light-fg, #ffffff);
+  --danger: #b42318;
+  --danger-fg: #ffffff;
+  --success: #17703a;
+  --warning: #8a5a00;
+  --overlay: rgb(17 18 20 / 0.45);
+  --shadow: 0 1px 2px rgb(16 17 20 / 0.06), 0 1px 1px rgb(16 17 20 / 0.04);
+  --shadow-lg: 0 12px 32px rgb(16 17 20 / 0.14), 0 2px 6px rgb(16 17 20 / 0.08);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #17181b;
+  --surface-2: #1d1f23;
+  --surface-3: #262930;
+  --fg: #ececee;
+  --muted: #a6a9b0;
+  --border: #2a2d33;
+  --border-strong: #3b3f46;
+  --input: #70747d;
+  --accent: var(--accent-dark, #8fb1e3);
+  --accent-fg: var(--accent-dark-fg, #111214);
+  --danger: #ff8a80;
+  --danger-fg: #111214;
+  --success: #5fd08a;
+  --warning: #f0c050;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--accent);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: color-mix(in oklab, var(--accent) 11%, var(--surface));
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-soft: color-mix(in oklab, var(--danger) 11%, var(--surface));
+  --color-success: var(--success);
+  --color-success-soft: color-mix(in oklab, var(--success) 12%, var(--surface));
+  --color-warning: var(--warning);
+  --color-warning-soft: color-mix(in oklab, var(--warning) 13%, var(--surface));
+  --color-overlay: var(--overlay);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, "Times New Roman", serif;
+
+  --shadow-card: var(--shadow);
+  --shadow-overlay: var(--shadow-lg);
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-slide-in-left: slide-in-left 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Visible focus for every interactive element (WCAG 2.4.7 / 2.4.13). */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 25%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

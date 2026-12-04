@@ -1,0 +1,51 @@
+{
+  "code": "jury_role",
+  "name": {
+    "tr": "Jürideki görev",
+    "en": "Role on the committee",
+    "az": "Komissiyada rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:chair",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Jüri başkanı",
+        "en": "Chair",
+        "az": "Sədr"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:member",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Jüri üyesi",
+        "en": "Member",
+        "az": "Üzv"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:external_examiner",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Kurum dışı jüri üyesi",
+        "en": "External examiner",
+        "az": "Kənar ekspert"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:substitute_member",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Yedek üye",
+        "en": "Substitute member",
+        "az": "Ehtiyat üzv"
+      },
+      "meta": {}
+    }
+  ]
+}

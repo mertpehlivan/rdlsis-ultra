@@ -1,0 +1,90 @@
+{
+  "code": "awarding_body",
+  "name": {
+    "tr": "Ödül / burs veren kuruluş",
+    "en": "Awarding body",
+    "az": "Mükafat / təqaüd verən təşkilat"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "tr:presidency",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Cumhurbaşkanlığı",
+        "en": "Presidency of the Republic of Türkiye",
+        "az": "Türkiyə Respublikasının Prezidentliyi"
+      },
+      "meta": {
+        "uidr": "B.6"
+      },
+      "region": "TR"
+    },
+    {
+      "code": "tr:yok",
+      "sortOrder": 520,
+      "labels": {
+        "tr": "Yükseköğretim Kurulu (YÖK)",
+        "en": "Council of Higher Education (YÖK)",
+        "az": "Ali Təhsil Şurası (YÖK)"
+      },
+      "meta": {
+        "uidr": "B.6"
+      },
+      "region": "TR"
+    },
+    {
+      "code": "tr:tubitak",
+      "sortOrder": 530,
+      "labels": {
+        "tr": "TÜBİTAK",
+        "en": "TÜBİTAK",
+        "az": "TÜBİTAK"
+      },
+      "meta": {
+        "uidr": "B.6",
+        "ror": "https://ror.org/04w9kkr77"
+      },
+      "region": "TR"
+    },
+    {
+      "code": "tr:tubitak_bideb",
+      "sortOrder": 540,
+      "labels": {
+        "tr": "TÜBİTAK BİDEB",
+        "en": "TÜBİTAK BİDEB (Science Fellowships and Grant Programmes)",
+        "az": "TÜBİTAK BİDEB"
+      },
+      "meta": {
+        "uidr": "B.9"
+      },
+      "region": "TR"
+    },
+    {
+      "code": "tr:tuba",
+      "sortOrder": 550,
+      "labels": {
+        "tr": "Türkiye Bilimler Akademisi (TÜBA)",
+        "en": "Turkish Academy of Sciences (TÜBA)",
+        "az": "Türkiyə Elmlər Akademiyası (TÜBA)"
+      },
+      "meta": {
+        "uidr": "B.6"
+      },
+      "region": "TR"
+    },
+    {
+      "code": "tr:tuseb",
+      "sortOrder": 560,
+      "labels": {
+        "tr": "TÜSEB",
+        "en": "Health Institutes of Türkiye (TÜSEB)",
+        "az": "Türkiyə Səhiyyə İnstitutları (TÜSEB)"
+      },
+      "meta": {
+        "uidr": "B.6"
+      },
+      "region": "TR"
+    }
+  ]
+}

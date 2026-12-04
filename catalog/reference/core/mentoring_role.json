@@ -1,0 +1,41 @@
+{
+  "code": "mentoring_role",
+  "name": {
+    "tr": "Mentorluk rolü",
+    "en": "Mentoring role",
+    "az": "Mentorluq rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:academic_mentor",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Akademik mentor",
+        "en": "Academic mentor",
+        "az": "Akademik mentor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:career_mentor",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Kariyer mentoru",
+        "en": "Career mentor",
+        "az": "Karyera mentoru"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:peer_mentor",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Akran mentoru",
+        "en": "Peer mentor",
+        "az": "Həmyaşıd mentor"
+      },
+      "meta": {}
+    }
+  ]
+}

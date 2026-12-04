@@ -1,0 +1,185 @@
+{
+  "code": "core:jury_membership",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Jüri üyeliği",
+    "en": "Jury membership",
+    "az": "Münsiflər heyəti üzvlüyü"
+  },
+  "description": {
+    "tr": "Tez savunma, yeterlik, akademik atama ve yarışma jürileri.",
+    "en": "Thesis defence, qualifying, academic appointment and competition juries.",
+    "az": "Dissertasiya müdafiəsi, ixtisas imtahanı, akademik vəzifə və müsabiqə münsiflər heyətləri."
+  },
+  "sortOrder": 30,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "jury_type",
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "jury_memberships",
+    "sources": [
+      "jury_memberships"
+    ],
+    "fields": {
+      "jury_type": "type",
+      "candidate_name": "candidate_name",
+      "institution": "institution",
+      "period": "date",
+      "title": "thesis_title"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "jury_type",
+        "type": "ref",
+        "label": {
+          "tr": "Jüri türü",
+          "en": "Type of jury",
+          "az": "Münsiflər heyətinin növü"
+        },
+        "list": "jury_type",
+        "required": true
+      },
+      {
+        "key": "candidate_name",
+        "type": "text",
+        "label": {
+          "tr": "Adayın adı soyadı",
+          "en": "Candidate",
+          "az": "Namizəd"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Tez / çalışma başlığı",
+          "en": "Thesis or work title",
+          "az": "Dissertasiyanın / işin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Jürideki görev",
+          "en": "Role on the jury",
+          "az": "Münsiflər heyətində rolu"
+        },
+        "core": "role",
+        "list": "jury_role",
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "jury_type",
+          "candidate_name",
+          "institution",
+          "period",
+          "title"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "role",
+          "country",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

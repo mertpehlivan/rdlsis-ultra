@@ -1,0 +1,281 @@
+{
+  "code": "art_medium",
+  "name": {
+    "tr": "Teknik",
+    "en": "Medium",
+    "az": "Texnika"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:oil_painting",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Yağlı boya",
+        "en": "Oil painting",
+        "az": "Yağlı boya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:acrylic",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Akrilik boya",
+        "en": "Acrylic painting",
+        "az": "Akril boya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:watercolour",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Suluboya",
+        "en": "Watercolour",
+        "az": "Akvarel"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:gouache",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Guaş",
+        "en": "Gouache",
+        "az": "Quaş"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:pastel",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Pastel",
+        "en": "Pastel",
+        "az": "Pastel"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:charcoal",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Karakalem (kömür)",
+        "en": "Charcoal",
+        "az": "Kömür"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:pencil_drawing",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Kurşun kalem",
+        "en": "Pencil drawing",
+        "az": "Karandaş rəsm"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ink",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Mürekkep",
+        "en": "Ink",
+        "az": "Tuş (mürəkkəb)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:engraving",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Gravür",
+        "en": "Engraving",
+        "az": "Qravüra"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:etching",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "Asitli baskı (ofort)",
+        "en": "Etching",
+        "az": "Ofort"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:lithography",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Litografi",
+        "en": "Lithography",
+        "az": "Litoqrafiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:screen_printing",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "Serigrafi",
+        "en": "Screen printing",
+        "az": "Trafaret çapı (serigrafiya)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:digital_art",
+      "sortOrder": 130,
+      "labels": {
+        "tr": "Dijital sanat",
+        "en": "Digital art",
+        "az": "Rəqəmsal incəsənət"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:mixed_media",
+      "sortOrder": 140,
+      "labels": {
+        "tr": "Karma teknik",
+        "en": "Mixed media",
+        "az": "Qarışıq texnika"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:collage",
+      "sortOrder": 150,
+      "labels": {
+        "tr": "Kolaj",
+        "en": "Collage",
+        "az": "Kollaj"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:sculpture",
+      "sortOrder": 160,
+      "labels": {
+        "tr": "Heykel",
+        "en": "Sculpture",
+        "az": "Heykəltəraşlıq"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ceramics",
+      "sortOrder": 170,
+      "labels": {
+        "tr": "Seramik",
+        "en": "Ceramics",
+        "az": "Keramika"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:photography",
+      "sortOrder": 180,
+      "labels": {
+        "tr": "Fotoğraf",
+        "en": "Photography",
+        "az": "Fotoqrafiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:calligraphy",
+      "sortOrder": 190,
+      "labels": {
+        "tr": "Hat",
+        "en": "Calligraphy",
+        "az": "Xəttatlıq"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:illumination",
+      "sortOrder": 200,
+      "labels": {
+        "tr": "Tezhip",
+        "en": "Illumination",
+        "az": "Təzhib"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:miniature",
+      "sortOrder": 210,
+      "labels": {
+        "tr": "Minyatür",
+        "en": "Miniature",
+        "az": "Miniatür"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:marbling",
+      "sortOrder": 220,
+      "labels": {
+        "tr": "Ebru",
+        "en": "Paper marbling (ebru)",
+        "az": "Ebru"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:tile_art",
+      "sortOrder": 230,
+      "labels": {
+        "tr": "Çini",
+        "en": "Tile art",
+        "az": "Kaşı sənəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:glass_art",
+      "sortOrder": 240,
+      "labels": {
+        "tr": "Cam sanatı",
+        "en": "Glass art",
+        "az": "Şüşə sənəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:textile_art",
+      "sortOrder": 250,
+      "labels": {
+        "tr": "Tekstil sanatı",
+        "en": "Textile art",
+        "az": "Tekstil sənəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:installation",
+      "sortOrder": 260,
+      "labels": {
+        "tr": "Enstalasyon",
+        "en": "Installation",
+        "az": "İnstallyasiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:carpet",
+      "sortOrder": 270,
+      "labels": {
+        "tr": "Halı ve kilim sanatı",
+        "en": "Carpet and rug art",
+        "az": "Xalçaçılıq"
+      },
+      "meta": {}
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "code": "presentation_type",
+  "name": {
+    "tr": "Sunum türü",
+    "en": "Type of presentation",
+    "az": "Təqdimatın növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:oral",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Sözlü bildiri",
+        "en": "Oral presentation",
+        "az": "Şifahi məruzə"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:invited",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Davetli konuşmacı",
+        "en": "Invited speaker",
+        "az": "Dəvətli məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:poster",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Poster",
+        "en": "Poster",
+        "az": "Poster"
+      },
+      "meta": {}
+    }
+  ]
+}

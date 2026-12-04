@@ -1,0 +1,160 @@
+{
+  "code": "core:ethics_review",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Etik değerlendirme hakemliği",
+    "en": "Ethics review",
+    "az": "Etik qiymətləndirmə"
+  },
+  "description": {
+    "tr": "Etik kurullarda başkanlık, üyelik ve hakemlik.",
+    "en": "Chairing, membership and refereeing on ethics committees.",
+    "az": "Etika komissiyalarında sədrlik, üzvlük və rəyçilik."
+  },
+  "sortOrder": 150,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "ethical_evaluations_referee",
+    "sources": [
+      "ethical_evaluations_referee"
+    ],
+    "fields": {
+      "title": "committee_name",
+      "institution": "institution",
+      "role": "role",
+      "period": "year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Kurul adı",
+          "en": "Committee",
+          "az": "Komissiyanın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "ethics_review_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl",
+          "en": "Year",
+          "az": "İl"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "role",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "country",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

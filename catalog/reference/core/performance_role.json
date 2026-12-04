@@ -1,0 +1,81 @@
+{
+  "code": "performance_role",
+  "name": {
+    "tr": "Performanstaki rol",
+    "en": "Role in the performance",
+    "az": "İfada rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:soloist",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Solist",
+        "en": "Soloist",
+        "az": "Solist"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ensemble_member",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Topluluk üyesi",
+        "en": "Ensemble member",
+        "az": "Kollektiv üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:conductor",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Şef",
+        "en": "Conductor",
+        "az": "Dirijor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:director",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Yönetmen / rejisör",
+        "en": "Director",
+        "az": "Rejissor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:composer",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Besteci",
+        "en": "Composer",
+        "az": "Bəstəkar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:choreographer",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Koreograf",
+        "en": "Choreographer",
+        "az": "Xoreoqraf"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:performer",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Oyuncu / icracı",
+        "en": "Performer",
+        "az": "İfaçı / aktyor"
+      },
+      "meta": {}
+    }
+  ]
+}

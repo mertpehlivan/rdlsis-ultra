@@ -1,0 +1,71 @@
+{
+  "code": "research_group_role",
+  "name": {
+    "tr": "Araştırma grubundaki görev",
+    "en": "Role in the research group",
+    "az": "Tədqiqat qrupunda vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:director",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Direktör / merkez müdürü",
+        "en": "Director",
+        "az": "Direktor / mərkəz rəhbəri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:principal_investigator",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Yürütücü / baş araştırmacı",
+        "en": "Principal investigator",
+        "az": "Baş tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:co_investigator",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Eş araştırmacı",
+        "en": "Co-investigator",
+        "az": "Həmtədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:researcher",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Araştırmacı",
+        "en": "Researcher",
+        "az": "Tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:postdoctoral_researcher",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Doktora sonrası araştırmacı",
+        "en": "Postdoctoral researcher",
+        "az": "Postdoktorant tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:advisor",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Adviser",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    }
+  ]
+}

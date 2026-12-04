@@ -1,0 +1,41 @@
+{
+  "code": "ethics_review_role",
+  "name": {
+    "tr": "Etik kuruldaki görev",
+    "en": "Role on the ethics committee",
+    "az": "Etika komissiyasında vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:chair",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Kurul başkanı",
+        "en": "Committee chair",
+        "az": "Komissiyanın sədri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:member",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Kurul üyesi",
+        "en": "Committee member",
+        "az": "Komissiyanın üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:reviewer",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Hakem / değerlendirici",
+        "en": "Reviewer",
+        "az": "Rəyçi"
+      },
+      "meta": {}
+    }
+  ]
+}

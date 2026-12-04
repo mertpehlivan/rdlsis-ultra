@@ -1,0 +1,33 @@
+{
+  "code": "academic_mobility_type",
+  "name": {
+    "tr": "Hareketlilik türü",
+    "en": "Type of mobility",
+    "az": "Mobilliyin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "tr:mevlana",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Mevlana Değişim Programı",
+        "en": "Mevlana Exchange Programme",
+        "az": "Mövlana mübadilə proqramı (Türkiyə)"
+      },
+      "meta": {},
+      "region": "TR"
+    },
+    {
+      "code": "tr:farabi",
+      "sortOrder": 520,
+      "labels": {
+        "tr": "Farabi Değişim Programı",
+        "en": "Farabi Exchange Programme",
+        "az": "Farabi mübadilə proqramı (Türkiyə)"
+      },
+      "meta": {},
+      "region": "TR"
+    }
+  ]
+}

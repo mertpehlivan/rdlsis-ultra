@@ -1,0 +1,51 @@
+{
+  "code": "talk_role",
+  "name": {
+    "tr": "Konuşma türü",
+    "en": "Type of talk",
+    "az": "Məruzənin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:keynote_speaker",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Davetli ana konuşmacı (keynote)",
+        "en": "Keynote speaker",
+        "az": "Əsas məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:plenary_speaker",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Genel oturum konuşmacısı",
+        "en": "Plenary speaker",
+        "az": "Plenar iclasda məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:invited_speaker",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Davetli konuşmacı",
+        "en": "Invited speaker",
+        "az": "Dəvətli məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:panelist",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Panelist",
+        "en": "Panellist",
+        "az": "Panel iştirakçısı"
+      },
+      "meta": {}
+    }
+  ]
+}

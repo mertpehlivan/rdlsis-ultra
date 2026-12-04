@@ -1,0 +1,198 @@
+{
+  "code": "core:course_taught",
+  "coreKind": "TEACHING",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Verilen ders",
+    "en": "Course taught",
+    "az": "Tədris olunan fənn"
+  },
+  "description": {
+    "tr": "Dönem bazında verilen dersler.",
+    "en": "Courses taught, per term.",
+    "az": "Semestr üzrə tədris olunan fənlər."
+  },
+  "sortOrder": 40,
+  "region": null,
+  "cardTemplate": {
+    "title": "course_name",
+    "subtitle": "course_code",
+    "date": "academic_year",
+    "badges": [
+      "semester",
+      "level"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "courses_taught",
+    "sources": [
+      "courses_taught"
+    ],
+    "yoksisService": "getirDersListesi",
+    "fields": {
+      "course_name": "course_name",
+      "level": "level",
+      "academic_year": "year",
+      "semester": "semester",
+      "weekly_theory_hours": "weekly_hours",
+      "teaching_language": "language"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "course_name",
+        "type": "localized_text",
+        "label": {
+          "tr": "Ders adı",
+          "en": "Course title",
+          "az": "Fənnin adı"
+        },
+        "core": "course_name",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "level",
+        "type": "ref",
+        "label": {
+          "tr": "Öğretim düzeyi",
+          "en": "Level of study",
+          "az": "Təhsil pilləsi"
+        },
+        "core": "level",
+        "list": "study_level",
+        "required": true,
+        "allowedCodes": [
+          "core:associate",
+          "core:bachelor",
+          "core:graduate",
+          "core:medical_specialty",
+          "core:doctorate"
+        ]
+      },
+      {
+        "key": "academic_year",
+        "type": "academic_year",
+        "label": {
+          "tr": "Akademik yıl",
+          "en": "Academic year",
+          "az": "Tədris ili"
+        },
+        "core": "academic_year",
+        "required": true
+      },
+      {
+        "key": "semester",
+        "type": "ref",
+        "label": {
+          "tr": "Yarıyıl",
+          "en": "Semester",
+          "az": "Semestr"
+        },
+        "core": "semester",
+        "list": "semester",
+        "required": false
+      },
+      {
+        "key": "weekly_theory_hours",
+        "type": "number",
+        "label": {
+          "tr": "Haftalık ders saati",
+          "en": "Weekly contact hours",
+          "az": "Həftəlik dərs saatı"
+        },
+        "help": {
+          "tr": "Teorik ve uygulama saatleri ayrı biliniyorsa uygulama saatini ayrıca girin.",
+          "en": "If lecture and practical hours are known separately, enter the practical hours separately.",
+          "az": "Nəzəri və praktik saatlar ayrıca məlumdursa, praktik saatları ayrıca daxil edin."
+        },
+        "core": "weekly_theory_hours",
+        "min": 0,
+        "max": 60,
+        "required": false
+      },
+      {
+        "key": "weekly_practice_hours",
+        "type": "number",
+        "label": {
+          "tr": "Haftalık uygulama / laboratuvar saati",
+          "en": "Weekly practical or laboratory hours",
+          "az": "Həftəlik məşğələ / laboratoriya saatı"
+        },
+        "core": "weekly_practice_hours",
+        "min": 0,
+        "max": 60,
+        "required": false
+      },
+      {
+        "key": "teaching_language",
+        "type": "ref",
+        "label": {
+          "tr": "Öğretim dili",
+          "en": "Language of instruction",
+          "az": "Tədris dili"
+        },
+        "list": "language",
+        "required": false
+      },
+      {
+        "key": "course_code",
+        "type": "text",
+        "label": {
+          "tr": "Ders kodu",
+          "en": "Course code",
+          "az": "Fənnin kodu"
+        },
+        "core": "course_code",
+        "maxLength": 50,
+        "required": false
+      },
+      {
+        "key": "student_count",
+        "type": "number",
+        "label": {
+          "tr": "Öğrenci sayısı",
+          "en": "Number of students",
+          "az": "Tələbələrin sayı"
+        },
+        "core": "student_count",
+        "min": 0,
+        "max": 5000,
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "course",
+        "label": {
+          "tr": "Ders",
+          "en": "Course",
+          "az": "Fənn"
+        },
+        "fields": [
+          "course_name",
+          "course_code",
+          "level",
+          "teaching_language"
+        ]
+      },
+      {
+        "key": "load",
+        "label": {
+          "tr": "Ders yükü",
+          "en": "Teaching load",
+          "az": "Dərs yükü"
+        },
+        "fields": [
+          "academic_year",
+          "semester",
+          "weekly_theory_hours",
+          "weekly_practice_hours",
+          "student_count"
+        ]
+      }
+    ]
+  }
+}

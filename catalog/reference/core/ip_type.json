@@ -1,0 +1,21 @@
+{
+  "code": "ip_type",
+  "name": {
+    "tr": "Fikri hak türü",
+    "en": "Type of intellectual property",
+    "az": "Əqli mülkiyyətin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:other",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Diğer fikri mülkiyet (coğrafi işaret, bitki çeşidi, entegre devre topografyası vb.)",
+        "en": "Other intellectual property (geographical indication, plant variety, layout design etc.)",
+        "az": "Digər əqli mülkiyyət obyekti (coğrafi göstərici, bitki sortu, inteqral sxem topologiyası və s.)"
+      },
+      "meta": {}
+    }
+  ]
+}

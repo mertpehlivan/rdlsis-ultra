@@ -1,0 +1,216 @@
+{
+  "code": "core:film_video",
+  "coreKind": "ACTIVITY",
+  "groupCode": "art_works",
+  "name": {
+    "tr": "Film ve video",
+    "en": "Film or video",
+    "az": "Film və video"
+  },
+  "description": {
+    "tr": "Belgesel, kısa ve uzun metrajlı film, müzik videosu ve eğitim filmleri.",
+    "en": "Documentaries, short and feature films, music videos and educational films.",
+    "az": "Sənədli, qısametrajlı və tammetrajlı filmlər, musiqi klipləri və tədris filmləri."
+  },
+  "sortOrder": 30,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "film_type",
+    "date": "period",
+    "badges": [
+      "role",
+      "scope"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "film_video",
+    "sources": [
+      "film_video"
+    ],
+    "fields": {
+      "title": "title",
+      "film_type": "type",
+      "role": "role",
+      "period": "year",
+      "duration_minutes": "duration",
+      "url": "url",
+      "scope": "scope",
+      "activity_type": "activity_type"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Film / video adı",
+          "en": "Title of the film or video",
+          "az": "Filmin / videonun adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "film_type",
+        "type": "ref",
+        "label": {
+          "tr": "Film türü",
+          "en": "Type of film",
+          "az": "Filmin növü"
+        },
+        "list": "film_type",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Rol",
+          "en": "Role",
+          "az": "Rol"
+        },
+        "core": "role",
+        "list": "creative_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl",
+          "en": "Year",
+          "az": "İl"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "duration_minutes",
+        "type": "number",
+        "label": {
+          "tr": "Süre (dakika)",
+          "en": "Duration (minutes)",
+          "az": "Müddət (dəqiqə)"
+        },
+        "min": 0,
+        "max": 100000,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "activity_type",
+        "type": "text",
+        "label": {
+          "tr": "Etkinlik türü",
+          "en": "Type of event",
+          "az": "Tədbirin növü"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Yapım şirketi / kurum",
+          "en": "Production company or institution",
+          "az": "İstehsalçı şirkət / təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "film_type",
+          "role",
+          "period",
+          "duration_minutes",
+          "url",
+          "scope"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "activity_type",
+          "institution",
+          "country"
+        ]
+      }
+    ]
+  }
+}

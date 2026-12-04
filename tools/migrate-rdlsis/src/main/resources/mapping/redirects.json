@@ -1,0 +1,15 @@
+{
+  "_doc": "Legacy rdl-sis public URLs -> Ultra public paths (lead decision on A1, 2026-11-05). Ultra public URLs use English segments for every locale with only a locale prefix: /{locale}/researchers/{slug}, /{locale}/publications/{publicId}-{titleSlug}, /{locale}/units/{slug}, /{locale}/pages/{slug}. url_redirect stores LOCALE-LESS paths on both sides; the portal strips the locale from the request path, looks it up and redirects to /{locale}{to_path}. rdl-sis served every page under /{tr|en|az}/..., so one locale-less row covers all three locales. A redirect whose from and to are identical is not stored. rdl-sis had no publication or project detail pages.",
+  "researcher": "/researchers/{slug}",
+  "unit": "/units/{slug}",
+  "pages": {
+    "/about": "/pages/about",
+    "/researchers": "/researchers",
+    "/publications": "/publications",
+    "/projects": "/projects",
+    "/units": "/units",
+    "/theses": "/theses",
+    "/support": "/support",
+    "/search": "/search"
+  }
+}

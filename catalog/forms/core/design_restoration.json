@@ -1,0 +1,196 @@
+{
+  "code": "core:design_restoration",
+  "coreKind": "ACTIVITY",
+  "groupCode": "projects",
+  "name": {
+    "tr": "Tasarım ve restorasyon",
+    "en": "Design and restoration",
+    "az": "Dizayn və bərpa"
+  },
+  "description": {
+    "tr": "Tasarım, restorasyon ve konservasyon çalışmaları.",
+    "en": "Design, restoration and conservation work.",
+    "az": "Dizayn, bərpa və konservasiya işləri."
+  },
+  "sortOrder": 20,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "location",
+    "date": "period",
+    "badges": [
+      "work_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "design_restoration",
+    "sources": [
+      "design_restoration"
+    ],
+    "fields": {
+      "title": "title",
+      "work_type": "type",
+      "location": "location",
+      "period": "year",
+      "description": "description"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Başlık",
+          "en": "Title",
+          "az": "Başlıq"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "work_type",
+        "type": "ref",
+        "label": {
+          "tr": "Çalışma türü",
+          "en": "Type of work",
+          "az": "İşin növü"
+        },
+        "list": "design_restoration_type",
+        "required": false
+      },
+      {
+        "key": "location",
+        "type": "text",
+        "label": {
+          "tr": "Konum",
+          "en": "Location",
+          "az": "Yer"
+        },
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl / dönem",
+          "en": "Year or period",
+          "az": "İl / dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Sipariş veren / sahibi kurum",
+          "en": "Commissioner or owner",
+          "az": "Sifarişçi / sahibi"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "creative_role",
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "work_type",
+          "location",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "country",
+          "role",
+          "description",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

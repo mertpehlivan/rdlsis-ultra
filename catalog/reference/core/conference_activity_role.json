@@ -1,0 +1,31 @@
+{
+  "code": "conference_activity_role",
+  "name": {
+    "tr": "Konferanstaki rol",
+    "en": "Role at the conference",
+    "az": "Konfransda rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:keynote_speaker",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Davetli konuşmacı (keynote)",
+        "en": "Keynote speaker",
+        "az": "Əsas məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:attendee",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Katılımcı",
+        "en": "Attendee",
+        "az": "İştirakçı"
+      },
+      "meta": {}
+    }
+  ]
+}

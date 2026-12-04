@@ -1,0 +1,157 @@
+{
+  "code": "licence",
+  "name": {
+    "tr": "Lisans",
+    "en": "Licence",
+    "az": "Lisenziya"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:cc_by",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "CC BY 4.0",
+        "en": "CC BY 4.0",
+        "az": "CC BY 4.0"
+      },
+      "meta": {
+        "open": true
+      }
+    },
+    {
+      "code": "core:cc_by_sa",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "CC BY-SA 4.0",
+        "en": "CC BY-SA 4.0",
+        "az": "CC BY-SA 4.0"
+      },
+      "meta": {
+        "open": true
+      }
+    },
+    {
+      "code": "core:cc_by_nc",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "CC BY-NC 4.0",
+        "en": "CC BY-NC 4.0",
+        "az": "CC BY-NC 4.0"
+      },
+      "meta": {
+        "open": true
+      }
+    },
+    {
+      "code": "core:cc_by_nc_sa",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "CC BY-NC-SA 4.0",
+        "en": "CC BY-NC-SA 4.0",
+        "az": "CC BY-NC-SA 4.0"
+      },
+      "meta": {
+        "open": true
+      }
+    },
+    {
+      "code": "core:cc_by_nd",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "CC BY-ND 4.0",
+        "en": "CC BY-ND 4.0",
+        "az": "CC BY-ND 4.0"
+      },
+      "meta": {
+        "open": true
+      }
+    },
+    {
+      "code": "core:cc0",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "CC0 1.0 (kamu malı)",
+        "en": "CC0 1.0 (public domain)",
+        "az": "CC0 1.0 (ictimai mülkiyyət)"
+      },
+      "meta": {
+        "open": true
+      }
+    },
+    {
+      "code": "core:mit",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "MIT",
+        "en": "MIT",
+        "az": "MIT"
+      },
+      "meta": {
+        "open": true,
+        "software": true
+      }
+    },
+    {
+      "code": "core:apache_2",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Apache 2.0",
+        "en": "Apache 2.0",
+        "az": "Apache 2.0"
+      },
+      "meta": {
+        "open": true,
+        "software": true
+      }
+    },
+    {
+      "code": "core:gpl_3",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "GPL 3.0",
+        "en": "GPL 3.0",
+        "az": "GPL 3.0"
+      },
+      "meta": {
+        "open": true,
+        "software": true
+      }
+    },
+    {
+      "code": "core:bsd_3",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "BSD 3-Clause",
+        "en": "BSD 3-Clause",
+        "az": "BSD 3-Clause"
+      },
+      "meta": {
+        "open": true,
+        "software": true
+      }
+    },
+    {
+      "code": "core:all_rights_reserved",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Tüm hakları saklıdır",
+        "en": "All rights reserved",
+        "az": "Bütün hüquqlar qorunur"
+      },
+      "meta": {
+        "open": false
+      }
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

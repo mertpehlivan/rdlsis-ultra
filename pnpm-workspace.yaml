@@ -1,0 +1,11 @@
+packages:
+  - apps/web
+  - packages/*
+
+onlyBuiltDependencies:
+  - sharp
+  - unrs-resolver
+
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@swc/core"

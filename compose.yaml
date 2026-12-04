@@ -1,0 +1,39 @@
+# RDL Ultra — local development infrastructure.
+# Usage: docker compose up -d   (api and web run from IDE / pnpm)
+name: rdlultra
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: rdlultra
+      POSTGRES_USER: rdlultra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ultra_dev}
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rdlultra"]
+      interval: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports: ["6380:6379"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1026:1025"]
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -s3 -dir=/data -s3.port=8333
+    ports: ["8333:8333"]
+    volumes: [s3data:/data]
+
+volumes:
+  pgdata:
+  s3data:

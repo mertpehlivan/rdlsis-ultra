@@ -1,0 +1,146 @@
+{
+  "code": "core:university_representation",
+  "coreKind": "ACTIVITY",
+  "groupCode": "institutional_reputation",
+  "name": {
+    "tr": "Üniversite temsilciliği",
+    "en": "University representation",
+    "az": "Universitetin təmsil edilməsi"
+  },
+  "description": {
+    "tr": "Üniversiteyi bir etkinlikte veya kurumda temsil etme görevleri.",
+    "en": "Representing the university at an event or in another body.",
+    "az": "Universiteti tədbirdə və ya başqa qurumda təmsil etmə vəzifələri."
+  },
+  "sortOrder": 40,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": []
+  },
+  "yoksisMapping": {
+    "category": "university_representation",
+    "sources": [
+      "university_representation"
+    ],
+    "fields": {
+      "title": "task_name",
+      "institution": "event_institution",
+      "period": "date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Görev adı",
+          "en": "Task",
+          "az": "Vəzifənin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Etkinlik / kurum",
+          "en": "Event or institution",
+          "az": "Tədbir / təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "period",
+          "country",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "code": "industry_collaboration_type",
+  "name": {
+    "tr": "İş birliği türü",
+    "en": "Type of collaboration",
+    "az": "Əməkdaşlığın növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:rnd",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Ar-Ge",
+        "en": "Research and development",
+        "az": "Tədqiqat və inkişaf"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:consultancy",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Danışmanlık",
+        "en": "Consultancy",
+        "az": "Məsləhətçilik"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:training",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Eğitim",
+        "en": "Training",
+        "az": "Təlim"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:joint_project",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Ortak proje",
+        "en": "Joint project",
+        "az": "Birgə layihə"
+      },
+      "meta": {}
+    }
+  ]
+}

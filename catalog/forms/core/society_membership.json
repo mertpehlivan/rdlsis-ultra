@@ -1,0 +1,184 @@
+{
+  "code": "core:society_membership",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Bilimsel kuruluşlardaki üyelik ve görevler",
+    "en": "Membership of scholarly bodies",
+    "az": "Elmi qurumlarda üzvlük və vəzifələr"
+  },
+  "description": {
+    "tr": "Bilimsel dernek, akademi ve meslek kuruluşlarındaki üyelik ve görevler.",
+    "en": "Memberships and offices in scholarly societies, academies and professional bodies.",
+    "az": "Elmi cəmiyyətlərdə, akademiyalarda və peşə qurumlarında üzvlük və vəzifələr."
+  },
+  "sortOrder": 50,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "role",
+    "date": "period",
+    "badges": [
+      "body_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "society_memberships",
+    "sources": [
+      "society_memberships"
+    ],
+    "yoksisService": "getirUyelikListesi",
+    "fields": {
+      "title": "society_name",
+      "role": "role",
+      "body_type": "society_type",
+      "period": "start_year/end_year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Kuruluş adı",
+          "en": "Name of the body",
+          "az": "Qurumun adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Üyelik / görev",
+          "en": "Membership role",
+          "az": "Üzvlük / vəzifə"
+        },
+        "core": "role",
+        "list": "membership_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Başlangıç ve bitiş yılı",
+          "en": "Start and end year",
+          "az": "Başlanğıc və son il"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "body_type",
+        "type": "ref",
+        "label": {
+          "tr": "Kuruluş türü",
+          "en": "Type of body",
+          "az": "Qurumun növü"
+        },
+        "list": "membership_body_type",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Bağlı olduğu kurum",
+          "en": "Host institution",
+          "az": "Tabe olduğu təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "role",
+          "period",
+          "body_type"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "country",
+          "scope",
+          "url"
+        ]
+      }
+    ]
+  }
+}

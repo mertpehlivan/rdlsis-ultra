@@ -1,0 +1,71 @@
+{
+  "code": "international_activity_type",
+  "name": {
+    "tr": "Faaliyet türü",
+    "en": "Type of activity",
+    "az": "Fəaliyyətin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:visiting_scholar",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Misafir akademisyen",
+        "en": "Visiting scholar",
+        "az": "Qonaq alim"
+      },
+      "meta": {}
+    },
+    {
+      "code": "eu:erasmus",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Erasmus",
+        "en": "Erasmus",
+        "az": "Erasmus"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:international_project",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Uluslararası proje",
+        "en": "International project",
+        "az": "Beynəlxalq layihə"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:collaboration",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "İş birliği",
+        "en": "Collaboration",
+        "az": "Əməkdaşlıq"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:conference",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Konferans",
+        "en": "Conference",
+        "az": "Konfrans"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:workshop",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Çalıştay",
+        "en": "Workshop",
+        "az": "Vorkşop"
+      },
+      "meta": {}
+    }
+  ]
+}

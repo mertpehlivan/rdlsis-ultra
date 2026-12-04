@@ -1,0 +1,24 @@
+# Build context hygiene for infra/docker/*.Dockerfile (context = repository root).
+.git
+.github
+**/.env
+**/.env.*
+!infra/prod.env.example
+**/node_modules
+**/target
+**/.next
+apps/web/.next
+**/*.log
+**/coverage
+**/.turbo
+**/.cache
+**/.DS_Store
+**/*.swp
+.idea
+.vscode
+scratch
+**/scratch
+**/tmp
+infra/.env
+infra/backups
+**/backups

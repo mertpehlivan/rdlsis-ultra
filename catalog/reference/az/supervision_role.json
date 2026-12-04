@@ -1,0 +1,24 @@
+{
+  "code": "supervision_role",
+  "name": {
+    "tr": "Danışmanlık türü",
+    "en": "Supervision role",
+    "az": "Rəhbərliyin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "az:scientific_consultant",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Bilimsel danışman (bilim doktoru tezleri)",
+        "en": "Scientific consultant (Doctor of Sciences)",
+        "az": "Elmi məsləhətçi"
+      },
+      "meta": {
+        "main": true
+      },
+      "region": "AZ"
+    }
+  ]
+}

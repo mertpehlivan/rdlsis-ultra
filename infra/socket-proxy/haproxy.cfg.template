@@ -1,0 +1,78 @@
+# RDL Ultra docker-socket-proxy policy (agent-protocol §7). Replaces the image's env-flag template: instead of
+# whole API sections, only the exact method + path pairs the agent uses are allowed, and container creation is
+# restricted to "rdlultra-job-*" one-off containers whose body asks for nothing privileged.
+# Mounted at /usr/local/etc/haproxy/haproxy.cfg.template (the entrypoint substitutes ${BIND_CONFIG}).
+global
+    log stdout format raw daemon "${LOG_LEVEL}"
+    pidfile /run/haproxy.pid
+    maxconn 1000
+    tune.bufsize 32768
+
+defaults
+    mode http
+    log global
+    option httplog
+    option dontlognull
+    option http-server-close
+    timeout http-request 10s
+    timeout queue 1m
+    timeout connect 10s
+    # log follow and container wait are long-lived
+    timeout client 35m
+    timeout server 35m
+    timeout http-keep-alive 10s
+    maxconn 500
+    errorfile 403 /usr/local/etc/haproxy/errors/403.http
+
+backend dockerbackend
+    server dockersocket $SOCKET_PATH
+
+frontend dockerfrontend
+    bind ${BIND_CONFIG}
+    option http-buffer-request
+
+    acl m_get    method GET HEAD
+    acl m_post   method POST
+    acl m_delete method DELETE
+
+    acl p_meta       path_reg ^(/v[0-9.]+)?/(_ping|version|info)$
+    acl p_list       path_reg ^(/v[0-9.]+)?/containers/json$
+    acl p_read       path_reg ^(/v[0-9.]+)?/containers/[A-Za-z0-9_.-]+/(json|logs|stats)$
+    acl p_action     path_reg ^(/v[0-9.]+)?/containers/[A-Za-z0-9_.-]+/(start|stop|restart|kill|wait)$
+    acl p_container  path_reg ^(/v[0-9.]+)?/containers/[A-Za-z0-9_.-]+$
+    acl p_create     path_reg ^(/v[0-9.]+)?/containers/create$
+    acl p_pull       path_reg ^(/v[0-9.]+)?/images/create$
+    acl p_image      path_reg ^(/v[0-9.]+)?/images/[A-Za-z0-9_.:/@-]+/json$
+
+    acl job_name urlp(name) -m reg ^rdlultra-job-[A-Za-z0-9_.-]+$
+
+    # anything in a create body that would escape the one-off sandbox (Docker decodes JSON keys
+    # case-insensitively, hence -i; \u escapes could hide a key, so they are refused outright)
+    acl body_bad req.body -m reg -i '"privileged"\s*:\s*true'
+    acl body_bad req.body -m reg -i '"capadd"\s*:\s*\[\s*"'
+    acl body_bad req.body -m reg -i '"(pidmode|ipcmode|utsmode|usernsmode|cgroupnsmode)"\s*:\s*"host'
+    acl body_bad req.body -m reg -i '"networkmode"\s*:\s*"(host|container:)'
+    acl body_bad req.body -m reg -i '"devices"\s*:\s*\[\s*\{'
+    acl body_bad req.body -m reg -i '"binds"\s*:\s*\[\s*"'
+    acl body_bad req.body -m reg -i '"volumesfrom"\s*:\s*\[\s*"'
+    acl body_bad req.body -m reg -i '"securityopt"\s*:\s*\[[^\]]*unconfined'
+    acl body_bad req.body -m reg -i '"source"\s*:\s*"/(?!opt/rdlultra/)'
+    acl body_bad req.body -m reg -i '"source"\s*:\s*"[^"]*\.\.'
+    acl body_bad req.body -m reg -i '"type"\s*:\s*"(npipe|cluster)"'
+    acl body_bad req.body -m reg '\\u'
+    acl body_big req.body_size gt 16000
+
+    http-request deny if m_post p_create body_bad
+    http-request deny if m_post p_create body_big
+    http-request allow if m_post p_create job_name
+
+    http-request allow if m_get p_meta
+    http-request allow if m_get p_list
+    http-request allow if m_get p_read
+    http-request allow if m_post p_action
+    http-request allow if m_delete p_container
+    http-request allow if m_post p_pull
+    http-request allow if m_get p_image
+    http-request deny
+
+    default_backend dockerbackend

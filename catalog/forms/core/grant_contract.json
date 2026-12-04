@@ -1,0 +1,251 @@
+{
+  "code": "core:grant_contract",
+  "coreKind": "PROJECT",
+  "groupCode": "projects",
+  "name": {
+    "tr": "Hibe ve sözleşme",
+    "en": "Grant or contract",
+    "az": "Qrant və müqavilə"
+  },
+  "description": {
+    "tr": "Alınan hibeler ile araştırma ve hizmet sözleşmeleri. Projelerle aynı yerde saklanır; proje istatistiklerine dahildir.",
+    "en": "Grants received and research or service contracts. Stored together with projects and included in project statistics.",
+    "az": "Alınmış qrantlar, tədqiqat və xidmət müqavilələri. Layihələrlə birlikdə saxlanılır və layihə statistikasına daxildir."
+  },
+  "sortOrder": 30,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "funder",
+    "date": "period",
+    "badges": [
+      "role",
+      "status"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "grants_contracts",
+    "sources": [
+      "grants_contracts"
+    ],
+    "fields": {
+      "title": "title",
+      "funder": "grantor",
+      "budget": "amount",
+      "summary": "description",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Başlık",
+          "en": "Title",
+          "az": "Başlıq"
+        },
+        "core": "title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "funder",
+        "type": "text",
+        "label": {
+          "tr": "Hibe veren / sözleşme tarafı",
+          "en": "Grantor or contracting party",
+          "az": "Qrant verən / müqavilə tərəfi"
+        },
+        "core": "funder",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "budget",
+        "type": "money",
+        "label": {
+          "tr": "Tutar",
+          "en": "Amount",
+          "az": "Məbləğ"
+        },
+        "core": "budget",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Süre",
+          "en": "Duration",
+          "az": "Müddət"
+        },
+        "core": "period",
+        "precision": "month",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "grant_number",
+        "type": "text",
+        "label": {
+          "tr": "Proje / sözleşme numarası",
+          "en": "Grant or contract number",
+          "az": "Qrant / müqavilə nömrəsi"
+        },
+        "core": "grant_number",
+        "maxLength": 100,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Projedeki görev",
+          "en": "Role in the project",
+          "az": "Layihədə rolu"
+        },
+        "core": "role",
+        "list": "project_role",
+        "required": false
+      },
+      {
+        "key": "status",
+        "type": "ref",
+        "label": {
+          "tr": "Durum",
+          "en": "Status",
+          "az": "Status"
+        },
+        "core": "status",
+        "list": "record_status",
+        "required": false,
+        "allowedCodes": [
+          "core:ongoing",
+          "core:completed",
+          "core:cancelled",
+          "core:applied"
+        ]
+      },
+      {
+        "key": "project_type",
+        "type": "ref",
+        "label": {
+          "tr": "Proje türü",
+          "en": "Project type",
+          "az": "Layihənin növü"
+        },
+        "core": "project_type",
+        "list": "project_type",
+        "required": false
+      },
+      {
+        "key": "programme",
+        "type": "ref",
+        "label": {
+          "tr": "Destek programı",
+          "en": "Funding programme",
+          "az": "Maliyyələşdirmə proqramı"
+        },
+        "core": "programme",
+        "list": "funding_programme",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "summary",
+        "type": "localized_text",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 10000,
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      },
+      {
+        "key": "funder_ror",
+        "type": "text",
+        "label": {
+          "tr": "Destekleyen kuruluş (ROR)",
+          "en": "Funder (ROR)",
+          "az": "Maliyyələşdirən təşkilat (ROR)"
+        },
+        "core": "funder_ror",
+        "maxLength": 500,
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "participants",
+        "type": "contributors",
+        "label": {
+          "tr": "Proje ekibi",
+          "en": "Project team",
+          "az": "Layihə komandası"
+        },
+        "core": "participants",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "funder",
+          "budget",
+          "period",
+          "grant_number"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "role",
+          "status",
+          "project_type",
+          "programme",
+          "scope",
+          "summary",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

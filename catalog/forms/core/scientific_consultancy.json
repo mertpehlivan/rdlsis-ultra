@@ -1,0 +1,168 @@
+{
+  "code": "core:scientific_consultancy",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Bilimsel danışmanlık",
+    "en": "Scientific consultancy",
+    "az": "Elmi məsləhətçilik"
+  },
+  "description": {
+    "tr": "Kurum ve kuruluşlara verilen bilimsel danışmanlıklar.",
+    "en": "Scientific consultancy provided to organisations.",
+    "az": "Təşkilatlara göstərilmiş elmi məsləhət xidmətləri."
+  },
+  "sortOrder": 110,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": []
+  },
+  "yoksisMapping": {
+    "category": "scientific_consultancy",
+    "sources": [
+      "scientific_consultancy"
+    ],
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Danışmanlık konusu",
+          "en": "Subject of the consultancy",
+          "az": "Məsləhətin mövzusu"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum / kuruluş",
+          "en": "Client organisation",
+          "az": "Məsləhət verilən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "contract_value",
+        "type": "money",
+        "label": {
+          "tr": "Sözleşme bedeli",
+          "en": "Contract value",
+          "az": "Müqavilənin dəyəri"
+        },
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "contract_value",
+          "country",
+          "scope",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

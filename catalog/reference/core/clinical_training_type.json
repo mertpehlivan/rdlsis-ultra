@@ -1,0 +1,51 @@
+{
+  "code": "clinical_training_type",
+  "name": {
+    "tr": "Eğitim türü",
+    "en": "Type of training",
+    "az": "Təlimin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:clinical_rotation",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Klinik rotasyon",
+        "en": "Clinical rotation",
+        "az": "Klinik rotasiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:fieldwork",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Saha çalışması",
+        "en": "Fieldwork",
+        "az": "Sahə işi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:internship",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Staj",
+        "en": "Internship",
+        "az": "Təcrübə (staj)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:practicum",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Uygulama (praktikum)",
+        "en": "Practicum",
+        "az": "Praktikum"
+      },
+      "meta": {}
+    }
+  ]
+}

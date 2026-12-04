@@ -1,0 +1,201 @@
+{
+  "code": "core:invited_talk",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Davetli konuşma",
+    "en": "Invited talk",
+    "az": "Dəvətli məruzə"
+  },
+  "description": {
+    "tr": "Davetli, genel oturum ve ana konuşmacı (keynote) olarak yapılan konuşmalar.",
+    "en": "Talks given as invited, plenary or keynote speaker.",
+    "az": "Dəvətli, plenar və əsas məruzəçi kimi edilmiş çıxışlar."
+  },
+  "sortOrder": 70,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "event_name",
+    "date": "period",
+    "badges": [
+      "role",
+      "scope"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "invited_talks",
+    "sources": [
+      "invited_talks"
+    ],
+    "fields": {
+      "title": "title",
+      "event_name": "event_name",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "period": "date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Konuşma başlığı",
+          "en": "Title of the talk",
+          "az": "Məruzənin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "event_name",
+        "type": "text",
+        "label": {
+          "tr": "Etkinlik adı",
+          "en": "Event",
+          "az": "Tədbirin adı"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Tür / rol",
+          "en": "Type of talk",
+          "az": "Məruzənin növü"
+        },
+        "core": "role",
+        "list": "talk_role",
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "city",
+        "type": "text",
+        "label": {
+          "tr": "Şehir",
+          "en": "City",
+          "az": "Şəhər"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Düzenleyen kurum",
+          "en": "Organiser",
+          "az": "Təşkilatçı"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "event_name",
+          "role",
+          "country",
+          "city",
+          "period",
+          "scope"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "url",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

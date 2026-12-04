@@ -1,0 +1,51 @@
+{
+  "code": "evaluator_role",
+  "name": {
+    "tr": "Değerlendirmedeki görev",
+    "en": "Role in the evaluation",
+    "az": "Qiymətləndirmədə vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:evaluator",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Değerlendirici",
+        "en": "Reviewer",
+        "az": "Ekspert"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:moderator",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Moderatör",
+        "en": "Moderator",
+        "az": "Moderator"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:monitor",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "İzleyici",
+        "en": "Monitor",
+        "az": "Monitorinq eksperti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:rapporteur",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Raportör",
+        "en": "Rapporteur",
+        "az": "Raportyor"
+      },
+      "meta": {}
+    }
+  ]
+}

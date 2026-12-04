@@ -1,0 +1,214 @@
+{
+  "code": "core:scholarship",
+  "coreKind": "AWARD",
+  "groupCode": "achievements",
+  "name": {
+    "tr": "Burs ve hibe",
+    "en": "Scholarship, fellowship or grant",
+    "az": "Təqaüd və qrant"
+  },
+  "description": {
+    "tr": "Doktora, doktora sonrası ve araştırma bursları ile kişiye verilen hibeler.",
+    "en": "Doctoral, postdoctoral and research fellowships and personal grants.",
+    "az": "Doktorantura, postdoktorantura və tədqiqat təqaüdləri, şəxsi qrantlar."
+  },
+  "sortOrder": 20,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "grantor",
+    "date": "period",
+    "badges": [
+      "award_type",
+      "scope"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "scholarships",
+    "sources": [
+      "scholarships"
+    ],
+    "fields": {
+      "title": "title",
+      "grantor": "grantor",
+      "award_type": "role",
+      "amount": "amount",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Burs / hibe adı",
+          "en": "Name of the scholarship or grant",
+          "az": "Təqaüdün / qrantın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "grantor",
+        "type": "text",
+        "label": {
+          "tr": "Bursu veren kuruluş",
+          "en": "Grantor",
+          "az": "Təqaüdü verən təşkilat"
+        },
+        "core": "grantor",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "awarding_body",
+        "type": "ref",
+        "label": {
+          "tr": "Veren kuruluş sınıfı (istatistik için)",
+          "en": "Awarding body category (for statistics)",
+          "az": "Verən təşkilatın kateqoriyası (statistika üçün)"
+        },
+        "help": {
+          "tr": "Ulusal göstergelerde ayrıca sayılan kuruluşlardan biriyse seçin (ör. TÜBA, TÜBİTAK).",
+          "en": "Select if the body is one counted separately in national indicators (e.g. TÜBA, TÜBİTAK).",
+          "az": "Milli göstəricilərdə ayrıca sayılan təşkilatlardandırsa, seçin (məs. AMEA, Elm Fondu)."
+        },
+        "list": "awarding_body",
+        "required": false
+      },
+      {
+        "key": "award_type",
+        "type": "ref",
+        "label": {
+          "tr": "Burs / hibe türü",
+          "en": "Type of scholarship or grant",
+          "az": "Təqaüdün / qrantın növü"
+        },
+        "core": "award_type",
+        "list": "award_type",
+        "required": true,
+        "allowedCodes": [
+          "core:scholarship",
+          "core:postdoctoral_fellowship",
+          "core:doctoral_scholarship",
+          "core:masters_scholarship",
+          "core:undergraduate_scholarship",
+          "core:research_grant",
+          "core:travel_grant",
+          "core:project_funding",
+          "core:industrial_grant",
+          "core:government_grant"
+        ]
+      },
+      {
+        "key": "amount",
+        "type": "money",
+        "label": {
+          "tr": "Tutar",
+          "en": "Amount",
+          "az": "Məbləğ"
+        },
+        "core": "amount",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Burs dönemi",
+          "en": "Tenure",
+          "az": "Təqaüd dövrü"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "date",
+        "type": "date",
+        "label": {
+          "tr": "Veriliş tarihi",
+          "en": "Date awarded",
+          "az": "Verilmə tarixi"
+        },
+        "core": "date",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "host_institution",
+        "type": "text",
+        "label": {
+          "tr": "Bursun kullanıldığı kurum",
+          "en": "Host institution",
+          "az": "Qəbul edən təşkilat"
+        },
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "recipients",
+        "type": "contributors",
+        "label": {
+          "tr": "Sahipleri",
+          "en": "Recipients",
+          "az": "Sahibləri"
+        },
+        "core": "recipients",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "grantor",
+          "awarding_body",
+          "award_type",
+          "amount",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "date",
+          "scope",
+          "host_institution"
+        ]
+      }
+    ]
+  }
+}

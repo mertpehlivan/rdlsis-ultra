@@ -1,0 +1,261 @@
+{
+  "code": "award_type",
+  "name": {
+    "tr": "Ödül türü",
+    "en": "Type of award",
+    "az": "Mükafatın növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:academic_prize",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Akademik ödül",
+        "en": "Academic prize",
+        "az": "Akademik mükafat"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:achievement_award",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Başarı ödülü",
+        "en": "Achievement award",
+        "az": "Nailiyyət mükafatı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:best_presentation",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "En iyi sunum ödülü",
+        "en": "Best presentation award",
+        "az": "Ən yaxşı təqdimat mükafatı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:honorary_doctorate",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Fahri doktora",
+        "en": "Honorary doctorate",
+        "az": "Fəxri doktor adı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:service_award",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Hizmet ödülü",
+        "en": "Service award",
+        "az": "Xidmət mükafatı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:travel_award",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Seyahat / kongre ödülü",
+        "en": "Travel award",
+        "az": "Səfər / konqres mükafatı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:fellowship_award",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Burs / onur ödülü",
+        "en": "Fellowship award",
+        "az": "Təqaüd / fəxri mükafat"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:postdoctoral_fellowship",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Doktora sonrası araştırma bursu",
+        "en": "Postdoctoral fellowship",
+        "az": "Postdoktorantura təqaüdü"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:doctoral_scholarship",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Doktora bursu",
+        "en": "Doctoral scholarship",
+        "az": "Doktorantura təqaüdü"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:masters_scholarship",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "Yüksek lisans bursu",
+        "en": "Master's scholarship",
+        "az": "Magistratura təqaüdü"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:undergraduate_scholarship",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Lisans bursu",
+        "en": "Undergraduate scholarship",
+        "az": "Bakalavriat təqaüdü"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:research_grant",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "Araştırma hibesi",
+        "en": "Research grant",
+        "az": "Tədqiqat qrantı"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:travel_grant",
+      "sortOrder": 130,
+      "labels": {
+        "tr": "Seyahat / katılım desteği",
+        "en": "Travel grant",
+        "az": "Səfər qrantı"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:project_funding",
+      "sortOrder": 140,
+      "labels": {
+        "tr": "Proje fonu",
+        "en": "Project funding",
+        "az": "Layihənin maliyyələşdirilməsi"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:industrial_grant",
+      "sortOrder": 150,
+      "labels": {
+        "tr": "Sanayi destekli hibe",
+        "en": "Industry-funded grant",
+        "az": "Sənaye tərəfindən maliyyələşdirilən qrant"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:government_grant",
+      "sortOrder": 160,
+      "labels": {
+        "tr": "Devlet hibesi",
+        "en": "Government grant",
+        "az": "Dövlət qrantı"
+      },
+      "meta": {
+        "scholarship": true
+      }
+    },
+    {
+      "code": "core:certificate_of_appreciation",
+      "sortOrder": 170,
+      "labels": {
+        "tr": "Teşekkür belgesi",
+        "en": "Certificate of appreciation",
+        "az": "Təşəkkürnamə"
+      },
+      "meta": {
+        "certificate": true
+      }
+    },
+    {
+      "code": "core:certificate_of_recognition",
+      "sortOrder": 180,
+      "labels": {
+        "tr": "Takdirname",
+        "en": "Certificate of recognition",
+        "az": "Fəxri fərman"
+      },
+      "meta": {
+        "certificate": true
+      }
+    },
+    {
+      "code": "core:certificate_of_participation",
+      "sortOrder": 190,
+      "labels": {
+        "tr": "Katılım belgesi",
+        "en": "Certificate of participation",
+        "az": "İştirak sertifikatı"
+      },
+      "meta": {
+        "certificate": true
+      }
+    },
+    {
+      "code": "core:certificate_of_excellence",
+      "sortOrder": 200,
+      "labels": {
+        "tr": "Üstün başarı belgesi",
+        "en": "Certificate of excellence",
+        "az": "Fərqlənmə sertifikatı"
+      },
+      "meta": {
+        "certificate": true
+      }
+    },
+    {
+      "code": "core:certificate_of_contribution",
+      "sortOrder": 210,
+      "labels": {
+        "tr": "Katkı / hizmet belgesi",
+        "en": "Certificate of contribution",
+        "az": "Töhfə sertifikatı"
+      },
+      "meta": {
+        "certificate": true
+      }
+    },
+    {
+      "code": "core:honorary_certificate",
+      "sortOrder": 220,
+      "labels": {
+        "tr": "Onur belgesi",
+        "en": "Honorary certificate",
+        "az": "Fəxri sertifikat"
+      },
+      "meta": {
+        "certificate": true
+      }
+    }
+  ]
+}

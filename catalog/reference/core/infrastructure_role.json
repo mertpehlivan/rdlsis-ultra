@@ -1,0 +1,61 @@
+{
+  "code": "infrastructure_role",
+  "name": {
+    "tr": "Altyapıdaki görev",
+    "en": "Role in the facility",
+    "az": "İnfrastrukturda vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:founder",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Kurucu",
+        "en": "Founder",
+        "az": "Təsisçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:director",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Müdür",
+        "en": "Director",
+        "az": "Direktor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:coordinator",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Koordinatör",
+        "en": "Coordinator",
+        "az": "Koordinator"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:researcher",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Araştırmacı",
+        "en": "Researcher",
+        "az": "Tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:instructor",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Eğitmen",
+        "en": "Instructor",
+        "az": "Təlimçi"
+      },
+      "meta": {}
+    }
+  ]
+}

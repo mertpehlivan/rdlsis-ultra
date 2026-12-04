@@ -1,0 +1,207 @@
+{
+  "code": "core:visual_artwork",
+  "coreKind": "ACTIVITY",
+  "groupCode": "art_works",
+  "name": {
+    "tr": "Görsel sanat eseri",
+    "en": "Visual artwork",
+    "az": "Təsviri sənət əsəri"
+  },
+  "description": {
+    "tr": "Resim, baskı, heykel, seramik, fotoğraf, geleneksel sanatlar ve diğer görsel sanat eserleri.",
+    "en": "Paintings, prints, sculpture, ceramics, photography, traditional arts and other visual artworks.",
+    "az": "Rəngkarlıq, qrafika, heykəltəraşlıq, keramika, fotoqrafiya, ənənəvi sənətlər və digər təsviri sənət əsərləri."
+  },
+  "sortOrder": 40,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "medium",
+    "date": "period",
+    "badges": [
+      "medium"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "visual_arts",
+    "sources": [
+      "visual_arts"
+    ],
+    "fields": {
+      "title": "title",
+      "medium": "medium",
+      "dimensions": "dimensions",
+      "period": "year",
+      "description": "description"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Eser adı",
+          "en": "Title of the work",
+          "az": "Əsərin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "medium",
+        "type": "ref",
+        "label": {
+          "tr": "Teknik",
+          "en": "Medium",
+          "az": "Texnika"
+        },
+        "list": "art_medium",
+        "required": false
+      },
+      {
+        "key": "dimensions",
+        "type": "text",
+        "label": {
+          "tr": "Boyutlar",
+          "en": "Dimensions",
+          "az": "Ölçülər"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl",
+          "en": "Year",
+          "az": "İl"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "creative_role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Eserin bulunduğu koleksiyon / kurum",
+          "en": "Collection or holding institution",
+          "az": "Əsərin saxlandığı kolleksiya / təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "medium",
+          "dimensions",
+          "period",
+          "description"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "country",
+          "scope",
+          "url"
+        ]
+      }
+    ]
+  }
+}

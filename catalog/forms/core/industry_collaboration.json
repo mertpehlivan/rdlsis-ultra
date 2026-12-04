@@ -1,0 +1,185 @@
+{
+  "code": "core:industry_collaboration",
+  "coreKind": "ACTIVITY",
+  "groupCode": "institutional_reputation",
+  "name": {
+    "tr": "Sanayi iş birliği",
+    "en": "Industry collaboration",
+    "az": "Sənaye ilə əməkdaşlıq"
+  },
+  "description": {
+    "tr": "Şirketlerle yürütülen Ar-Ge, danışmanlık, eğitim ve ortak proje iş birlikleri.",
+    "en": "R&D, consultancy, training and joint-project collaborations with companies.",
+    "az": "Şirkətlərlə həyata keçirilən ET, məsləhət, təlim və birgə layihə əməkdaşlıqları."
+  },
+  "sortOrder": 30,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "collaboration_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "industry_collaborations",
+    "sources": [
+      "industry_collaborations"
+    ],
+    "fields": {
+      "title": "title",
+      "institution": "company",
+      "collaboration_type": "type",
+      "description": "description",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "İş birliği başlığı",
+          "en": "Title of the collaboration",
+          "az": "Əməkdaşlığın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Şirket",
+          "en": "Company",
+          "az": "Şirkət"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "collaboration_type",
+        "type": "ref",
+        "label": {
+          "tr": "Tür",
+          "en": "Type",
+          "az": "Növ"
+        },
+        "list": "industry_collaboration_type",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "collaboration_type",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "description",
+          "country",
+          "scope",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

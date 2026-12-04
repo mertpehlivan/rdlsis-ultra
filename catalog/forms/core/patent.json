@@ -1,0 +1,331 @@
+{
+  "code": "core:patent",
+  "coreKind": "INTELLECTUAL_PROPERTY",
+  "groupCode": "intellectual_property",
+  "name": {
+    "tr": "Patent",
+    "en": "Patent",
+    "az": "Patent"
+  },
+  "description": {
+    "tr": "Patent başvuruları ve tescilli patentler.",
+    "en": "Patent applications and granted patents.",
+    "az": "Patent müraciətləri və verilmiş patentlər."
+  },
+  "sortOrder": 10,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "office",
+    "date": "registration_date",
+    "badges": [
+      "ip_type",
+      "status"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "patents",
+    "sources": [
+      "patents",
+      "pub_intellectual_property"
+    ],
+    "yoksisService": "getPatentBilgisiDetayV1",
+    "fields": {
+      "title": "title",
+      "registration_number": "patent_number",
+      "inventors": "inventors",
+      "application_date": "filing_date",
+      "registration_date": "grant_date",
+      "status": "status",
+      "protection_country": "country",
+      "ipc_classes": "ipc_class"
+    }
+  },
+  "sourceMapping": {
+    "legacyAliases": [
+      {
+        "category": "pub_intellectual_property",
+        "group": "publications",
+        "name": {
+          "tr": "Fikri mülkiyet",
+          "en": "Intellectual property",
+          "az": "Əqli mülkiyyət"
+        },
+        "chooser": [
+          "core:patent",
+          "core:utility_model",
+          "core:industrial_design",
+          "core:copyright_work",
+          "core:other_intellectual_property"
+        ]
+      }
+    ]
+  },
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Başlık",
+          "en": "Title",
+          "az": "Adı"
+        },
+        "core": "title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "ip_type",
+        "type": "ref",
+        "label": {
+          "tr": "Fikri mülkiyet türü",
+          "en": "Type of intellectual property",
+          "az": "Əqli mülkiyyətin növü"
+        },
+        "help": {
+          "tr": "Bu formda «Patent» seçilir.",
+          "en": "Select “Patent” in this form.",
+          "az": "Bu formada «Patent» seçilir."
+        },
+        "core": "ip_type",
+        "list": "ip_type",
+        "required": true,
+        "fixedValue": "core:patent"
+      },
+      {
+        "key": "inventors",
+        "type": "contributors",
+        "label": {
+          "tr": "Buluşçular / hak sahipleri",
+          "en": "Inventors / right holders",
+          "az": "İxtiraçılar / hüquq sahibləri"
+        },
+        "core": "inventors",
+        "required": true
+      },
+      {
+        "key": "status",
+        "type": "ref",
+        "label": {
+          "tr": "Durum",
+          "en": "Status",
+          "az": "Status"
+        },
+        "core": "status",
+        "list": "record_status",
+        "required": false,
+        "allowedCodes": [
+          "core:applied",
+          "core:published",
+          "core:granted",
+          "core:expired",
+          "core:cancelled"
+        ]
+      },
+      {
+        "key": "office",
+        "type": "ref",
+        "label": {
+          "tr": "Başvuru ofisi",
+          "en": "Filing office",
+          "az": "Müraciət edilən idarə"
+        },
+        "core": "office",
+        "list": "ip_office",
+        "required": false
+      },
+      {
+        "key": "protection_country",
+        "type": "ref",
+        "label": {
+          "tr": "Koruma ülkesi",
+          "en": "Country of protection",
+          "az": "Mühafizə ölkəsi"
+        },
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "application_number",
+        "type": "text",
+        "label": {
+          "tr": "Başvuru numarası",
+          "en": "Application number",
+          "az": "Müraciətin nömrəsi"
+        },
+        "core": "application_number",
+        "maxLength": 100,
+        "required": false
+      },
+      {
+        "key": "application_date",
+        "type": "date",
+        "label": {
+          "tr": "Başvuru tarihi",
+          "en": "Filing date",
+          "az": "Müraciət tarixi"
+        },
+        "core": "application_date",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "registration_number",
+        "type": "text",
+        "label": {
+          "tr": "Tescil numarası",
+          "en": "Registration number",
+          "az": "Qeydiyyat nömrəsi"
+        },
+        "core": "registration_number",
+        "maxLength": 100,
+        "required": false
+      },
+      {
+        "key": "registration_date",
+        "type": "date",
+        "label": {
+          "tr": "Tescil tarihi",
+          "en": "Registration date",
+          "az": "Qeydiyyat tarixi"
+        },
+        "core": "registration_date",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "ipc_classes",
+        "type": "tags",
+        "label": {
+          "tr": "IPC sınıfları",
+          "en": "IPC classes",
+          "az": "BPT (IPC) sinifləri"
+        },
+        "help": {
+          "tr": "Uluslararası Patent Sınıflandırması kodları (ör. G01N 33/00).",
+          "en": "International Patent Classification codes (e.g. G01N 33/00).",
+          "az": "Beynəlxalq Patent Təsnifatı kodları (məs. G01N 33/00)."
+        },
+        "required": false
+      },
+      {
+        "key": "licensed",
+        "type": "boolean",
+        "label": {
+          "tr": "Lisanslandı / ticarileştirildi",
+          "en": "Licensed or commercialised",
+          "az": "Lisenziyalaşdırılıb / kommersiyalaşdırılıb"
+        },
+        "required": false
+      },
+      {
+        "key": "summary",
+        "type": "textarea",
+        "label": {
+          "tr": "Özet / açıklama",
+          "en": "Summary",
+          "az": "Xülasə / təsvir"
+        },
+        "maxLength": 8000,
+        "required": false
+      },
+      {
+        "key": "document_language",
+        "type": "ref",
+        "label": {
+          "tr": "Başvuru / belge dili",
+          "en": "Language of the document",
+          "az": "Sənədin dili"
+        },
+        "list": "language",
+        "required": false
+      },
+      {
+        "key": "references",
+        "type": "textarea",
+        "label": {
+          "tr": "Kaynakça",
+          "en": "References",
+          "az": "İstinadlar siyahısı"
+        },
+        "help": {
+          "tr": "İsteğe bağlı: eserin kaynakçası (düz metin).",
+          "en": "Optional: the work's reference list (plain text).",
+          "az": "İstəyə bağlı: əsərin istinadlar siyahısı (sadə mətn)."
+        },
+        "maxLength": 100000,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "ip_type",
+          "inventors",
+          "status"
+        ]
+      },
+      {
+        "key": "registration",
+        "label": {
+          "tr": "Başvuru ve tescil",
+          "en": "Application and registration",
+          "az": "Müraciət və qeydiyyat"
+        },
+        "fields": [
+          "office",
+          "protection_country",
+          "application_number",
+          "application_date",
+          "registration_number",
+          "registration_date",
+          "ipc_classes"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "licensed",
+          "summary",
+          "document_language",
+          "references",
+          "url",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

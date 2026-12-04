@@ -1,0 +1,161 @@
+{
+  "code": "core:programme_improvement",
+  "coreKind": "ACTIVITY",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Program iyileştirme faaliyeti",
+    "en": "Programme improvement activity",
+    "az": "Proqramın təkmilləşdirilməsi"
+  },
+  "description": {
+    "tr": "Mevcut programların güncellenmesi ve iyileştirilmesi çalışmaları.",
+    "en": "Work on revising and improving existing programmes.",
+    "az": "Mövcud proqramların yenilənməsi və təkmilləşdirilməsi işləri."
+  },
+  "sortOrder": 140,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "program_improvement",
+    "sources": [
+      "program_improvement"
+    ],
+    "fields": {
+      "title": "title",
+      "role": "role",
+      "programme_name": "program",
+      "period": "year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Faaliyet başlığı",
+          "en": "Title of the activity",
+          "az": "Fəaliyyətin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "curriculum_role",
+        "required": false
+      },
+      {
+        "key": "programme_name",
+        "type": "text",
+        "label": {
+          "tr": "Program",
+          "en": "Programme",
+          "az": "Proqram"
+        },
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum / kuruluş",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl / dönem",
+          "en": "Year or period",
+          "az": "İl / dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "role",
+          "programme_name",
+          "institution",
+          "period"
+        ]
+      }
+    ]
+  }
+}

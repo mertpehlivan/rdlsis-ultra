@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ForgotForm } from "@/features/auth/forgot-form";
+import type { AppLocale } from "@/i18n/routing";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: AppLocale }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("forgotTitle") };
+}
+
+export default async function ForgotPage({ params }: { params: Promise<{ locale: AppLocale }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  return <ForgotForm />;
+}

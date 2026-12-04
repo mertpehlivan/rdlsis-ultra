@@ -1,0 +1,71 @@
+{
+  "code": "panel_role",
+  "name": {
+    "tr": "Paneldeki rol",
+    "en": "Role in the panel",
+    "az": "Paneldə rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:panelist",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Panelist",
+        "en": "Panellist",
+        "az": "Panel iştirakçısı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:guest_speaker",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Misafir konuşmacı",
+        "en": "Guest speaker",
+        "az": "Qonaq məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:panel_chair",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Panel başkanı (moderatör)",
+        "en": "Panel chair",
+        "az": "Panelin sədri (moderator)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:attendee",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Katılımcı",
+        "en": "Attendee",
+        "az": "İştirakçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:assistant",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Asistan",
+        "en": "Assistant",
+        "az": "Assistent"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:sponsor",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Sponsor",
+        "en": "Sponsor",
+        "az": "Sponsor"
+      },
+      "meta": {}
+    }
+  ]
+}

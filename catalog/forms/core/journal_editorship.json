@@ -1,0 +1,203 @@
+{
+  "code": "core:journal_editorship",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Dergi görevi (editörlük)",
+    "en": "Journal editorial role",
+    "az": "Jurnalda redaktorluq vəzifəsi"
+  },
+  "description": {
+    "tr": "Dergilerdeki editörlük ve yayın kurulu görevleri.",
+    "en": "Editorial and editorial-board roles in journals.",
+    "az": "Jurnallarda redaktorluq və redaksiya heyəti vəzifələri."
+  },
+  "sortOrder": 60,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "role",
+    "date": "period",
+    "badges": [
+      "role",
+      "indexes"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "editorial_journal",
+    "sources": [
+      "editorial_journal"
+    ],
+    "yoksisService": "getEditorlukBilgisiV1",
+    "fields": {
+      "title": "journal",
+      "role": "role",
+      "issn": "issn",
+      "indexes": "index",
+      "period": "start_year/end_year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Dergi adı",
+          "en": "Journal title",
+          "az": "Jurnalın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "editorial_role",
+        "required": true
+      },
+      {
+        "key": "issn",
+        "type": "issn",
+        "label": {
+          "tr": "ISSN",
+          "en": "ISSN",
+          "az": "ISSN"
+        },
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Başlangıç ve bitiş yılı",
+          "en": "Start and end year",
+          "az": "Başlanğıc və son il"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "indexes",
+        "type": "ref",
+        "label": {
+          "tr": "Tarandığı dizinler",
+          "en": "Indexed in",
+          "az": "İndeksləşdiyi bazalar"
+        },
+        "help": {
+          "tr": "Yalnız kaynak veri tabanlarında görünmeyen dizin bilgisini beyan edin. Dergi çeyrek dilimleri (Q) girilmez; metrikler kaynak veri tabanlarından alınır.",
+          "en": "Declare only index coverage that the source databases do not show. Journal quartiles are not entered here; metrics are taken from the source databases.",
+          "az": "Yalnız mənbə bazalarında görünməyən indeks məlumatını bəyan edin. Jurnal kvartilləri burada daxil edilmir; metriklər mənbə bazalarından götürülür."
+        },
+        "list": "index",
+        "multiple": true,
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Yayıncı",
+          "en": "Publisher",
+          "az": "Nəşriyyat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "role",
+          "issn",
+          "period",
+          "indexes"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "country",
+          "scope",
+          "url"
+        ]
+      }
+    ]
+  }
+}

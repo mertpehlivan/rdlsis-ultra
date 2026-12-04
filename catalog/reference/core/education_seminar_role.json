@@ -1,0 +1,51 @@
+{
+  "code": "education_seminar_role",
+  "name": {
+    "tr": "Seminerdeki rol",
+    "en": "Role in the seminar",
+    "az": "Seminarda rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:guest_speaker",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Misafir konuşmacı",
+        "en": "Guest speaker",
+        "az": "Qonaq məruzəçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:seminar_chair",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Seminer başkanı",
+        "en": "Seminar chair",
+        "az": "Seminarın sədri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:attendee",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Katılımcı",
+        "en": "Attendee",
+        "az": "İştirakçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:assistant",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Asistan",
+        "en": "Assistant",
+        "az": "Assistent"
+      },
+      "meta": {}
+    }
+  ]
+}

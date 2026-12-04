@@ -1,0 +1,41 @@
+{
+  "code": "thesis_status",
+  "name": {
+    "tr": "Tez durumu",
+    "en": "Thesis status",
+    "az": "Dissertasiyanın statusu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:ongoing",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Devam ediyor",
+        "en": "In progress",
+        "az": "Davam edir"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:graduated",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Savunuldu / mezun oldu",
+        "en": "Defended / graduated",
+        "az": "Müdafiə olunub"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:discontinued",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Sonlandı (ayrılma, kayıt silme)",
+        "en": "Discontinued",
+        "az": "Dayandırılıb"
+      },
+      "meta": {}
+    }
+  ]
+}

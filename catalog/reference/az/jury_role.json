@@ -1,0 +1,22 @@
+{
+  "code": "jury_role",
+  "name": {
+    "tr": "Jürideki görev",
+    "en": "Role on the committee",
+    "az": "Komissiyada rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "az:official_opponent",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Resmî opponent",
+        "en": "Official opponent",
+        "az": "Rəsmi opponent"
+      },
+      "meta": {},
+      "region": "AZ"
+    }
+  ]
+}

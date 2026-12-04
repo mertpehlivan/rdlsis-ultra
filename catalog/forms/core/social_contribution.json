@@ -1,0 +1,184 @@
+{
+  "code": "core:social_contribution",
+  "coreKind": "ACTIVITY",
+  "groupCode": "institutional_reputation",
+  "name": {
+    "tr": "Sosyal katkı",
+    "en": "Social contribution",
+    "az": "İctimai töhfə"
+  },
+  "description": {
+    "tr": "Halka açık ders, gönüllü çalışma, farkındalık kampanyası ve benzeri topluma yönelik katkılar.",
+    "en": "Public lectures, volunteer work, awareness campaigns and similar contributions to society.",
+    "az": "Açıq mühazirə, könüllü fəaliyyət, maarifləndirmə kampaniyası və cəmiyyətə yönəlmiş bənzər töhfələr."
+  },
+  "sortOrder": 20,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "contribution_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "social_contribution",
+    "sources": [
+      "social_contribution"
+    ],
+    "fields": {
+      "title": "title",
+      "contribution_type": "type",
+      "institution": "organization",
+      "period": "date",
+      "description": "description"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Faaliyet başlığı",
+          "en": "Title of the activity",
+          "az": "Fəaliyyətin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "contribution_type",
+        "type": "ref",
+        "label": {
+          "tr": "Tür",
+          "en": "Type",
+          "az": "Növ"
+        },
+        "list": "social_contribution_type",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kuruluş",
+          "en": "Organisation",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "contribution_type",
+          "institution",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "description",
+          "country",
+          "scope",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

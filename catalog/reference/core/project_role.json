@@ -1,0 +1,91 @@
+{
+  "code": "project_role",
+  "name": {
+    "tr": "Projedeki görev",
+    "en": "Role in the project",
+    "az": "Layihədə rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:principal_investigator",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Yürütücü",
+        "en": "Principal investigator",
+        "az": "Layihə rəhbəri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:co_principal_investigator",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Eş yürütücü",
+        "en": "Co-principal investigator",
+        "az": "Layihə rəhbərinin həmkarı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:co_investigator",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Araştırmacı",
+        "en": "Researcher",
+        "az": "Tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:consultant",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Consultant",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:postdoctoral_researcher",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Doktora sonrası araştırmacı",
+        "en": "Postdoctoral researcher",
+        "az": "Postdoktorant tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:coordinator",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Proje koordinatörü",
+        "en": "Project coordinator",
+        "az": "Layihə koordinatoru"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:scholar",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Bursiyer",
+        "en": "Scholarship holder",
+        "az": "Təqaüdçü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:scientific_advisor",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Bilimsel danışman",
+        "en": "Scientific adviser",
+        "az": "Elmi məsləhətçi"
+      },
+      "meta": {}
+    }
+  ]
+}

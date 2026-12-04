@@ -1,0 +1,150 @@
+{
+  "code": "core:postdoctoral_research",
+  "coreKind": "ACTIVITY",
+  "groupCode": "education",
+  "name": {
+    "tr": "Doktora sonrası araştırma",
+    "en": "Postdoctoral research",
+    "az": "Postdoktorantura tədqiqatı"
+  },
+  "description": {
+    "tr": "Doktora sonrası araştırma görevleri ve bursla yapılan doktora sonrası çalışmalar.",
+    "en": "Postdoctoral research positions and fellowship-funded postdoctoral stays.",
+    "az": "Postdoktorantura tədqiqat vəzifələri və təqaüdlə həyata keçirilən postdoktorantura işləri."
+  },
+  "sortOrder": 20,
+  "region": null,
+  "cardTemplate": {
+    "title": "institution",
+    "subtitle": "title",
+    "date": "period",
+    "badges": [
+      "country"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "postdoc_research",
+    "sources": [
+      "postdoc_research"
+    ],
+    "fields": {
+      "institution": "institution",
+      "country": "country",
+      "title": "research_topic",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Araştırma konusu",
+          "en": "Research topic",
+          "az": "Tədqiqat mövzusu"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum / kuruluş",
+          "en": "Host institution",
+          "az": "Qəbul edən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "country",
+          "period"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "code": "design_restoration_type",
+  "name": {
+    "tr": "Çalışma türü",
+    "en": "Type of work",
+    "az": "İşin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:design",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Tasarım",
+        "en": "Design",
+        "az": "Dizayn"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:restoration",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Restorasyon",
+        "en": "Restoration",
+        "az": "Bərpa"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:conservation",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Konservasyon",
+        "en": "Conservation",
+        "az": "Konservasiya"
+      },
+      "meta": {}
+    }
+  ]
+}

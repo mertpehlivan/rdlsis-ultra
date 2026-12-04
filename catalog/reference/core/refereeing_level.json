@@ -1,0 +1,91 @@
+{
+  "code": "refereeing_level",
+  "name": {
+    "tr": "Hakemlik yapılan müsabaka düzeyi",
+    "en": "Level of competition officiated",
+    "az": "Hakimlik edilən yarışın səviyyəsi"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:national_team",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Millî takım müsabakaları",
+        "en": "National team matches",
+        "az": "Milli komanda yarışları"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:international_national_team",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Uluslararası millî takım müsabakaları",
+        "en": "International national team matches",
+        "az": "Beynəlxalq milli komanda yarışları"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:national_professional",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Ulusal profesyonel takım müsabakaları",
+        "en": "National professional team matches",
+        "az": "Milli peşəkar komanda yarışları"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:international_professional",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Uluslararası profesyonel takım müsabakaları",
+        "en": "International professional team matches",
+        "az": "Beynəlxalq peşəkar komanda yarışları"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:national_amateur",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Ulusal amatör müsabakalar",
+        "en": "National amateur matches",
+        "az": "Milli həvəskar yarışlar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:international_amateur",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Uluslararası amatör müsabakalar",
+        "en": "International amateur matches",
+        "az": "Beynəlxalq həvəskar yarışlar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:national_competition",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Ulusal yarışmalar",
+        "en": "National competitions",
+        "az": "Milli müsabiqələr"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:international_competition",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Uluslararası yarışmalar",
+        "en": "International competitions",
+        "az": "Beynəlxalq müsabiqələr"
+      },
+      "meta": {}
+    }
+  ]
+}

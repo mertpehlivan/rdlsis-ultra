@@ -1,0 +1,34 @@
+# build output
+target/
+.next/
+out/
+dist/
+build/
+node_modules/
+*.tsbuildinfo
+coverage/
+packages/api-client/src/generated/
+
+# env & secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# logs & OS
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+
+# local data
+.data/

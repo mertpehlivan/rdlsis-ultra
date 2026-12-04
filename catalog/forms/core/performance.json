@@ -1,0 +1,212 @@
+{
+  "code": "core:performance",
+  "coreKind": "ACTIVITY",
+  "groupCode": "art_works",
+  "name": {
+    "tr": "Performans ve konser",
+    "en": "Performance or concert",
+    "az": "İfa və konsert"
+  },
+  "description": {
+    "tr": "Konser, resital, tiyatro, opera ve dans gösterileri.",
+    "en": "Concerts, recitals, theatre, opera and dance performances.",
+    "az": "Konsert, resital, teatr, opera və rəqs tamaşaları."
+  },
+  "sortOrder": 20,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "performance_type",
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "performances",
+    "sources": [
+      "performances"
+    ],
+    "fields": {
+      "title": "title",
+      "institution": "venue",
+      "period": "date",
+      "role": "role",
+      "description": "description"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Performans adı",
+          "en": "Title of the performance",
+          "az": "İfanın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "performance_type",
+        "type": "ref",
+        "label": {
+          "tr": "Performans türü",
+          "en": "Type of performance",
+          "az": "İfanın növü"
+        },
+        "list": "performance_type",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Rol",
+          "en": "Role",
+          "az": "Rol"
+        },
+        "core": "role",
+        "list": "performance_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Mekân",
+          "en": "Venue",
+          "az": "Məkan"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "city",
+        "type": "text",
+        "label": {
+          "tr": "Şehir",
+          "en": "City",
+          "az": "Şəhər"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "performance_type",
+          "role",
+          "period",
+          "institution",
+          "city",
+          "country",
+          "scope"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "description",
+          "url"
+        ]
+      }
+    ]
+  }
+}

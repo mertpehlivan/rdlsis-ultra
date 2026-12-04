@@ -1,0 +1,1556 @@
+{
+  "_doc": "rdl-sis form_entries.category -> Ultra record type (docs/spec/katalog.md §3; generated from the catalogue together with catalog/coverage/rdlsis-field-coverage.json). kind: publication | record | person:<degree|affiliation|appointment> | unmapped | out_of_scope. 'fields' maps OLD key -> NEW form key (complete per category; 'a.start'/'a.end' for date ranges). 'set' are values fixed by the old category. 'routes' send an entry to another type by the folded value of one old field (substring match). 'drop' keys are excluded by rule (katalog §5: incentive, manual quartile, examined, provenance) and reported as DROPPED. 'relation' turns a publication selector into publication_relation.",
+  "_globalDrop": [
+    "citation_count_wos",
+    "citation_count_scopus",
+    "citation_count_scholar",
+    "impact_factor",
+    "mendeley_readers",
+    "ebsco_readers",
+    "yoksis_incentive_score"
+  ],
+  "awards": {
+    "kind": "record",
+    "type": "core:award",
+    "fields": {
+      "title": "title",
+      "awarding_org": "grantor",
+      "role": "award_type",
+      "year": "date",
+      "description": "description",
+      "country": "country",
+      "recipient_count": "recipient_count"
+    }
+  },
+  "scholarships": {
+    "kind": "record",
+    "type": "core:scholarship",
+    "fields": {
+      "title": "title",
+      "grantor": "grantor",
+      "role": "award_type",
+      "amount": "amount",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "media_coverage": {
+    "kind": "record",
+    "type": "core:media_coverage",
+    "fields": {
+      "title": "title",
+      "media_outlet": "institution",
+      "role": "media_type",
+      "date": "period",
+      "url": "url"
+    }
+  },
+  "certificates_of_appreciation": {
+    "kind": "record",
+    "type": "core:certificate_of_appreciation",
+    "fields": {
+      "title": "title",
+      "institution": "grantor",
+      "role": "award_type",
+      "date": "date"
+    }
+  },
+  "exhibitions": {
+    "kind": "record",
+    "type": "core:exhibition",
+    "fields": {
+      "title": "title",
+      "venue": "institution",
+      "city": "city",
+      "country": "country",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "type": "exhibition_type",
+      "scope": "scope",
+      "activity_type": "activity_type"
+    }
+  },
+  "performances": {
+    "kind": "record",
+    "type": "core:performance",
+    "fields": {
+      "title": "title",
+      "venue": "institution",
+      "date": "period",
+      "role": "role",
+      "description": "description"
+    }
+  },
+  "film_video": {
+    "kind": "record",
+    "type": "core:film_video",
+    "fields": {
+      "title": "title",
+      "type": "film_type",
+      "role": "role",
+      "year": "period",
+      "duration": "duration_minutes",
+      "url": "url",
+      "scope": "scope",
+      "activity_type": "activity_type"
+    }
+  },
+  "visual_arts": {
+    "kind": "record",
+    "type": "core:visual_artwork",
+    "fields": {
+      "title": "title",
+      "medium": "medium",
+      "dimensions": "dimensions",
+      "year": "period",
+      "description": "description"
+    }
+  },
+  "education": {
+    "kind": "person:degree"
+  },
+  "languages": {
+    "kind": "unmapped",
+    "reason": "NO_ULTRA_TABLE_LANGUAGE_PROFICIENCY"
+  },
+  "certifications": {
+    "kind": "record",
+    "type": "core:certification",
+    "fields": {
+      "name": "title",
+      "issuing_org": "institution",
+      "date": "period.start",
+      "expiry_date": "valid_until",
+      "description": "description",
+      "type": "certification_type",
+      "end_date": "period.end",
+      "location": "location",
+      "scope": "scope"
+    }
+  },
+  "postdoc_research": {
+    "kind": "record",
+    "type": "core:postdoctoral_research",
+    "fields": {
+      "institution": "institution",
+      "country": "country",
+      "research_topic": "title",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "international_activities": {
+    "kind": "record",
+    "type": "core:international_activity",
+    "fields": {
+      "title": "title",
+      "type": "activity_type",
+      "institution": "institution",
+      "country": "country",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "description": "description"
+    }
+  },
+  "social_contribution": {
+    "kind": "record",
+    "type": "core:social_contribution",
+    "fields": {
+      "title": "title",
+      "type": "contribution_type",
+      "organization": "institution",
+      "date": "period",
+      "description": "description"
+    }
+  },
+  "industry_collaborations": {
+    "kind": "record",
+    "type": "core:industry_collaboration",
+    "fields": {
+      "title": "title",
+      "company": "institution",
+      "type": "collaboration_type",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "description": "description"
+    }
+  },
+  "university_representation": {
+    "kind": "record",
+    "type": "core:university_representation",
+    "fields": {
+      "task_name": "title",
+      "event_institution": "institution",
+      "date": "period"
+    }
+  },
+  "community_service": {
+    "kind": "record",
+    "type": "core:community_service",
+    "fields": {
+      "activity_name": "title",
+      "target_audience": "target_audience",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "quality_accreditation": {
+    "kind": "record",
+    "type": "core:quality_accreditation",
+    "fields": {
+      "process_name": "title",
+      "role": "role",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "description": "description",
+      "proof_file": "proof_file"
+    }
+  },
+  "patents": {
+    "kind": "record",
+    "type": "core:patent",
+    "set": {
+      "ip_type": "core:patent"
+    },
+    "fields": {
+      "title": "title",
+      "patent_number": "registration_number",
+      "inventors": "inventors",
+      "filing_date": "application_date",
+      "grant_date": "registration_date",
+      "status": "status",
+      "country": "protection_country",
+      "ipc_class": "ipc_classes"
+    },
+    "drop": [
+      "examined"
+    ]
+  },
+  "utility_models": {
+    "kind": "record",
+    "type": "core:utility_model",
+    "set": {
+      "ip_type": "core:utility_model"
+    },
+    "fields": {
+      "title": "title",
+      "registration_number": "registration_number",
+      "date": "registration_date",
+      "inventors": "inventors",
+      "description": "summary",
+      "ipc_class": "ipc_classes"
+    }
+  },
+  "industrial_designs": {
+    "kind": "record",
+    "type": "core:industrial_design",
+    "set": {
+      "ip_type": "core:industrial_design"
+    },
+    "fields": {
+      "title": "title",
+      "registration_number": "registration_number",
+      "date": "registration_date",
+      "description": "summary"
+    }
+  },
+  "trademarks": {
+    "kind": "record",
+    "type": "core:trademark",
+    "set": {
+      "ip_type": "core:trademark"
+    },
+    "fields": {
+      "name": "title",
+      "registration_number": "registration_number",
+      "class": "nice_classes",
+      "date": "registration_date"
+    }
+  },
+  "literary_works": {
+    "kind": "record",
+    "type": "core:copyright_work",
+    "set": {
+      "ip_type": "core:copyright_work"
+    },
+    "fields": {
+      "title": "title",
+      "type": "work_type",
+      "registration_number": "registration_number",
+      "year": "registration_date",
+      "description": "summary"
+    }
+  },
+  "academic_incentive": {
+    "kind": "out_of_scope",
+    "reason": "K19_INCENTIVE_SCORING_OUT_OF_SCOPE"
+  },
+  "academic_appointments": {
+    "kind": "person:affiliation"
+  },
+  "admin_experience": {
+    "kind": "person:appointment"
+  },
+  "non_academic_experience": {
+    "kind": "unmapped",
+    "reason": "NO_ULTRA_TABLE_EMPLOYMENT_HISTORY"
+  },
+  "courses_taught": {
+    "kind": "record",
+    "type": "core:course_taught",
+    "fields": {
+      "course_name": "course_name",
+      "level": "level",
+      "year": "academic_year",
+      "semester": "semester",
+      "weekly_hours": "weekly_theory_hours",
+      "language": "teaching_language",
+      "academic_year": "academic_year"
+    }
+  },
+  "clinical_training": {
+    "kind": "record",
+    "type": "core:clinical_field_training",
+    "fields": {
+      "title": "title",
+      "training_type": "training_type",
+      "institution": "institution",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "taught_courses_training": {
+    "kind": "record",
+    "type": "core:training_delivered",
+    "fields": {
+      "name": "title",
+      "level": "level",
+      "institution": "institution",
+      "year": "period"
+    }
+  },
+  "research_infra": {
+    "kind": "record",
+    "type": "core:research_infrastructure",
+    "fields": {
+      "name": "title",
+      "role": "role",
+      "institution": "institution",
+      "year": "period"
+    }
+  },
+  "education_infra": {
+    "kind": "record",
+    "type": "core:education_infrastructure",
+    "fields": {
+      "name": "title",
+      "role": "role",
+      "institution": "institution",
+      "year": "period"
+    }
+  },
+  "mentoring": {
+    "kind": "record",
+    "type": "core:mentoring",
+    "fields": {
+      "title": "thesis_title",
+      "mentoring_role": "advisor_role",
+      "type": "mentoring_type",
+      "year": "period"
+    }
+  },
+  "graduate_student_advising_non_thesis": {
+    "kind": "record",
+    "type": "core:non_thesis_advising",
+    "set": {
+      "degree_level": "core:master"
+    },
+    "fields": {
+      "student_name": "student_name",
+      "advising_role": "advisor_role",
+      "year": "period"
+    }
+  },
+  "designed_courses": {
+    "kind": "record",
+    "type": "core:designed_course",
+    "fields": {
+      "name": "title",
+      "level": "level",
+      "institution": "institution",
+      "year": "period"
+    }
+  },
+  "designed_programs": {
+    "kind": "record",
+    "type": "core:designed_programme",
+    "fields": {
+      "name": "title",
+      "level": "level",
+      "role": "role",
+      "institution": "institution",
+      "year": "period"
+    }
+  },
+  "program_improvement": {
+    "kind": "record",
+    "type": "core:programme_improvement",
+    "fields": {
+      "title": "title",
+      "role": "role",
+      "program": "programme_name",
+      "year": "period"
+    }
+  },
+  "designed_courses_training": {
+    "kind": "record",
+    "type": "core:designed_training",
+    "fields": {
+      "name": "title",
+      "level": "level",
+      "institution": "institution",
+      "year": "period"
+    }
+  },
+  "projects": {
+    "kind": "record",
+    "type": "core:project",
+    "fields": {
+      "title": "title",
+      "funder": "funder",
+      "program": "programme",
+      "budget": "budget",
+      "role": "role",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "status": "status",
+      "description": "summary",
+      "scope": "scope"
+    },
+    "drop": [
+      "program_code"
+    ]
+  },
+  "design_restoration": {
+    "kind": "record",
+    "type": "core:design_restoration",
+    "fields": {
+      "title": "title",
+      "type": "work_type",
+      "location": "location",
+      "year": "period",
+      "description": "description"
+    }
+  },
+  "grants_contracts": {
+    "kind": "record",
+    "type": "core:grant_contract",
+    "fields": {
+      "title": "title",
+      "grantor": "funder",
+      "amount": "budget",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "description": "summary"
+    }
+  },
+  "excavation": {
+    "kind": "record",
+    "type": "core:excavation",
+    "fields": {
+      "title": "title",
+      "location": "site_location",
+      "year": "period",
+      "role": "role",
+      "description": "description"
+    }
+  },
+  "student_projects": {
+    "kind": "record",
+    "type": "core:student_project",
+    "fields": {
+      "title": "thesis_title",
+      "student_name": "student_name",
+      "level": "degree_level",
+      "year": "period",
+      "description": "description"
+    }
+  },
+  "research_education_infra": {
+    "kind": "record",
+    "type": "core:research_education_infrastructure",
+    "fields": {
+      "name": "title",
+      "role": "role",
+      "institution": "institution",
+      "year": "period",
+      "description": "description"
+    }
+  },
+  "pub_article": {
+    "kind": "publication",
+    "type": "core:journal_article",
+    "set": {
+      "publication_type": "core:article"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal": "venue",
+      "issn": "issn",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "abstract": "abstract",
+      "references": "references",
+      "keywords": "keywords",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "quartile",
+      "sources"
+    ]
+  },
+  "pub_book": {
+    "kind": "publication",
+    "type": "core:book",
+    "set": {
+      "publication_type": "core:book"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "index": "indexes",
+      "co_editors": "co_editors",
+      "edition": "edition",
+      "year": "year",
+      "pages": "pages",
+      "doi": "doi",
+      "publisher": "venue",
+      "isbn": "isbn",
+      "editor": "editors",
+      "language": "language",
+      "book_link": "url",
+      "abstract": "abstract",
+      "keywords": "keywords",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_book_chapter": {
+    "kind": "publication",
+    "type": "core:book_chapter",
+    "set": {
+      "publication_type": "core:book_chapter"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "chapter_no": "chapter_number",
+      "book_title": "venue",
+      "year": "year",
+      "pages": "pages",
+      "doi": "doi",
+      "publisher": "publisher",
+      "isbn": "isbn",
+      "editor": "book_editors",
+      "language": "language",
+      "link": "url",
+      "abstract": "abstract",
+      "references": "references",
+      "keywords": "keywords",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_bulletin": {
+    "kind": "publication",
+    "type": "core:bulletin",
+    "set": {
+      "publication_type": "core:bulletin"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal": "venue",
+      "bulletin_no": "bulletin_number",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "abstract": "abstract",
+      "references": "references",
+      "keywords": "keywords",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_company_test_report": {
+    "kind": "publication",
+    "type": "core:test_report",
+    "set": {
+      "publication_type": "core:test_report"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "language": "language",
+      "date": "publication_date",
+      "company_name": "company_name",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_conference_paper": {
+    "kind": "publication",
+    "type": "core:conference_paper",
+    "set": {
+      "publication_type": "core:conference_paper"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "date": "publication_date",
+      "conference_name": "venue",
+      "location": "conference_city",
+      "conference_type": "scope",
+      "presentation_type": "presentation_type",
+      "pages": "pages",
+      "isbn": "isbn",
+      "language": "language",
+      "conference_link": "url",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_corrigendum": {
+    "kind": "publication",
+    "type": "core:corrigendum",
+    "set": {
+      "publication_type": "core:corrigendum"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal": "venue",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "corrigendum": "corrigendum_text",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ],
+    "relation": {
+      "field": "original_publication",
+      "kind": "CORRECTION_OF"
+    }
+  },
+  "pub_dataset": {
+    "kind": "publication",
+    "type": "core:dataset",
+    "set": {
+      "publication_type": "core:dataset"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "repository": "venue",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "dataset_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_editorial_material": {
+    "kind": "publication",
+    "type": "core:editorial_material",
+    "set": {
+      "publication_type": "core:editorial"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal": "venue",
+      "type": "editorial_material_type",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_encyclopedia": {
+    "kind": "publication",
+    "type": "core:encyclopedia",
+    "set": {
+      "publication_type": "core:encyclopedia"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "publisher": "venue",
+      "volume": "volume",
+      "edition": "edition",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "encyclopedia_link": "url",
+      "language": "language",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_expert_report": {
+    "kind": "publication",
+    "type": "core:expert_report",
+    "set": {
+      "publication_type": "core:expert_report"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "language": "language",
+      "year": "year",
+      "pages": "pages",
+      "link": "url",
+      "institution": "institution_name",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_expertise_report": {
+    "kind": "publication",
+    "type": "core:expert_witness_report",
+    "set": {
+      "publication_type": "core:expert_witness_report"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "language": "language",
+      "year": "year",
+      "pages": "pages",
+      "link": "url",
+      "institution": "institution_name",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_intellectual_property": {
+    "kind": "record",
+    "type": "core:patent",
+    "set": {
+      "ip_type": "core:patent"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "inventors",
+      "year": "registration_date",
+      "registration_number": "registration_number",
+      "language": "document_language",
+      "abstract": "summary",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ],
+    "consumes": [
+      "registration_type"
+    ],
+    "routes": [
+      {
+        "field": "registration_type",
+        "contains": [
+          "utility",
+          "faydali"
+        ],
+        "type": "core:utility_model",
+        "set": {
+          "ip_type": "core:utility_model"
+        },
+        "fields": {
+          "title": "title",
+          "authors": "inventors",
+          "year": "registration_date",
+          "registration_number": "registration_number",
+          "language": "document_language",
+          "abstract": "summary",
+          "references": "references",
+          "sdgs": "sdgs"
+        }
+      },
+      {
+        "field": "registration_type",
+        "contains": [
+          "design",
+          "tasarim"
+        ],
+        "type": "core:industrial_design",
+        "set": {
+          "ip_type": "core:industrial_design"
+        },
+        "fields": {
+          "title": "title",
+          "authors": "inventors",
+          "year": "registration_date",
+          "registration_number": "registration_number",
+          "language": "document_language",
+          "abstract": "summary",
+          "references": "references",
+          "sdgs": "sdgs"
+        }
+      },
+      {
+        "field": "registration_type",
+        "contains": [
+          "copyright",
+          "telif"
+        ],
+        "type": "core:copyright_work",
+        "set": {
+          "ip_type": "core:copyright_work"
+        },
+        "fields": {
+          "title": "title",
+          "authors": "inventors",
+          "year": "registration_date",
+          "registration_number": "registration_number",
+          "language": "document_language",
+          "abstract": "summary",
+          "references": "references",
+          "sdgs": "sdgs"
+        }
+      },
+      {
+        "field": "registration_type",
+        "contains": [
+          "other",
+          "diger"
+        ],
+        "type": "core:other_intellectual_property",
+        "set": {
+          "ip_type": "core:other"
+        },
+        "fields": {
+          "title": "title",
+          "authors": "inventors",
+          "year": "registration_date",
+          "registration_number": "registration_number",
+          "language": "document_language",
+          "abstract": "summary",
+          "references": "references",
+          "sdgs": "sdgs"
+        }
+      }
+    ]
+  },
+  "pub_letter": {
+    "kind": "publication",
+    "type": "core:letter",
+    "set": {
+      "publication_type": "core:letter"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal": "venue",
+      "type": "letter_type",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_poster": {
+    "kind": "publication",
+    "type": "core:poster",
+    "set": {
+      "publication_type": "core:poster"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "date": "publication_date",
+      "conference_name": "venue",
+      "location": "conference_city",
+      "conference_type": "scope",
+      "pages": "pages",
+      "isbn": "isbn",
+      "language": "language",
+      "conference_link": "url",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_preprint": {
+    "kind": "publication",
+    "type": "core:preprint",
+    "set": {
+      "publication_type": "core:preprint"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal": "venue",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "doi": "doi",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ],
+    "relation": {
+      "field": "related_article",
+      "kind": "VERSION_OF"
+    }
+  },
+  "pub_report": {
+    "kind": "publication",
+    "type": "core:report",
+    "set": {
+      "publication_type": "core:report"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal_name": "venue",
+      "report_no": "report_number",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_research_project": {
+    "kind": "record",
+    "type": "core:project",
+    "set": {
+      "project_type": "core:research"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "participants",
+      "beginning_date": "period.start",
+      "completed_date": "period.end",
+      "is_completed": "status",
+      "organization": "funder",
+      "grant_number": "grant_number",
+      "amount": "budget",
+      "language": "language",
+      "abstract": "summary",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_retracted_article": {
+    "kind": "publication",
+    "type": "core:journal_article",
+    "set": {
+      "publication_type": "core:article",
+      "retracted": true
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "journal_name": "venue",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "paper_link": "url",
+      "language": "language",
+      "index": "indexes",
+      "retraction": "retraction_note",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "quartile",
+      "sources"
+    ]
+  },
+  "pub_section_in_encyclopedia": {
+    "kind": "publication",
+    "type": "core:encyclopedia_entry",
+    "set": {
+      "publication_type": "core:encyclopedia_entry"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "encyclopedia_name": "venue",
+      "volume": "volume",
+      "edition": "edition",
+      "section_number": "section_number",
+      "editors": "editors",
+      "isbn": "isbn",
+      "publisher": "publisher",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "link": "url",
+      "language": "language",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "pub_teaching_document": {
+    "kind": "publication",
+    "type": "core:teaching_document",
+    "set": {
+      "publication_type": "core:teaching_material"
+    },
+    "fields": {
+      "authors": "contributors",
+      "course_name": "course_name",
+      "instructor": "instructor",
+      "year": "year",
+      "language": "language",
+      "description": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ],
+    "titleFrom": "course_name"
+  },
+  "pub_thesis": {
+    "kind": "publication",
+    "type": "core:thesis",
+    "set": {
+      "publication_type": "core:thesis"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "degree": "degree_level",
+      "university": "venue",
+      "institute": "institute",
+      "pages": "pages",
+      "year": "year",
+      "department": "department",
+      "language": "language",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ],
+    "consumes": [
+      "month"
+    ],
+    "dateFromYearMonth": true
+  },
+  "pub_translator": {
+    "kind": "publication",
+    "type": "core:translation",
+    "set": {
+      "publication_type": "core:translation"
+    },
+    "fields": {
+      "title": "title",
+      "authors": "contributors",
+      "type": "original_work_type",
+      "year": "year",
+      "publisher": "venue",
+      "pages": "pages",
+      "isbn": "isbn",
+      "doi": "doi",
+      "link": "url",
+      "language": "language",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    },
+    "drop": [
+      "sources"
+    ]
+  },
+  "research_assignment": {
+    "kind": "record",
+    "type": "core:research_assignment",
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "country": "country",
+      "start_date": "period.start",
+      "end_date": "period.end",
+      "purpose": "description"
+    }
+  },
+  "thesis_advisory": {
+    "kind": "record",
+    "type": "core:thesis_supervision",
+    "fields": {
+      "thesis_title": "thesis_title",
+      "student_name": "student_name",
+      "degree": "degree_level",
+      "position": "advisor_role",
+      "university": "institution",
+      "department": "department",
+      "year": "period",
+      "language": "thesis_language",
+      "institute": "institute",
+      "status": "thesis_status"
+    }
+  },
+  "jury_memberships": {
+    "kind": "record",
+    "type": "core:jury_membership",
+    "fields": {
+      "type": "jury_type",
+      "candidate_name": "candidate_name",
+      "institution": "institution",
+      "date": "period",
+      "thesis_title": "title"
+    }
+  },
+  "research_areas_activity": {
+    "kind": "unmapped",
+    "reason": "PERSON_RESEARCH_AREAS_FREE_TEXT"
+  },
+  "society_memberships": {
+    "kind": "record",
+    "type": "core:society_membership",
+    "fields": {
+      "society_name": "title",
+      "role": "role",
+      "start_year": "period.start",
+      "end_year": "period.end",
+      "society_type": "body_type"
+    }
+  },
+  "editorial_journal": {
+    "kind": "record",
+    "type": "core:journal_editorship",
+    "fields": {
+      "journal": "title",
+      "role": "role",
+      "issn": "issn",
+      "start_year": "period.start",
+      "end_year": "period.end",
+      "index": "indexes"
+    }
+  },
+  "editorial_book": {
+    "kind": "record",
+    "type": "core:book_editorship",
+    "fields": {
+      "book_name": "title",
+      "publisher": "institution",
+      "role": "role",
+      "isbn": "isbn",
+      "doi": "doi",
+      "year": "period",
+      "index": "indexes"
+    }
+  },
+  "editorial_conference": {
+    "kind": "record",
+    "type": "core:conference_editorship",
+    "fields": {
+      "conference_name": "title",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "year": "period"
+    }
+  },
+  "invited_talks": {
+    "kind": "record",
+    "type": "core:invited_talk",
+    "fields": {
+      "title": "title",
+      "event_name": "event_name",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "date": "period"
+    }
+  },
+  "conference_activities": {
+    "kind": "record",
+    "type": "core:conference_activity",
+    "fields": {
+      "conference_name": "title",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "year": "period"
+    }
+  },
+  "referee_scientific_journals": {
+    "kind": "record",
+    "type": "core:journal_peer_review",
+    "fields": {
+      "journal_name": "title",
+      "number_of_reviews": "review_count",
+      "year": "period",
+      "index": "indexes"
+    },
+    "consumes": [
+      "month"
+    ],
+    "periodMonthFrom": "month"
+  },
+  "scientific_project_evaluator": {
+    "kind": "record",
+    "type": "core:project_evaluation",
+    "fields": {
+      "project_call_title": "title",
+      "inviting_institution": "institution",
+      "role": "role",
+      "year": "period",
+      "country": "country"
+    }
+  },
+  "scientific_consultancy": {
+    "kind": "record",
+    "type": "core:scientific_consultancy",
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "event_tasks": {
+    "kind": "record",
+    "type": "core:event_organisation_duty",
+    "fields": {
+      "event_name": "title",
+      "role": "role",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "research_group_memberships": {
+    "kind": "record",
+    "type": "core:research_group_membership",
+    "fields": {
+      "group_name": "title",
+      "institution": "institution",
+      "role": "role",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "academic_mobility": {
+    "kind": "record",
+    "type": "core:academic_mobility",
+    "fields": {
+      "role": "mobility_type",
+      "institution": "institution",
+      "country": "country",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "ethical_evaluations_referee": {
+    "kind": "record",
+    "type": "core:ethics_review",
+    "fields": {
+      "committee_name": "title",
+      "institution": "institution",
+      "role": "role",
+      "year": "period"
+    }
+  },
+  "entrepreneurship_activities": {
+    "kind": "record",
+    "type": "core:entrepreneurship",
+    "fields": {
+      "company_name": "title",
+      "role": "role",
+      "country": "country",
+      "foundation_year": "founding_year",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "coaching_duties": {
+    "kind": "record",
+    "type": "core:coaching",
+    "fields": {
+      "team_name": "title",
+      "role": "role",
+      "branch": "sport",
+      "start_date": "period.start",
+      "end_date": "period.end"
+    }
+  },
+  "sports_referee": {
+    "kind": "record",
+    "type": "core:sports_refereeing",
+    "fields": {
+      "event_name": "title",
+      "role": "refereeing_level",
+      "count": "duty_count",
+      "country": "country",
+      "city": "city",
+      "year": "period"
+    }
+  },
+  "panel": {
+    "kind": "record",
+    "type": "core:panel",
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "year": "period"
+    }
+  },
+  "exhibition": {
+    "kind": "record",
+    "type": "core:exhibition",
+    "fields": {
+      "title": "title",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "year": "period"
+    }
+  },
+  "education_seminar": {
+    "kind": "record",
+    "type": "core:education_seminar",
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "year": "period"
+    }
+  },
+  "datasets": {
+    "kind": "publication",
+    "type": "core:dataset",
+    "set": {
+      "publication_type": "core:dataset"
+    },
+    "fields": {
+      "title": "title",
+      "repository": "venue",
+      "doi": "doi",
+      "year": "year",
+      "url": "url",
+      "description": "abstract"
+    }
+  },
+  "software": {
+    "kind": "publication",
+    "type": "core:software",
+    "set": {
+      "publication_type": "core:software"
+    },
+    "fields": {
+      "name": "title",
+      "license": "licence",
+      "repository_url": "url",
+      "year": "year",
+      "programming_language": "programming_language",
+      "description": "abstract"
+    }
+  },
+  "open_access": {
+    "kind": "publication",
+    "type": "core:other_publication",
+    "set": {
+      "publication_type": "core:other",
+      "open_access": "core:open_unspecified"
+    },
+    "fields": {
+      "title": "title",
+      "url": "url",
+      "year": "year",
+      "description": "abstract"
+    },
+    "consumes": [
+      "type"
+    ],
+    "routes": [
+      {
+        "field": "type",
+        "contains": [
+          "article",
+          "makale"
+        ],
+        "type": "core:journal_article",
+        "set": {
+          "publication_type": "core:article",
+          "open_access": "core:open_unspecified"
+        },
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "year": "year",
+          "description": "abstract"
+        }
+      },
+      {
+        "field": "type",
+        "contains": [
+          "dataset",
+          "veri"
+        ],
+        "type": "core:dataset",
+        "set": {
+          "publication_type": "core:dataset",
+          "open_access": "core:open_unspecified"
+        },
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "year": "year",
+          "description": "abstract"
+        }
+      },
+      {
+        "field": "type",
+        "contains": [
+          "software",
+          "yazilim"
+        ],
+        "type": "core:software",
+        "set": {
+          "publication_type": "core:software",
+          "open_access": "core:open_unspecified"
+        },
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "year": "year",
+          "description": "abstract"
+        }
+      },
+      {
+        "field": "type",
+        "contains": [
+          "educational",
+          "egitim"
+        ],
+        "type": "core:teaching_document",
+        "set": {
+          "publication_type": "core:teaching_material",
+          "open_access": "core:open_unspecified"
+        },
+        "fields": {
+          "title": "title",
+          "url": "url",
+          "year": "year",
+          "description": "abstract"
+        }
+      }
+    ]
+  }
+}

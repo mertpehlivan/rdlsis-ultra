@@ -1,0 +1,173 @@
+{
+  "code": "core:community_service",
+  "coreKind": "ACTIVITY",
+  "groupCode": "institutional_reputation",
+  "name": {
+    "tr": "Topluma hizmet faaliyeti",
+    "en": "Community service",
+    "az": "İctimaiyyətə xidmət fəaliyyəti"
+  },
+  "description": {
+    "tr": "Belirli hedef kitlelere yönelik topluma hizmet uygulamaları.",
+    "en": "Community service activities aimed at specific target groups.",
+    "az": "Müəyyən hədəf qruplarına yönəlmiş ictimai xidmət fəaliyyətləri."
+  },
+  "sortOrder": 50,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "target_audience",
+    "date": "period",
+    "badges": [
+      "target_audience",
+      "sdgs"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "community_service",
+    "sources": [
+      "community_service"
+    ],
+    "fields": {
+      "title": "activity_name",
+      "target_audience": "target_audience",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Faaliyet adı",
+          "en": "Name of the activity",
+          "az": "Fəaliyyətin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "target_audience",
+        "type": "ref",
+        "label": {
+          "tr": "Hedef kitle",
+          "en": "Target audience",
+          "az": "Hədəf auditoriya"
+        },
+        "list": "target_audience",
+        "multiple": true,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "İş birliği yapılan kuruluş",
+          "en": "Partner organisation",
+          "az": "Tərəfdaş təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "target_audience",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "country",
+          "scope",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

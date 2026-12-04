@@ -1,0 +1,183 @@
+{
+  "code": "core:media_coverage",
+  "coreKind": "ACTIVITY",
+  "groupCode": "achievements",
+  "name": {
+    "tr": "Medya yansıması",
+    "en": "Media coverage",
+    "az": "Media çıxışı"
+  },
+  "description": {
+    "tr": "Televizyon, radyo, basın ve çevrim içi medyada yer alan haber, röportaj ve programlar.",
+    "en": "News items, interviews and programmes in television, radio, print and online media.",
+    "az": "Televiziya, radio, mətbuat və onlayn mediada yer alan xəbər, müsahibə və verilişlər."
+  },
+  "sortOrder": 30,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "media_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "media_coverage",
+    "sources": [
+      "media_coverage"
+    ],
+    "fields": {
+      "title": "title",
+      "institution": "media_outlet",
+      "media_type": "role",
+      "period": "date",
+      "url": "url"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Başlık / konu",
+          "en": "Title or topic",
+          "az": "Başlıq / mövzu"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Medya kuruluşu",
+          "en": "Media outlet",
+          "az": "Media qurumu"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "media_type",
+        "type": "ref",
+        "label": {
+          "tr": "Tür",
+          "en": "Type",
+          "az": "Növ"
+        },
+        "list": "media_type",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "media_type",
+          "period",
+          "url"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "country",
+          "scope",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,427 @@
+{
+  "code": "core:dataset",
+  "coreKind": "PUBLICATION",
+  "groupCode": "publications",
+  "name": {
+    "tr": "Veri seti",
+    "en": "Dataset",
+    "az": "Verilənlər toplusu"
+  },
+  "description": {
+    "tr": "Bir depoda yayımlanan araştırma verileri (açık veri).",
+    "en": "Research data published in a repository (open data).",
+    "az": "Repozitoriyada dərc olunmuş tədqiqat məlumatları (açıq məlumatlar)."
+  },
+  "sortOrder": 80,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "venue",
+    "date": "year",
+    "badges": [
+      "open_access"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "pub_dataset",
+    "sources": [
+      "pub_dataset",
+      "datasets"
+    ],
+    "fields": {
+      "title": "title",
+      "contributors": "authors",
+      "venue": "repository",
+      "volume": "volume",
+      "issue": "issue",
+      "pages": "pages",
+      "doi": "doi",
+      "year": "year",
+      "url": "dataset_link",
+      "language": "language",
+      "indexes": "index",
+      "abstract": "abstract",
+      "references": "references",
+      "sdgs": "sdgs"
+    }
+  },
+  "sourceMapping": {
+    "publicationTypes": [
+      "core:dataset"
+    ],
+    "legacyAliases": [
+      {
+        "category": "datasets",
+        "group": "scientific_data",
+        "name": {
+          "tr": "Veri setleri (açık veri)",
+          "en": "Datasets (open data)",
+          "az": "Verilənlər toplusu (açıq məlumatlar)"
+        }
+      }
+    ]
+  },
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Başlık",
+          "en": "Title",
+          "az": "Başlıq"
+        },
+        "core": "title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "publication_type",
+        "type": "ref",
+        "label": {
+          "tr": "Eser türü",
+          "en": "Type of work",
+          "az": "Əsərin növü"
+        },
+        "help": {
+          "tr": "Bu formda eser türü olarak «Veri seti» seçilir.",
+          "en": "Select “Dataset” as the type of work in this form.",
+          "az": "Bu formada əsərin növü kimi «Məlumat dəsti» seçilir."
+        },
+        "core": "publication_type",
+        "list": "publication_type",
+        "required": true,
+        "fixedValue": "core:dataset"
+      },
+      {
+        "key": "contributors",
+        "type": "contributors",
+        "label": {
+          "tr": "Oluşturanlar",
+          "en": "Creators",
+          "az": "Yaradıcılar"
+        },
+        "help": {
+          "tr": "Yazarları yayındaki sırayla ekleyin; kurumdaki yazarları kişi kaydıyla eşleştirin.",
+          "en": "Add the authors in the order in which they appear in the publication and link authors from this institution to their person records.",
+          "az": "Müəllifləri nəşrdəki ardıcıllıqla əlavə edin; təşkilatın müəlliflərini şəxs qeydləri ilə əlaqələndirin."
+        },
+        "core": "contributors",
+        "required": true
+      },
+      {
+        "key": "venue",
+        "type": "text",
+        "label": {
+          "tr": "Depo",
+          "en": "Repository",
+          "az": "Repozitoriya"
+        },
+        "core": "venue",
+        "maxLength": 1000,
+        "required": false
+      },
+      {
+        "key": "year",
+        "type": "year",
+        "label": {
+          "tr": "Yayın yılı",
+          "en": "Year of publication",
+          "az": "Nəşr ili"
+        },
+        "core": "year",
+        "required": false
+      },
+      {
+        "key": "volume",
+        "type": "text",
+        "label": {
+          "tr": "Cilt",
+          "en": "Volume",
+          "az": "Cild"
+        },
+        "core": "volume",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "issue",
+        "type": "text",
+        "label": {
+          "tr": "Sayı",
+          "en": "Issue",
+          "az": "Nömrə"
+        },
+        "core": "issue",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "pages",
+        "type": "text",
+        "label": {
+          "tr": "Sayfa aralığı",
+          "en": "Pages",
+          "az": "Səhifələr"
+        },
+        "core": "pages",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "language",
+        "type": "ref",
+        "label": {
+          "tr": "Yayın dili",
+          "en": "Language of publication",
+          "az": "Nəşrin dili"
+        },
+        "core": "language",
+        "list": "language",
+        "required": false
+      },
+      {
+        "key": "doi",
+        "type": "doi",
+        "label": {
+          "tr": "DOI",
+          "en": "DOI",
+          "az": "DOI"
+        },
+        "help": {
+          "tr": "DOI'yi https://doi.org/ öneki olmadan da girebilirsiniz (ör. 10.1000/xyz123).",
+          "en": "Enter the DOI with or without the https://doi.org/ prefix (e.g. 10.1000/xyz123).",
+          "az": "DOI-ni https://doi.org/ prefiksi ilə və ya onsuz daxil edə bilərsiniz (məs. 10.1000/xyz123)."
+        },
+        "core": "doi",
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Veri seti bağlantısı",
+          "en": "Link to the dataset",
+          "az": "Verilənlər toplusunun keçidi"
+        },
+        "core": "url",
+        "required": false
+      },
+      {
+        "key": "licence",
+        "type": "ref",
+        "label": {
+          "tr": "Lisans",
+          "en": "Licence",
+          "az": "Lisenziya"
+        },
+        "list": "licence",
+        "required": false
+      },
+      {
+        "key": "open_access",
+        "type": "ref",
+        "label": {
+          "tr": "Açık erişim durumu",
+          "en": "Open access status",
+          "az": "Açıq giriş statusu"
+        },
+        "core": "open_access",
+        "list": "open_access_status",
+        "required": false
+      },
+      {
+        "key": "indexes",
+        "type": "ref",
+        "label": {
+          "tr": "Tarandığı dizinler",
+          "en": "Indexed in",
+          "az": "İndeksləşdiyi bazalar"
+        },
+        "help": {
+          "tr": "Yalnız kaynak veri tabanlarında görünmeyen dizin bilgisini beyan edin. Dergi çeyrek dilimleri (Q) girilmez; metrikler kaynak veri tabanlarından alınır.",
+          "en": "Declare only index coverage that the source databases do not show. Journal quartiles are not entered here; metrics are taken from the source databases.",
+          "az": "Yalnız mənbə bazalarında görünməyən indeks məlumatını bəyan edin. Jurnal kvartilləri burada daxil edilmir; metriklər mənbə bazalarından götürülür."
+        },
+        "list": "index",
+        "multiple": true,
+        "required": false
+      },
+      {
+        "key": "abstract",
+        "type": "localized_text",
+        "label": {
+          "tr": "Açıklama / özet",
+          "en": "Description",
+          "az": "Təsvir / annotasiya"
+        },
+        "core": "abstract",
+        "required": false
+      },
+      {
+        "key": "keywords",
+        "type": "tags",
+        "label": {
+          "tr": "Anahtar kelimeler",
+          "en": "Keywords",
+          "az": "Açar sözlər"
+        },
+        "core": "keywords",
+        "required": false
+      },
+      {
+        "key": "references",
+        "type": "textarea",
+        "label": {
+          "tr": "Kaynakça",
+          "en": "References",
+          "az": "İstinadlar siyahısı"
+        },
+        "help": {
+          "tr": "İsteğe bağlı: eserin kaynakçası (düz metin).",
+          "en": "Optional: the work's reference list (plain text).",
+          "az": "İstəyə bağlı: əsərin istinadlar siyahısı (sadə mətn)."
+        },
+        "maxLength": 100000,
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      },
+      {
+        "key": "publication_date",
+        "type": "date",
+        "label": {
+          "tr": "Yayın tarihi",
+          "en": "Publication date",
+          "az": "Nəşr tarixi"
+        },
+        "core": "publication_date",
+        "precision": "year",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "isbn",
+        "type": "isbn",
+        "label": {
+          "tr": "ISBN",
+          "en": "ISBN",
+          "az": "ISBN"
+        },
+        "core": "isbn",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "issn",
+        "type": "issn",
+        "label": {
+          "tr": "ISSN",
+          "en": "ISSN",
+          "az": "ISSN"
+        },
+        "core": "issn",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "peer_reviewed",
+        "type": "boolean",
+        "label": {
+          "tr": "Hakemli",
+          "en": "Peer-reviewed",
+          "az": "Rəyçili"
+        },
+        "core": "peer_reviewed",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "biblio",
+        "label": {
+          "tr": "Künye bilgileri",
+          "en": "Bibliographic details",
+          "az": "Biblioqrafik məlumatlar"
+        },
+        "fields": [
+          "title",
+          "publication_type",
+          "contributors",
+          "venue",
+          "year",
+          "volume",
+          "issue",
+          "pages",
+          "language"
+        ]
+      },
+      {
+        "key": "ids",
+        "label": {
+          "tr": "Tanımlayıcılar ve erişim",
+          "en": "Identifiers and access",
+          "az": "İdentifikatorlar və giriş"
+        },
+        "fields": [
+          "doi",
+          "url",
+          "licence",
+          "open_access"
+        ]
+      },
+      {
+        "key": "classif",
+        "label": {
+          "tr": "Sınıflandırma",
+          "en": "Classification",
+          "az": "Təsnifat"
+        },
+        "fields": [
+          "indexes"
+        ]
+      },
+      {
+        "key": "content",
+        "label": {
+          "tr": "İçerik",
+          "en": "Content",
+          "az": "Məzmun"
+        },
+        "fields": [
+          "abstract",
+          "keywords",
+          "references",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

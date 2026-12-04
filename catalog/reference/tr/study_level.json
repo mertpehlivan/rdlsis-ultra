@@ -1,0 +1,22 @@
+{
+  "code": "study_level",
+  "name": {
+    "tr": "Öğrenim düzeyi (ders ve öğrenci)",
+    "en": "Level of study",
+    "az": "Təhsil pilləsi"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:proficiency_in_art",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Sanatta yeterlik",
+        "en": "Proficiency in Art",
+        "az": "Sənətdə yeterlik (Türkiyə)"
+      },
+      "meta": {},
+      "region": "TR"
+    }
+  ]
+}

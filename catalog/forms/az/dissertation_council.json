@@ -1,0 +1,172 @@
+{
+  "code": "az:dissertation_council",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Dissertasiya şurası üyeliği",
+    "en": "Dissertation council membership",
+    "az": "Dissertasiya şurasında üzvlük"
+  },
+  "description": {
+    "tr": "AAK dissertasiya şuralarında sədr, elmi katib ve üye görevleri (yalnız Azerbaycan).",
+    "en": "Chair, scientific secretary and member roles in HAC dissertation councils (Azerbaijan only).",
+    "az": "AAK dissertasiya şuralarında sədr, elmi katib və üzv vəzifələri."
+  },
+  "sortOrder": 220,
+  "region": "AZ",
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "council_code",
+    "date": "period",
+    "badges": [
+      "role"
+    ]
+  },
+  "yoksisMapping": {},
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Şuranın adı",
+          "en": "Council",
+          "az": "Şuranın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "council_code",
+        "type": "text",
+        "label": {
+          "tr": "Şura şifresi",
+          "en": "Council code",
+          "az": "Şuranın şifrəsi"
+        },
+        "help": {
+          "tr": "AAK tarafından verilen şura şifresi (ör. ED 1.13).",
+          "en": "Council code assigned by the HAC (e.g. ED 1.13).",
+          "az": "AAK tərəfindən verilmiş şura şifrəsi (məs. ED 1.13)."
+        },
+        "maxLength": 50,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Şuradaki görev",
+          "en": "Role on the council",
+          "az": "Şurada vəzifə"
+        },
+        "core": "role",
+        "list": "dissertation_council_role",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Şuranın bulunduğu kurum",
+          "en": "Host institution",
+          "az": "Şuranın fəaliyyət göstərdiyi təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Görev dönemi",
+          "en": "Period of service",
+          "az": "Fəaliyyət dövrü"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "specialty_codes",
+        "type": "tags",
+        "label": {
+          "tr": "İhtisas şifreleri",
+          "en": "Specialty codes",
+          "az": "İxtisas şifrələri"
+        },
+        "help": {
+          "tr": "Şuranın yetkili olduğu ihtisas şifreleri (ör. 2201.01).",
+          "en": "Specialty codes the council is authorised for (e.g. 2201.01).",
+          "az": "Şuranın səlahiyyətli olduğu ixtisas şifrələri (məs. 2201.01)."
+        },
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "council_code",
+          "role",
+          "institution",
+          "period",
+          "specialty_codes"
+        ]
+      }
+    ]
+  }
+}

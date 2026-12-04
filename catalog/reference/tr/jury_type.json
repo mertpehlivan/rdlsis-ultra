@@ -1,0 +1,33 @@
+{
+  "code": "jury_type",
+  "name": {
+    "tr": "Jüri türü",
+    "en": "Type of committee",
+    "az": "Komissiyanın növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "tr:associate_professorship",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Doçentlik jürisi",
+        "en": "Associate professorship (doçentlik) jury",
+        "az": "Dosentlik münsiflər heyəti (Türkiyə)"
+      },
+      "meta": {},
+      "region": "TR"
+    },
+    {
+      "code": "tr:specialty_exam",
+      "sortOrder": 520,
+      "labels": {
+        "tr": "Tıpta / diş hekimliğinde uzmanlık sınavı",
+        "en": "Medical specialty examination",
+        "az": "Tibbi ixtisas imtahanı (Türkiyə)"
+      },
+      "meta": {},
+      "region": "TR"
+    }
+  ]
+}

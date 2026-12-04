@@ -1,0 +1,51 @@
+{
+  "code": "mentoring_type",
+  "name": {
+    "tr": "Mentorluk türü",
+    "en": "Type of mentoring",
+    "az": "Mentorluğun növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:individual",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Bireysel",
+        "en": "Individual",
+        "az": "Fərdi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:group",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Grup",
+        "en": "Group",
+        "az": "Qrup"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:club",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Kulüp",
+        "en": "Club",
+        "az": "Klub"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:competition_team",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Yarışma takımı",
+        "en": "Competition team",
+        "az": "Müsabiqə komandası"
+      },
+      "meta": {}
+    }
+  ]
+}

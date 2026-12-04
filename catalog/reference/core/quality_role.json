@@ -1,0 +1,71 @@
+{
+  "code": "quality_role",
+  "name": {
+    "tr": "Kalite ve akreditasyon sürecindeki görev",
+    "en": "Role in the quality process",
+    "az": "Keyfiyyət prosesində vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:chair",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Komisyon başkanı",
+        "en": "Committee chair",
+        "az": "Komissiyanın sədri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:coordinator",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Koordinatör",
+        "en": "Coordinator",
+        "az": "Koordinator"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:committee_member",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Komisyon üyesi",
+        "en": "Committee member",
+        "az": "Komissiyanın üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:external_evaluator",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Dış değerlendirici",
+        "en": "External evaluator",
+        "az": "Kənar qiymətləndirici"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:internal_evaluator",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "İç değerlendirici",
+        "en": "Internal evaluator",
+        "az": "Daxili qiymətləndirici"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

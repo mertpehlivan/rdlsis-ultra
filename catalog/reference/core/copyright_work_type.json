@@ -1,0 +1,41 @@
+{
+  "code": "copyright_work_type",
+  "name": {
+    "tr": "Eser türü",
+    "en": "Type of work",
+    "az": "Əsərin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:scientific",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Bilimsel eser",
+        "en": "Scientific work",
+        "az": "Elmi əsər"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:literary",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Edebî eser",
+        "en": "Literary work",
+        "az": "Ədəbi əsər"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:artistic",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Sanat eseri",
+        "en": "Artistic work",
+        "az": "İncəsənət əsəri"
+      },
+      "meta": {}
+    }
+  ]
+}

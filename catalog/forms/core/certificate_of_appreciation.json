@@ -1,0 +1,156 @@
+{
+  "code": "core:certificate_of_appreciation",
+  "coreKind": "AWARD",
+  "groupCode": "achievements",
+  "name": {
+    "tr": "Teşekkür ve takdir belgesi",
+    "en": "Certificate of appreciation",
+    "az": "Təşəkkürnamə və fəxri fərman"
+  },
+  "description": {
+    "tr": "Kurum ve kuruluşlardan alınan teşekkür, takdir ve benzeri belgeler.",
+    "en": "Certificates of appreciation, recognition and similar documents received.",
+    "az": "Təşkilatlardan alınmış təşəkkürnamə, fəxri fərman və bənzər sənədlər."
+  },
+  "sortOrder": 40,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "grantor",
+    "date": "date",
+    "badges": [
+      "award_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "certificates_of_appreciation",
+    "sources": [
+      "certificates_of_appreciation"
+    ],
+    "fields": {
+      "title": "title",
+      "grantor": "institution",
+      "award_type": "role",
+      "date": "date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Belgenin adı / konusu",
+          "en": "Title or subject of the certificate",
+          "az": "Sənədin adı / mövzusu"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "grantor",
+        "type": "text",
+        "label": {
+          "tr": "Veren kurum",
+          "en": "Issued by",
+          "az": "Verən təşkilat"
+        },
+        "core": "grantor",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "award_type",
+        "type": "ref",
+        "label": {
+          "tr": "Belge türü",
+          "en": "Type of certificate",
+          "az": "Sənədin növü"
+        },
+        "core": "award_type",
+        "list": "award_type",
+        "required": true,
+        "allowedCodes": [
+          "core:certificate_of_appreciation",
+          "core:certificate_of_recognition",
+          "core:certificate_of_participation",
+          "core:certificate_of_excellence",
+          "core:certificate_of_contribution",
+          "core:honorary_certificate"
+        ]
+      },
+      {
+        "key": "date",
+        "type": "date",
+        "label": {
+          "tr": "Tarih",
+          "en": "Date",
+          "az": "Tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "date",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "amount",
+        "type": "money",
+        "label": {
+          "tr": "Tutar",
+          "en": "Amount",
+          "az": "Məbləğ"
+        },
+        "core": "amount",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "recipients",
+        "type": "contributors",
+        "label": {
+          "tr": "Sahipleri",
+          "en": "Recipients",
+          "az": "Sahibləri"
+        },
+        "core": "recipients",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "grantor",
+          "award_type",
+          "date",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

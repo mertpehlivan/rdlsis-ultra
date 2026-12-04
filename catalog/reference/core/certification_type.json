@@ -1,0 +1,61 @@
+{
+  "code": "certification_type",
+  "name": {
+    "tr": "Belge türü",
+    "en": "Type of certificate",
+    "az": "Sənədin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:certificate",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Sertifika",
+        "en": "Certificate",
+        "az": "Sertifikat"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:licence",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Lisans / yetki belgesi",
+        "en": "Licence",
+        "az": "Lisenziya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:workshop",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Atölye çalışması",
+        "en": "Workshop",
+        "az": "Vorkşop (praktik məşğələ)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:research_certificate",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Araştırma yetki belgesi (ör. deney hayvanları)",
+        "en": "Research licence (e.g. animal experimentation)",
+        "az": "Tədqiqat icazəsi (məs. eksperimental heyvanlar)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:course",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Kurs",
+        "en": "Course",
+        "az": "Kurs"
+      },
+      "meta": {}
+    }
+  ]
+}

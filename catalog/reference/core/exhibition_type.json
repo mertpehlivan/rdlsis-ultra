@@ -1,0 +1,41 @@
+{
+  "code": "exhibition_type",
+  "name": {
+    "tr": "Sergi türü",
+    "en": "Type of exhibition",
+    "az": "Sərginin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:solo",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Kişisel sergi",
+        "en": "Solo exhibition",
+        "az": "Fərdi sərgi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:group",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Karma sergi",
+        "en": "Group exhibition",
+        "az": "Qrup sərgisi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:collective",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Toplu (kolektif) sergi",
+        "en": "Collective exhibition",
+        "az": "Kollektiv sərgi"
+      },
+      "meta": {}
+    }
+  ]
+}

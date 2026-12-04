@@ -1,0 +1,173 @@
+{
+  "code": "core:project_evaluation",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Bilimsel proje değerlendiriciliği",
+    "en": "Research proposal evaluation",
+    "az": "Elmi layihələrin qiymətləndirilməsi"
+  },
+  "description": {
+    "tr": "Destek kuruluşlarının çağrılarında proje değerlendiricisi, izleyici veya raportör olarak görevler.",
+    "en": "Roles as reviewer, monitor or rapporteur in funders' calls for proposals.",
+    "az": "Maliyyələşdirən qurumların müsabiqələrində ekspert, monitor və ya raportyor vəzifələri."
+  },
+  "sortOrder": 100,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "scientific_project_evaluator",
+    "sources": [
+      "scientific_project_evaluator"
+    ],
+    "fields": {
+      "title": "project_call_title",
+      "institution": "inviting_institution",
+      "role": "role",
+      "period": "year",
+      "country": "country"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Çağrı / program adı",
+          "en": "Call or programme",
+          "az": "Müsabiqənin / proqramın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Davet eden kurum / kuruluş",
+          "en": "Inviting organisation",
+          "az": "Dəvət edən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "evaluator_role",
+        "required": true
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl",
+          "en": "Year",
+          "az": "İl"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "review_count",
+        "type": "number",
+        "label": {
+          "tr": "Değerlendirilen öneri sayısı",
+          "en": "Number of proposals evaluated",
+          "az": "Qiymətləndirilmiş təkliflərin sayı"
+        },
+        "min": 1,
+        "max": 1000,
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "role",
+          "period",
+          "country"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "review_count",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

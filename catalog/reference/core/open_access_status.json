@@ -1,0 +1,23 @@
+{
+  "code": "open_access_status",
+  "name": {
+    "tr": "Açık erişim durumu",
+    "en": "Open access status",
+    "az": "Açıq giriş statusu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:open_unspecified",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Açık erişim (türü belirtilmemiş)",
+        "en": "Open access (route not specified)",
+        "az": "Açıq giriş (növü göstərilməyib)"
+      },
+      "meta": {
+        "open": true
+      }
+    }
+  ]
+}

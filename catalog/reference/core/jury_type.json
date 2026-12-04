@@ -1,0 +1,81 @@
+{
+  "code": "jury_type",
+  "name": {
+    "tr": "Jüri türü",
+    "en": "Type of committee",
+    "az": "Komissiyanın növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:doctoral_defence",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Doktora tez savunması",
+        "en": "Doctoral thesis defence",
+        "az": "Doktorluq dissertasiyasının müdafiəsi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:masters_defence",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Yüksek lisans tez savunması",
+        "en": "Master's thesis defence",
+        "az": "Magistr dissertasiyasının müdafiəsi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:doctoral_qualifying",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Doktora yeterlik sınavı",
+        "en": "Doctoral qualifying examination",
+        "az": "Doktorantura üzrə ixtisas imtahanı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:thesis_monitoring",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Tez izleme komitesi",
+        "en": "Thesis monitoring committee",
+        "az": "Dissertasiya işinin monitorinq komitəsi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:academic_appointment",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Akademik atama / yükseltme (profesörlük) jürisi",
+        "en": "Academic appointment or promotion committee",
+        "az": "Akademik vəzifəyə seçki komissiyası"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:competition",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Yarışma jürisi",
+        "en": "Competition jury",
+        "az": "Müsabiqə münsiflər heyəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

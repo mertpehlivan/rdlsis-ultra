@@ -1,0 +1,263 @@
+# RDL Ultra — single-host production stack (template).
+#
+# Normally installed by infra/install/install.sh, which copies this file to /opt/rdlultra/config/compose.yaml,
+# writes /opt/rdlultra/config/ultra.env with every *_IMAGE pinned by digest (verified, K29), generates the
+# bootstrap secrets under /opt/rdlultra/secrets and projects them read-only into each container:
+#   docker compose -p rdlultra -f /opt/rdlultra/config/compose.yaml --env-file /opt/rdlultra/config/ultra.env up -d
+# This template only names tags; never run a production stack from tags.
+#
+# Secrets are files, never environment variables: /opt/rdlultra/secrets/runtime/<service>/ (dir 0500, files 0400,
+# owned by the uid the service runs as). The API reads its directory as a Spring config tree
+# (SPRING_CONFIG_IMPORT=configtree:…: file name = property name).
+# Backups: WAL archived continuously (archive_timeout=300 → RPO ≤ 5 min) + nightly base backup (backup service,
+# fallback path K33) or on demand through the agent (backup.run). Encryption with age is mandatory.
+name: ${ULTRA_PROJECT:-rdlultra}
+
+x-base: &base
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
+  labels:
+    net.rdlultra.managed: "true"
+
+x-managed: &managed
+  labels:
+    net.rdlultra.managed: "true"
+
+services:
+  postgres:
+    <<: *base
+    image: ${POSTGRES_IMAGE:-postgres:17-alpine}
+    user: "70:70"
+    tmpfs: [/tmp, /var/run/postgresql]
+    shm_size: 256m
+    mem_limit: ${PG_MEM_LIMIT:-4g}
+    cpus: ${PG_CPUS:-2}
+    environment:
+      POSTGRES_DB: rdlultra
+      POSTGRES_USER: rdlultra
+      POSTGRES_PASSWORD_FILE: /run/secrets/ultra/POSTGRES_PASSWORD
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test ! -f /backup/wal/%f && cp %p /backup/wal/%f
+      - -c
+      - archive_timeout=300
+      - -c
+      - max_wal_senders=3
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-1GB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ${ULTRA_HOME:-/opt/rdlultra}/backups:/backup
+      - ${ULTRA_HOME:-/opt/rdlultra}/config/postgres/init-wal-dir.sh:/docker-entrypoint-initdb.d/00-wal-dir.sh:ro
+      - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/postgres:/run/secrets/ultra:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rdlultra -d rdlultra"]
+      interval: 5s
+      retries: 20
+
+  valkey:
+    <<: *base
+    image: ${VALKEY_IMAGE:-valkey/valkey:8-alpine}
+    user: "999:1000"
+    mem_limit: ${VALKEY_MEM_LIMIT:-768m}
+    cpus: ${VALKEY_CPUS:-1}
+    # valkey.conf holds only "requirepass <generated>" (secret file, owned by the valkey uid)
+    command: ["valkey-server", "/run/secrets/ultra/valkey.conf", "--appendonly", "yes", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - valkeydata:/data
+      - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/valkey:/run/secrets/ultra:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(sed -n 's/^requirepass //p' /run/secrets/ultra/valkey.conf)\" valkey-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 20
+
+  s3:
+    <<: *base
+    image: ${SEAWEEDFS_IMAGE:-chrislusf/seaweedfs:3.80}
+    tmpfs: [/tmp]
+    mem_limit: ${S3_MEM_LIMIT:-1g}
+    cpus: ${S3_CPUS:-1}
+    # S3 identities (generated access/secret key) are a secret file
+    command: server -s3 -dir=/data -s3.port=8333 -s3.config=/run/secrets/ultra/s3.json
+    volumes:
+      - s3data:/data
+      - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/s3:/run/secrets/ultra:ro
+    networks: [backend]
+
+  api:
+    <<: *base
+    image: ${API_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/api:${ULTRA_VERSION:?set ULTRA_VERSION}}
+    tmpfs: [/tmp]
+    mem_limit: ${API_MEM_LIMIT:-2g}
+    cpus: ${API_CPUS:-2}
+    group_add: ["70"] # read-only access to the backup directory (owned by the postgres uid) for the status page
+    depends_on:
+      postgres: { condition: service_healthy }
+      valkey: { condition: service_healthy }
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # DB_PASSWORD, APP_KEK_BASE64, APP_SETUP_TOKEN, spring.data.redis.password, ULTRA_AGENT_HMAC_KEY
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/ultra/
+      DB_URL: jdbc:postgresql://postgres:5432/rdlultra
+      DB_USER: rdlultra
+      REDIS_HOST: valkey
+      REDIS_PORT: 6379
+      # Seeds only (§3: SMTP/MAW move to the database, edited in the panel)
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      MAIL_FROM: ${MAIL_FROM:-RDL Ultra <no-reply@localhost>}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
+      COOKIE_SECURE: "true"
+      BACKUP_DIR_MOUNT: /backups
+      # Host agent (docs/spec/agent-protocol.md); the HMAC key is the config-tree file ULTRA_AGENT_HMAC_KEY
+      ULTRA_AGENT_URL: http://ultra-agent:7701
+      ULTRA_AGENT_KEY_FILE: /run/secrets/ultra/ULTRA_AGENT_HMAC_KEY
+    volumes:
+      - ${ULTRA_HOME:-/opt/rdlultra}/backups:/backups:ro
+      - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/api:/run/secrets/ultra:ro
+    networks: [frontend, backend, ops]
+
+  web:
+    <<: *base
+    image: ${WEB_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/web:${ULTRA_VERSION:?set ULTRA_VERSION}}
+    # Next's only runtime writes: image/fetch cache and the ISR output of revalidated pages (Next 16 route-cache)
+    tmpfs: [/tmp, /app/apps/web/.next/cache, /app/apps/web/.next/server/route-cache]
+    mem_limit: ${WEB_MEM_LIMIT:-1g}
+    cpus: ${WEB_CPUS:-1}
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      API_URL: http://api:8080
+      # server-side rendering and the legacy-redirect proxy read INTERNAL_API_URL
+      INTERNAL_API_URL: http://api:8080
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
+      # shared with the API (config tree): server-side public calls forward the visitor IP for rate limiting
+      PUBLIC_INTERNAL_TOKEN_FILE: /run/secrets/ultra/PUBLIC_INTERNAL_TOKEN
+    volumes:
+      - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/web:/run/secrets/ultra:ro
+    networks: [frontend]
+
+  caddy:
+    <<: *base
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    cap_add: [NET_BIND_SERVICE]
+    tmpfs: [/tmp]
+    mem_limit: ${CADDY_MEM_LIMIT:-512m}
+    cpus: ${CADDY_CPUS:-1}
+    depends_on: [web, api]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS (domain or https://<ip>)}
+      TLS_ARG: ${TLS_ARG:?set TLS_ARG (ACME e-mail or internal)}
+      # certificate for clients without SNI (always the case for https://<ip>): the domain or the server IP
+      DEFAULT_SNI: ${DEFAULT_SNI:-}
+    volumes:
+      # directory mount: the agent replaces files inside atomically (maintenance flag, rendered Caddyfile in O3)
+      - ${ULTRA_HOME:-/opt/rdlultra}/config/caddy:/etc/caddy:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [frontend]
+
+  # Fallback scheduler (K33): nightly backup.sh in the backup image. The agent's backup.run uses the same script.
+  backup:
+    <<: *base
+    image: ${BACKUP_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/backup:${ULTRA_VERSION:?set ULTRA_VERSION}}
+    # uid 0 without capabilities: reads the root-owned object store; writes via group 70 (backups/base, wal: 0770)
+    user: "0:70"
+    tmpfs: [/tmp]
+    mem_limit: ${BACKUP_MEM_LIMIT:-1g}
+    cpus: ${BACKUP_CPUS:-1}
+    depends_on:
+      postgres: { condition: service_healthy }
+    entrypoint: ["/bin/sh", "/scripts/backup-cron.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: rdlultra
+      PGDATABASE: rdlultra
+      PGPASSWORD_FILE: /run/secrets/ultra/PGPASSWORD
+      BACKUP_AGE_RECIPIENTS_FILE: /run/secrets/ultra/backup_recipients.txt
+      BACKUP_HMAC_KEY_FILE: /run/secrets/ultra/backup_hmac.key
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-35}
+      BACKUP_AT: ${BACKUP_AT:-02:30}
+    volumes:
+      - ${ULTRA_HOME:-/opt/rdlultra}/backups:/backup
+      - ${ULTRA_HOME:-/opt/rdlultra}/config/backup:/scripts:ro
+      - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/backup:/run/secrets/ultra:ro
+      - s3data:/s3data:ro
+    networks: [backend]
+
+  # Only the agent may talk to Docker, and only through this allow-list proxy (agent-protocol §7).
+  docker-socket-proxy:
+    <<: *base
+    image: ${SOCKET_PROXY_IMAGE:-tecnativa/docker-socket-proxy:latest}
+    tmpfs: [/tmp, /run, /var/lib/haproxy]
+    mem_limit: 64m
+    cpus: 0.5
+    environment:
+      LOG_LEVEL: warning
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${ULTRA_HOME:-/opt/rdlultra}/config/socket-proxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+    networks: [dockerproxy]
+
+  ultra-agent:
+    <<: *base
+    image: ${AGENT_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/agent:${ULTRA_VERSION:?set ULTRA_VERSION}}
+    # root inside the container, but without capabilities except DAC_OVERRIDE (backup files are owned by the
+    # postgres uid; secrets by root). See infra/docker/agent.Dockerfile.
+    cap_add: [DAC_OVERRIDE]
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    cpus: 1
+    stop_grace_period: 60s
+    depends_on: [docker-socket-proxy]
+    environment:
+      ULTRA_HOME: ${ULTRA_HOME:-/opt/rdlultra}
+      DOCKER_HOST: tcp://docker-socket-proxy:2375
+      ULTRA_AGENT_LISTEN: ":7701"
+      ULTRA_AGENT_BIND_NETWORK: ${ULTRA_PROJECT:-rdlultra}_ops
+      ULTRA_COMPOSE_PROJECT: ${ULTRA_PROJECT:-rdlultra}
+      ULTRA_STACK_NETWORK: ${ULTRA_PROJECT:-rdlultra}_backend
+      ULTRA_S3_VOLUME: ${ULTRA_PROJECT:-rdlultra}_s3data
+      ULTRA_BACKUP_IMAGE: ${BACKUP_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/backup:${ULTRA_VERSION:?set ULTRA_VERSION}}
+      ULTRA_BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-35}
+      ULTRA_VERSION: ${ULTRA_VERSION:?set ULTRA_VERSION}
+      ULTRA_CHANNEL: ${ULTRA_CHANNEL:-stable}
+      ULTRA_DOMAIN: ${DOMAIN:-}
+      ULTRA_LOCK_STALE_AFTER: ${ULTRA_LOCK_STALE_AFTER:-120m}
+    volumes:
+      # same path inside and outside: one-off job containers get host paths from the agent
+      - ${ULTRA_HOME:-/opt/rdlultra}:${ULTRA_HOME:-/opt/rdlultra}
+      - caddydata:/caddy-data:ro
+    networks: [ops, dockerproxy]
+
+networks:
+  frontend: *managed
+  backend:
+    internal: true
+    labels: { net.rdlultra.managed: "true" }
+  ops:
+    internal: true
+    labels: { net.rdlultra.managed: "true" }
+  dockerproxy:
+    internal: true
+    labels: { net.rdlultra.managed: "true" }
+
+volumes:
+  pgdata: *managed
+  valkeydata: *managed
+  s3data: *managed
+  caddydata: *managed
+  caddyconfig: *managed

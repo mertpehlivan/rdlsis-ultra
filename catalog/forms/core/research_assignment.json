@@ -1,0 +1,163 @@
+{
+  "code": "core:research_assignment",
+  "coreKind": "ACTIVITY",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Araştırma görevlendirmesi",
+    "en": "Research assignment",
+    "az": "Elmi ezamiyyət"
+  },
+  "description": {
+    "tr": "Başka bir kurumda araştırma amacıyla görevlendirmeler (ör. 2547 sayılı Kanun 39. madde).",
+    "en": "Assignments to another institution for research (e.g. Article 39 of Law No. 2547).",
+    "az": "Tədqiqat məqsədilə başqa təşkilata ezamiyyətlər."
+  },
+  "sortOrder": 30,
+  "region": null,
+  "cardTemplate": {
+    "title": "institution",
+    "subtitle": "title",
+    "date": "period",
+    "badges": [
+      "country"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "research_assignment",
+    "sources": [
+      "research_assignment"
+    ],
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "country": "country",
+      "description": "purpose",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Başlık / amaç",
+          "en": "Title or purpose",
+          "az": "Başlıq / məqsəd"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Görevlendirilen kurum",
+          "en": "Host institution",
+          "az": "Qəbul edən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": true
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "country",
+          "period",
+          "description"
+        ]
+      }
+    ]
+  }
+}

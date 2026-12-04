@@ -1,0 +1,1558 @@
+{
+  "$comment": "Academic glossary v1 (draft, PLAN §9.2). One canonical term per locale; `forbidden` variants fail `pnpm i18n:check` when they appear in UI messages (prefix match at a word start, case-insensitive). `allow` lists proper names that legitimately contain a forbidden variant. Titles, posts and degrees of different systems are NOT equated: `az: null` means there is no equivalent, and crosswalks with equivalence notes live in reference data, not here.",
+  "version": 1,
+  "status": "draft",
+  "terms": [
+    {
+      "id": "rector",
+      "domain": "post",
+      "tr": {
+        "term": "Rektör"
+      },
+      "en": {
+        "term": "Rector",
+        "forbidden": [
+          "Vice Rector"
+        ]
+      },
+      "az": {
+        "term": "Rektor",
+        "forbidden": [
+          "Rektör"
+        ]
+      },
+      "source": "2547 sayılı Kanun md. 13; AR Təhsil haqqında Qanun",
+      "note": "Head of the university. Not 'President' in the TR/AZ context."
+    },
+    {
+      "id": "viceRector",
+      "domain": "post",
+      "tr": {
+        "term": "Rektör Yardımcısı",
+        "forbidden": [
+          "Rektör Vekili"
+        ]
+      },
+      "en": {
+        "term": "Vice-Rector",
+        "forbidden": [
+          "Vice Rector",
+          "Pro-Rector"
+        ]
+      },
+      "az": {
+        "term": "Prorektor",
+        "forbidden": [
+          "Rektör Yardımcısı",
+          "Rektor müavini"
+        ]
+      },
+      "note": "'Rektör Vekili' is an acting rector, a different post."
+    },
+    {
+      "id": "dean",
+      "domain": "post",
+      "tr": {
+        "term": "Dekan"
+      },
+      "en": {
+        "term": "Dean"
+      },
+      "az": {
+        "term": "Dekan"
+      }
+    },
+    {
+      "id": "viceDean",
+      "domain": "post",
+      "tr": {
+        "term": "Dekan Yardımcısı"
+      },
+      "en": {
+        "term": "Vice-Dean",
+        "forbidden": [
+          "Vice Dean",
+          "Associate Dean"
+        ]
+      },
+      "az": {
+        "term": "Dekan müavini",
+        "forbidden": [
+          "Dekan Yardımcısı"
+        ]
+      }
+    },
+    {
+      "id": "headOfDepartment",
+      "domain": "post",
+      "tr": {
+        "term": "Bölüm Başkanı"
+      },
+      "en": {
+        "term": "Head of Department",
+        "forbidden": [
+          "Department Chair",
+          "Chairperson"
+        ]
+      },
+      "az": {
+        "term": "Kafedra müdiri",
+        "forbidden": [
+          "Bölüm Başkanı",
+          "Şöbə müdiri"
+        ]
+      },
+      "note": "AZ 'kafedra' is the teaching department; 'şöbə' is an administrative/research division."
+    },
+    {
+      "id": "professor",
+      "domain": "title",
+      "tr": {
+        "term": "Profesör"
+      },
+      "en": {
+        "term": "Professor"
+      },
+      "az": {
+        "term": "Professor",
+        "forbidden": [
+          "Profesör"
+        ]
+      }
+    },
+    {
+      "id": "associateProfessor",
+      "domain": "title",
+      "tr": {
+        "term": "Doçent"
+      },
+      "en": {
+        "term": "Associate Professor",
+        "forbidden": [
+          "Docent"
+        ]
+      },
+      "az": {
+        "term": "Dosent",
+        "forbidden": [
+          "Doçent"
+        ]
+      },
+      "note": "TR 'Doçent' is an academic title (ÜAK); AZ 'dosent' is an academic title (AAK). Crosswalk only, no equation."
+    },
+    {
+      "id": "assistantProfessor",
+      "domain": "title",
+      "tr": {
+        "term": "Dr. Öğretim Üyesi",
+        "forbidden": [
+          "Yardımcı Doçent",
+          "Yrd. Doç."
+        ]
+      },
+      "en": {
+        "term": "Assistant Professor"
+      },
+      "az": null,
+      "note": "No exact AZ equivalent. The nearest post is 'baş müəllim' (senior lecturer); never display it as a translation (PLAN §9.2). 'Yardımcı Doçent' was abolished in 2018."
+    },
+    {
+      "id": "lecturer",
+      "domain": "title",
+      "tr": {
+        "term": "Öğretim Görevlisi"
+      },
+      "en": {
+        "term": "Lecturer"
+      },
+      "az": {
+        "term": "Müəllim"
+      }
+    },
+    {
+      "id": "researchAssistant",
+      "domain": "title",
+      "tr": {
+        "term": "Araştırma Görevlisi"
+      },
+      "en": {
+        "term": "Research Assistant"
+      },
+      "az": {
+        "term": "Assistent",
+        "forbidden": [
+          "Araştırma Görevlisi"
+        ]
+      }
+    },
+    {
+      "id": "academicStaff",
+      "domain": "people",
+      "tr": {
+        "term": "öğretim elemanı"
+      },
+      "en": {
+        "term": "academic staff",
+        "forbidden": [
+          "faculty member"
+        ]
+      },
+      "az": {
+        "term": "professor-müəllim heyəti"
+      },
+      "note": "British usage: 'academic staff', not the American 'faculty member'."
+    },
+    {
+      "id": "researcher",
+      "domain": "people",
+      "tr": {
+        "term": "araştırmacı"
+      },
+      "en": {
+        "term": "researcher"
+      },
+      "az": {
+        "term": "tədqiqatçı",
+        "forbidden": [
+          "araştırmacı"
+        ]
+      }
+    },
+    {
+      "id": "publication",
+      "domain": "output",
+      "tr": {
+        "term": "yayın"
+      },
+      "en": {
+        "term": "publication"
+      },
+      "az": {
+        "term": "nəşr",
+        "forbidden": [
+          "yayın"
+        ]
+      }
+    },
+    {
+      "id": "citation",
+      "domain": "bibliometrics",
+      "tr": {
+        "term": "atıf",
+        "forbidden": [
+          "alıntı"
+        ]
+      },
+      "en": {
+        "term": "citation",
+        "forbidden": [
+          "quotation"
+        ]
+      },
+      "az": {
+        "term": "istinad",
+        "forbidden": [
+          "sitat",
+          "atıf"
+        ]
+      },
+      "note": "Bibliometric citation. 'alıntı' / 'sitat' mean a verbatim quotation."
+    },
+    {
+      "id": "peerReviewedJournal",
+      "domain": "output",
+      "tr": {
+        "term": "hakemli dergi",
+        "forbidden": [
+          "hakem dergisi"
+        ]
+      },
+      "en": {
+        "term": "peer-reviewed journal",
+        "forbidden": [
+          "refereed journal",
+          "peer reviewed journal"
+        ]
+      },
+      "az": {
+        "term": "rəyçili jurnal",
+        "forbidden": [
+          "hakemli"
+        ]
+      }
+    },
+    {
+      "id": "journal",
+      "domain": "output",
+      "tr": {
+        "term": "dergi"
+      },
+      "en": {
+        "term": "journal"
+      },
+      "az": {
+        "term": "jurnal",
+        "forbidden": [
+          "dergi"
+        ]
+      }
+    },
+    {
+      "id": "thesis",
+      "domain": "output",
+      "tr": {
+        "term": "tez"
+      },
+      "en": {
+        "term": "thesis"
+      },
+      "az": {
+        "term": "dissertasiya"
+      }
+    },
+    {
+      "id": "project",
+      "domain": "output",
+      "tr": {
+        "term": "proje"
+      },
+      "en": {
+        "term": "project"
+      },
+      "az": {
+        "term": "layihə",
+        "forbidden": [
+          "proje"
+        ]
+      }
+    },
+    {
+      "id": "openAccess",
+      "domain": "open-science",
+      "tr": {
+        "term": "açık erişim"
+      },
+      "en": {
+        "term": "open access"
+      },
+      "az": {
+        "term": "açıq giriş",
+        "forbidden": [
+          "açık erişim"
+        ]
+      }
+    },
+    {
+      "id": "unit",
+      "domain": "organisation",
+      "tr": {
+        "term": "birim"
+      },
+      "en": {
+        "term": "unit"
+      },
+      "az": {
+        "term": "struktur bölmə",
+        "forbidden": [
+          "birim"
+        ]
+      }
+    },
+    {
+      "id": "institution",
+      "domain": "organisation",
+      "tr": {
+        "term": "kurum"
+      },
+      "en": {
+        "term": "institution",
+        "forbidden": [
+          "organization"
+        ],
+        "allow": [
+          "Research Organization Registry"
+        ]
+      },
+      "az": {
+        "term": "təşkilat",
+        "forbidden": [
+          "kurum"
+        ]
+      }
+    },
+    {
+      "id": "department",
+      "domain": "organisation",
+      "tr": {
+        "term": "bölüm"
+      },
+      "en": {
+        "term": "department"
+      },
+      "az": {
+        "term": "kafedra",
+        "forbidden": [
+          "bölüm"
+        ]
+      }
+    },
+    {
+      "id": "faculty",
+      "domain": "organisation",
+      "tr": {
+        "term": "fakülte"
+      },
+      "en": {
+        "term": "faculty"
+      },
+      "az": {
+        "term": "fakültə",
+        "forbidden": [
+          "fakülte"
+        ]
+      }
+    },
+    {
+      "id": "institute",
+      "domain": "organisation",
+      "tr": {
+        "term": "enstitü"
+      },
+      "en": {
+        "term": "institute"
+      },
+      "az": {
+        "term": "institut",
+        "forbidden": [
+          "enstitü"
+        ]
+      }
+    },
+    {
+      "id": "auditLog",
+      "domain": "system",
+      "tr": {
+        "term": "denetim kaydı"
+      },
+      "en": {
+        "term": "audit log",
+        "forbidden": [
+          "audit trail"
+        ]
+      },
+      "az": {
+        "term": "audit jurnalı",
+        "forbidden": [
+          "denetim"
+        ]
+      }
+    },
+    {
+      "id": "twoFactor",
+      "domain": "system",
+      "tr": {
+        "term": "iki aşamalı doğrulama",
+        "forbidden": [
+          "iki faktörlü"
+        ]
+      },
+      "en": {
+        "term": "two-factor authentication",
+        "forbidden": [
+          "two factor",
+          "2FA"
+        ]
+      },
+      "az": {
+        "term": "iki mərhələli autentifikasiya",
+        "forbidden": [
+          "iki aşamalı",
+          "iki faktorlu"
+        ]
+      }
+    },
+    {
+      "id": "password",
+      "domain": "system",
+      "tr": {
+        "term": "parola",
+        "forbidden": [
+          "şifre"
+        ]
+      },
+      "en": {
+        "term": "password"
+      },
+      "az": {
+        "term": "şifrə",
+        "forbidden": [
+          "parola"
+        ]
+      }
+    },
+    {
+      "id": "user",
+      "domain": "system",
+      "tr": {
+        "term": "kullanıcı"
+      },
+      "en": {
+        "term": "user"
+      },
+      "az": {
+        "term": "istifadəçi",
+        "forbidden": [
+          "kullanıcı"
+        ]
+      }
+    },
+    {
+      "id": "email",
+      "domain": "system",
+      "tr": {
+        "term": "e-posta",
+        "forbidden": [
+          "eposta",
+          "e-mail"
+        ]
+      },
+      "en": {
+        "term": "e-mail",
+        "forbidden": [
+          "email"
+        ]
+      },
+      "az": {
+        "term": "e-poçt",
+        "forbidden": [
+          "e-posta",
+          "e-mail"
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "domain": "system",
+      "tr": {
+        "term": "ayarlar"
+      },
+      "en": {
+        "term": "settings"
+      },
+      "az": {
+        "term": "parametrlər",
+        "forbidden": [
+          "ayarlar"
+        ]
+      }
+    },
+    {
+      "id": "colour",
+      "domain": "style",
+      "tr": {
+        "term": "renk"
+      },
+      "en": {
+        "term": "colour",
+        "forbidden": [
+          "color"
+        ]
+      },
+      "az": {
+        "term": "rəng",
+        "forbidden": [
+          "renk"
+        ]
+      },
+      "note": "British spelling (also: organisation, authorise, centre, licence as a noun)."
+    },
+    {
+      "id": "authorise",
+      "domain": "style",
+      "tr": {
+        "term": "yetkilendirmek"
+      },
+      "en": {
+        "term": "authorise",
+        "forbidden": [
+          "authorize",
+          "authorized",
+          "authorization"
+        ]
+      },
+      "az": {
+        "term": "səlahiyyət vermək"
+      }
+    },
+    {
+      "id": "inbox",
+      "domain": "workflow",
+      "tr": {
+        "term": "gelen kutusu"
+      },
+      "en": {
+        "term": "inbox"
+      },
+      "az": {
+        "term": "daxil olanlar",
+        "forbidden": [
+          "gelen kutusu"
+        ]
+      },
+      "note": "Publications proposed by sources (MAW) awaiting the researcher’s approval."
+    },
+    {
+      "id": "recordType",
+      "domain": "forms",
+      "tr": {
+        "term": "kayıt türü",
+        "forbidden": [
+          "kayıt tipi"
+        ]
+      },
+      "en": {
+        "term": "record type",
+        "forbidden": [
+          "record kind"
+        ]
+      },
+      "az": {
+        "term": "qeyd növü",
+        "forbidden": [
+          "kayıt türü",
+          "qeyd tipi"
+        ]
+      }
+    },
+    {
+      "id": "formVersion",
+      "domain": "forms",
+      "tr": {
+        "term": "form sürümü",
+        "forbidden": [
+          "form versiyonu"
+        ]
+      },
+      "en": {
+        "term": "form version"
+      },
+      "az": {
+        "term": "forma versiyası",
+        "forbidden": [
+          "form sürümü"
+        ]
+      }
+    },
+    {
+      "id": "draft",
+      "domain": "forms",
+      "tr": {
+        "term": "taslak"
+      },
+      "en": {
+        "term": "draft"
+      },
+      "az": {
+        "term": "qaralama",
+        "forbidden": [
+          "taslak"
+        ]
+      }
+    },
+    {
+      "id": "onBehalf",
+      "domain": "workflow",
+      "tr": {
+        "term": "vekâleten düzenleme",
+        "forbidden": [
+          "vekaleten"
+        ]
+      },
+      "en": {
+        "term": "editing on behalf"
+      },
+      "az": {
+        "term": "adından redaktə",
+        "forbidden": [
+          "vekâleten"
+        ]
+      },
+      "note": "A manager edits a researcher’s records; audited with the person as subject. Not impersonation (a separate privileged permission)."
+    },
+    {
+      "id": "referenceList",
+      "domain": "masterData",
+      "tr": {
+        "term": "referans listesi"
+      },
+      "en": {
+        "term": "reference list"
+      },
+      "az": {
+        "term": "soraq siyahısı",
+        "forbidden": [
+          "referans listesi"
+        ]
+      }
+    },
+    {
+      "id": "affiliation",
+      "domain": "people",
+      "tr": {
+        "term": "birim bağlantısı"
+      },
+      "en": {
+        "term": "unit affiliation"
+      },
+      "az": {
+        "term": "struktur bölməyə mənsubiyyət"
+      }
+    },
+    {
+      "id": "administrativeAppointment",
+      "domain": "post",
+      "tr": {
+        "term": "idari görev"
+      },
+      "en": {
+        "term": "administrative appointment"
+      },
+      "az": {
+        "term": "inzibati vəzifə",
+        "forbidden": [
+          "idari görev"
+        ]
+      },
+      "note": "Fixed-term post that grants scoped permissions (istatistik-roller-panolar §2.4)."
+    },
+    {
+      "id": "academicTitleTerm",
+      "domain": "title",
+      "tr": {
+        "term": "akademik unvan"
+      },
+      "en": {
+        "term": "academic title"
+      },
+      "az": {
+        "term": "elmi ad",
+        "forbidden": [
+          "akademik unvan"
+        ]
+      }
+    },
+    {
+      "id": "coAuthor",
+      "domain": "output",
+      "tr": {
+        "term": "eş yazar"
+      },
+      "en": {
+        "term": "co-author",
+        "forbidden": [
+          "coauthor"
+        ]
+      },
+      "az": {
+        "term": "həmmüəllif"
+      }
+    },
+    {
+      "id": "erasure",
+      "domain": "privacy",
+      "tr": {
+        "term": "KVKK kapsamında silme"
+      },
+      "en": {
+        "term": "erasure (GDPR/KVKK)"
+      },
+      "az": {
+        "term": "şəxsi məlumatların silinməsi"
+      }
+    },
+    {
+      "id": "catalogue",
+      "domain": "forms",
+      "tr": {
+        "term": "katalog"
+      },
+      "en": {
+        "term": "catalogue"
+      },
+      "az": {
+        "term": "kataloq"
+      }
+    },
+    {
+      "id": "updateFromSources",
+      "domain": "workflow",
+      "tr": {
+        "term": "kaynaklardan güncelle"
+      },
+      "en": {
+        "term": "update from sources"
+      },
+      "az": {
+        "term": "mənbələrdən yenilə"
+      }
+    },
+    {
+      "id": "fieldProvenance",
+      "domain": "system",
+      "tr": {
+        "term": "alan kökeni"
+      },
+      "en": {
+        "term": "field provenance"
+      },
+      "az": {
+        "term": "sahənin mənşəyi"
+      }
+    },
+    {
+      "id": "abstract",
+      "domain": "publication",
+      "tr": {
+        "term": "özet"
+      },
+      "en": {
+        "term": "abstract"
+      },
+      "az": {
+        "term": "annotasiya",
+        "forbidden": [
+          "özet"
+        ]
+      },
+      "note": "Summary of a scholarly work as published with it; not a general 'summary' of a screen."
+    },
+    {
+      "id": "keyword",
+      "domain": "publication",
+      "tr": {
+        "term": "anahtar kelime"
+      },
+      "en": {
+        "term": "keyword"
+      },
+      "az": {
+        "term": "açar söz",
+        "forbidden": [
+          "anahtar kelime"
+        ]
+      }
+    },
+    {
+      "id": "quartile",
+      "domain": "metrics",
+      "tr": {
+        "term": "çeyrek dilim",
+        "forbidden": [
+          "kuartil"
+        ]
+      },
+      "en": {
+        "term": "quartile"
+      },
+      "az": {
+        "term": "kvartil",
+        "forbidden": [
+          "çeyrek"
+        ]
+      },
+      "note": "Journal quartile (Q1–Q4) of a ranking source (SJR, JCR, CiteScore); always shown with its source and year."
+    },
+    {
+      "id": "correspondingAuthor",
+      "domain": "publication",
+      "tr": {
+        "term": "sorumlu yazar",
+        "forbidden": [
+          "yazışma yazarı"
+        ]
+      },
+      "en": {
+        "term": "corresponding author"
+      },
+      "az": {
+        "term": "məsul müəllif",
+        "forbidden": [
+          "sorumlu yazar"
+        ]
+      }
+    },
+    {
+      "id": "retraction",
+      "domain": "publication",
+      "tr": {
+        "term": "geri çekme"
+      },
+      "en": {
+        "term": "retraction"
+      },
+      "az": {
+        "term": "geri çağırılma",
+        "forbidden": [
+          "geri çekme",
+          "geri çəkilmə"
+        ]
+      }
+    },
+    {
+      "id": "bibliometricIndicator",
+      "domain": "metrics",
+      "tr": {
+        "term": "bibliyometrik gösterge",
+        "forbidden": [
+          "bibliyografik gösterge"
+        ]
+      },
+      "en": {
+        "term": "bibliometric indicator",
+        "forbidden": [
+          "bibliographic indicator"
+        ]
+      },
+      "az": {
+        "term": "bibliometrik göstərici",
+        "forbidden": [
+          "biblioqrafik göstərici"
+        ]
+      },
+      "note": "Indicators such as the h-index or citation totals (bibliometrics), not bibliographic data."
+    },
+    {
+      "id": "urlRedirect",
+      "domain": "system",
+      "tr": {
+        "term": "yönlendirme"
+      },
+      "en": {
+        "term": "redirect"
+      },
+      "az": {
+        "term": "yönləndirmə",
+        "forbidden": [
+          "yönlendirme"
+        ]
+      }
+    },
+    {
+      "id": "slug",
+      "domain": "system",
+      "tr": {
+        "term": "kısa ad"
+      },
+      "en": {
+        "term": "slug"
+      },
+      "az": {
+        "term": "qısa ad"
+      },
+      "note": "The readable last segment of a public address (e.g. /researchers/ayse-yilmaz)."
+    },
+    {
+      "id": "employmentHistory",
+      "domain": "cv",
+      "tr": {
+        "term": "iş deneyimi"
+      },
+      "en": {
+        "term": "employment history"
+      },
+      "az": {
+        "term": "iş təcrübəsi",
+        "forbidden": [
+          "iş deneyimi"
+        ]
+      },
+      "note": "Positions outside the institution (CV section Ş3); not the institution's own appointments."
+    },
+    {
+      "id": "languageProficiency",
+      "domain": "cv",
+      "tr": {
+        "term": "dil yeterliği",
+        "forbidden": [
+          "dil yeterlilik"
+        ]
+      },
+      "en": {
+        "term": "language proficiency"
+      },
+      "az": {
+        "term": "dil biliyi",
+        "forbidden": [
+          "dil yeterliği"
+        ]
+      }
+    },
+    {
+      "id": "cefr",
+      "domain": "cv",
+      "tr": {
+        "term": "Diller için Avrupa Ortak Başvuru Metni (CEFR)"
+      },
+      "en": {
+        "term": "Common European Framework of Reference for Languages (CEFR)"
+      },
+      "az": {
+        "term": "Dillər üzrə Ümumavropa İstinad Çərçivəsi (CEFR)"
+      },
+      "source": "Council of Europe, CEFR (2001, Companion Volume 2020)",
+      "note": "Levels A1–C2 are cited as codes in every language."
+    },
+    {
+      "id": "supportRequest",
+      "domain": "service",
+      "tr": {
+        "term": "destek talebi"
+      },
+      "en": {
+        "term": "support request",
+        "forbidden": [
+          "support ticket"
+        ]
+      },
+      "az": {
+        "term": "dəstək sorğusu",
+        "forbidden": [
+          "destek talebi"
+        ]
+      }
+    },
+    {
+      "id": "internalNote",
+      "domain": "service",
+      "tr": {
+        "term": "iç not"
+      },
+      "en": {
+        "term": "internal note"
+      },
+      "az": {
+        "term": "daxili qeyd",
+        "forbidden": [
+          "iç not"
+        ]
+      },
+      "note": "Visible to support staff only; never sent to the requester."
+    },
+    {
+      "id": "backup",
+      "domain": "system",
+      "tr": {
+        "term": "yedek"
+      },
+      "en": {
+        "term": "backup"
+      },
+      "az": {
+        "term": "ehtiyat nüsxə",
+        "forbidden": [
+          "yedek"
+        ]
+      }
+    },
+    {
+      "id": "recoveryPointObjective",
+      "domain": "system",
+      "tr": {
+        "term": "kurtarma noktası hedefi (RPO)"
+      },
+      "en": {
+        "term": "recovery point objective (RPO)"
+      },
+      "az": {
+        "term": "bərpa nöqtəsi hədəfi (RPO)"
+      }
+    },
+    {
+      "id": "journalArticle",
+      "domain": "output",
+      "tr": {
+        "term": "makale"
+      },
+      "en": {
+        "term": "journal article"
+      },
+      "az": {
+        "term": "məqalə",
+        "forbidden": [
+          "makale"
+        ]
+      },
+      "note": "Record type core:journal_article; review articles are a publication_type of the same type."
+    },
+    {
+      "id": "book",
+      "domain": "output",
+      "tr": {
+        "term": "kitap"
+      },
+      "en": {
+        "term": "book"
+      },
+      "az": {
+        "term": "kitab",
+        "forbidden": [
+          "kitap"
+        ]
+      }
+    },
+    {
+      "id": "bookChapter",
+      "domain": "output",
+      "tr": {
+        "term": "kitap bölümü"
+      },
+      "en": {
+        "term": "book chapter"
+      },
+      "az": {
+        "term": "kitabda fəsil"
+      }
+    },
+    {
+      "id": "conferencePaper",
+      "domain": "output",
+      "tr": {
+        "term": "bildiri"
+      },
+      "en": {
+        "term": "conference paper"
+      },
+      "az": {
+        "term": "konfrans məruzəsi"
+      },
+      "note": "'Konfrans materialları' = conference proceedings (the volume), not the paper."
+    },
+    {
+      "id": "poster",
+      "domain": "output",
+      "tr": {
+        "term": "poster"
+      },
+      "en": {
+        "term": "poster"
+      },
+      "az": {
+        "term": "poster məruzəsi"
+      }
+    },
+    {
+      "id": "corrigendum",
+      "domain": "output",
+      "tr": {
+        "term": "düzeltme"
+      },
+      "en": {
+        "term": "corrigendum"
+      },
+      "az": {
+        "term": "düzəliş"
+      },
+      "note": "Published correction of an earlier work; linked to it as a CORRECTION_OF relation."
+    },
+    {
+      "id": "editorialMaterial",
+      "domain": "output",
+      "tr": {
+        "term": "editöryal materyal"
+      },
+      "en": {
+        "term": "editorial material"
+      },
+      "az": {
+        "term": "redaksiya materialı"
+      },
+      "note": "WoS document type 'Editorial Material'; rdl-sis said 'Yayıncılık Malzemeleri' (not academic Turkish)."
+    },
+    {
+      "id": "encyclopaedia",
+      "domain": "output",
+      "tr": {
+        "term": "ansiklopedi"
+      },
+      "en": {
+        "term": "encyclopaedia",
+        "forbidden": [
+          "encyclopedia"
+        ]
+      },
+      "az": {
+        "term": "ensiklopediya"
+      },
+      "note": "British spelling in English UI text."
+    },
+    {
+      "id": "encyclopaediaEntry",
+      "domain": "output",
+      "tr": {
+        "term": "ansiklopedi maddesi"
+      },
+      "en": {
+        "term": "encyclopaedia entry"
+      },
+      "az": {
+        "term": "ensiklopediya məqaləsi"
+      }
+    },
+    {
+      "id": "preprint",
+      "domain": "output",
+      "tr": {
+        "term": "ön baskı"
+      },
+      "en": {
+        "term": "preprint"
+      },
+      "az": {
+        "term": "preprint"
+      },
+      "note": "Turkish UI may add the original term in brackets: 'Ön baskı (preprint)'."
+    },
+    {
+      "id": "report",
+      "domain": "output",
+      "tr": {
+        "term": "rapor"
+      },
+      "en": {
+        "term": "report"
+      },
+      "az": {
+        "term": "hesabat"
+      }
+    },
+    {
+      "id": "expertReport",
+      "domain": "output",
+      "tr": {
+        "term": "uzmanlık raporu"
+      },
+      "en": {
+        "term": "expert report"
+      },
+      "az": {
+        "term": "ekspert rəyi"
+      }
+    },
+    {
+      "id": "expertWitnessReport",
+      "domain": "output",
+      "tr": {
+        "term": "bilirkişi raporu"
+      },
+      "en": {
+        "term": "expert witness report"
+      },
+      "az": {
+        "term": "məhkəmə-ekspert rəyi"
+      },
+      "note": "Report for a court or prosecutor (TR 'bilirkişi'); distinct from an expert report commissioned by an organisation."
+    },
+    {
+      "id": "teachingMaterial",
+      "domain": "output",
+      "tr": {
+        "term": "ders kitabı / ders notu"
+      },
+      "en": {
+        "term": "teaching material"
+      },
+      "az": {
+        "term": "dərs vəsaiti"
+      }
+    },
+    {
+      "id": "translation",
+      "domain": "output",
+      "tr": {
+        "term": "çeviri"
+      },
+      "en": {
+        "term": "translation"
+      },
+      "az": {
+        "term": "tərcümə",
+        "forbidden": [
+          "çeviri"
+        ]
+      }
+    },
+    {
+      "id": "dataset",
+      "domain": "output",
+      "tr": {
+        "term": "veri seti"
+      },
+      "en": {
+        "term": "dataset"
+      },
+      "az": {
+        "term": "verilənlər toplusu",
+        "forbidden": [
+          "veri seti"
+        ]
+      }
+    },
+    {
+      "id": "bulletin",
+      "domain": "output",
+      "tr": {
+        "term": "bülten"
+      },
+      "en": {
+        "term": "bulletin"
+      },
+      "az": {
+        "term": "bülleten"
+      }
+    },
+    {
+      "id": "letterToEditor",
+      "domain": "output",
+      "tr": {
+        "term": "editöre mektup"
+      },
+      "en": {
+        "term": "letter to the editor"
+      },
+      "az": {
+        "term": "redaktora məktub"
+      }
+    },
+    {
+      "id": "peerReview",
+      "domain": "activity",
+      "tr": {
+        "term": "hakemlik"
+      },
+      "en": {
+        "term": "peer review"
+      },
+      "az": {
+        "term": "rəyçilik"
+      },
+      "note": "Reviewing manuscripts or proposals; 'hakem' is the reviewer."
+    },
+    {
+      "id": "intellectualProperty",
+      "domain": "output",
+      "tr": {
+        "term": "fikri mülkiyet"
+      },
+      "en": {
+        "term": "intellectual property"
+      },
+      "az": {
+        "term": "əqli mülkiyyət"
+      }
+    },
+    {
+      "id": "utilityModel",
+      "domain": "output",
+      "tr": {
+        "term": "faydalı model"
+      },
+      "en": {
+        "term": "utility model"
+      },
+      "az": {
+        "term": "faydalı model"
+      }
+    },
+    {
+      "id": "industrialDesign",
+      "domain": "output",
+      "tr": {
+        "term": "endüstriyel tasarım"
+      },
+      "en": {
+        "term": "industrial design"
+      },
+      "az": {
+        "term": "sənaye nümunəsi"
+      },
+      "note": "Azerbaijani legal term (Sənaye mülkiyyəti haqqında Qanun)."
+    },
+    {
+      "id": "trademark",
+      "domain": "output",
+      "tr": {
+        "term": "marka"
+      },
+      "en": {
+        "term": "trademark"
+      },
+      "az": {
+        "term": "əmtəə nişanı"
+      }
+    },
+    {
+      "id": "recordGroup",
+      "domain": "forms",
+      "tr": {
+        "term": "kayıt grubu"
+      },
+      "en": {
+        "term": "record group"
+      },
+      "az": {
+        "term": "qeyd qrupu"
+      },
+      "note": "Group of record types in the add-record menu (reference list record_group)."
+    },
+    {
+      "id": "hostAgent",
+      "domain": "system",
+      "tr": {
+        "term": "sunucu ajanı"
+      },
+      "en": {
+        "term": "host agent"
+      },
+      "az": {
+        "term": "server agenti"
+      },
+      "note": "Closed-operation management agent on the server (ultra-agent, kurulum-yonetimi §2)."
+    },
+    {
+      "id": "maintenanceMode",
+      "domain": "system",
+      "tr": {
+        "term": "bakım modu"
+      },
+      "en": {
+        "term": "maintenance mode"
+      },
+      "az": {
+        "term": "texniki xidmət rejimi",
+        "forbidden": [
+          "bakım"
+        ]
+      },
+      "note": "Visitors get a 503 maintenance page; the panel stays reachable."
+    },
+    {
+      "id": "fourEyesApproval",
+      "domain": "system",
+      "tr": {
+        "term": "dört göz onayı"
+      },
+      "en": {
+        "term": "four-eyes approval"
+      },
+      "az": {
+        "term": "dörd göz təsdiqi"
+      },
+      "note": "K30: a second MFA-verified administrator approves within 24 h."
+    },
+    {
+      "id": "systemJob",
+      "domain": "system",
+      "tr": {
+        "term": "iş"
+      },
+      "en": {
+        "term": "job"
+      },
+      "az": {
+        "term": "tapşırıq"
+      },
+      "note": "A system operation executed by the host agent (job centre: iş merkezi / job centre / tapşırıqlar mərkəzi)."
+    },
+    {
+      "id": "diagnosticBundle",
+      "domain": "system",
+      "tr": {
+        "term": "tanılama paketi",
+        "forbidden": [
+          "teşhis paketi"
+        ]
+      },
+      "en": {
+        "term": "diagnostic bundle"
+      },
+      "az": {
+        "term": "diaqnostika paketi"
+      },
+      "note": "Redacted zip for support requests."
+    },
+    {
+      "id": "heartbeat",
+      "domain": "system",
+      "tr": {
+        "term": "kalp atışı"
+      },
+      "en": {
+        "term": "heartbeat"
+      },
+      "az": {
+        "term": "nəbz siqnalı"
+      },
+      "note": "K28: daily status summary to the fleet dashboard, no personal data."
+    },
+    {
+      "id": "restore",
+      "domain": "system",
+      "tr": {
+        "term": "geri yükleme"
+      },
+      "en": {
+        "term": "restore"
+      },
+      "az": {
+        "term": "bərpa"
+      },
+      "note": "Return to a backup or a point in time (PITR)."
+    },
+    {
+      "id": "operationsLock",
+      "domain": "system",
+      "tr": {
+        "term": "işlem kilidi"
+      },
+      "en": {
+        "term": "operations lock"
+      },
+      "az": {
+        "term": "əməliyyat kilidi"
+      },
+      "note": "Single lock for destructive operations; a stale lock may be broken with a written reason."
+    }
+  ],
+  "styleRules": {
+    "az": {
+      "note": "Turkish function words betray Turkish copies; Azerbaijani equivalents: və, üçün, və ya, deyil, ilə, zəhmət olmasa, kimi.",
+      "forbiddenWords": [
+        "ve",
+        "için",
+        "veya",
+        "değil",
+        "ile",
+        "lütfen",
+        "olarak",
+        "kaydet",
+        "sayfa",
+        "giriş yap"
+      ]
+    },
+    "tr": {
+      "note": "Formal academic register; no informal second person imperatives such as 'tıkla'.",
+      "forbiddenWords": [
+        "tıkla",
+        "kanka"
+      ]
+    },
+    "en": {
+      "note": "British academic English.",
+      "forbiddenWords": [
+        "center",
+        "license",
+        "catalog"
+      ]
+    }
+  }
+}

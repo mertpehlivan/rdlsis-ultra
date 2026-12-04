@@ -1,0 +1,41 @@
+{
+  "code": "fieldwork_type",
+  "name": {
+    "tr": "Saha çalışması türü",
+    "en": "Type of fieldwork",
+    "az": "Sahə tədqiqatının növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:excavation",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Kazı",
+        "en": "Excavation",
+        "az": "Arxeoloji qazıntı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:rescue_excavation",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Kurtarma kazısı",
+        "en": "Rescue excavation",
+        "az": "Xilasetmə qazıntısı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:surface_survey",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Yüzey araştırması",
+        "en": "Surface survey",
+        "az": "Yerüstü kəşfiyyat"
+      },
+      "meta": {}
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "code": "editorial_material_type",
+  "name": {
+    "tr": "Editöryal materyal türü",
+    "en": "Type of editorial material",
+    "az": "Redaksiya materialının növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:abstract",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Özet",
+        "en": "Abstract",
+        "az": "Annotasiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:article",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Makale",
+        "en": "Article",
+        "az": "Məqalə"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:bibliography",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Bibliyografya",
+        "en": "Bibliography",
+        "az": "Biblioqrafiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:biographical_item",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Biyografik yazı",
+        "en": "Biographical item",
+        "az": "Bioqrafik yazı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:book_review",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Kitap incelemesi",
+        "en": "Book review",
+        "az": "Kitab resenziyası"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:commentary",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Yorum",
+        "en": "Commentary",
+        "az": "Şərh"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:correction",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Düzeltme",
+        "en": "Correction",
+        "az": "Düzəliş"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:database_review",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Veri tabanı incelemesi",
+        "en": "Database review",
+        "az": "Verilənlər bazasının icmalı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:editorial_material",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Editöryal yazı",
+        "en": "Editorial material",
+        "az": "Redaksiya materialı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:introduction",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "Giriş",
+        "en": "Introduction",
+        "az": "Giriş"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:letter",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Mektup",
+        "en": "Letter",
+        "az": "Məktub"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:meeting_abstract",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "Toplantı özeti",
+        "en": "Meeting abstract",
+        "az": "Konfrans tezisi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:news_item",
+      "sortOrder": 130,
+      "labels": {
+        "tr": "Haber",
+        "en": "News item",
+        "az": "Xəbər"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:poetry",
+      "sortOrder": 140,
+      "labels": {
+        "tr": "Şiir",
+        "en": "Poetry",
+        "az": "Şeir"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:proposal",
+      "sortOrder": 150,
+      "labels": {
+        "tr": "Öneri",
+        "en": "Proposal",
+        "az": "Təklif"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:report",
+      "sortOrder": 160,
+      "labels": {
+        "tr": "Rapor",
+        "en": "Report",
+        "az": "Hesabat"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:reprint",
+      "sortOrder": 170,
+      "labels": {
+        "tr": "Yeniden basım",
+        "en": "Reprint",
+        "az": "Təkrar nəşr"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:software_review",
+      "sortOrder": 180,
+      "labels": {
+        "tr": "Yazılım incelemesi",
+        "en": "Software review",
+        "az": "Proqram təminatının icmalı"
+      },
+      "meta": {}
+    }
+  ]
+}

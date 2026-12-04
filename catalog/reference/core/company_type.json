@@ -1,0 +1,51 @@
+{
+  "code": "company_type",
+  "name": {
+    "tr": "Şirket türü",
+    "en": "Type of company",
+    "az": "Şirkətin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:spin_off",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Akademik spin-off",
+        "en": "Academic spin-off",
+        "az": "Akademik spin-off şirkəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:technopark_company",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Teknoloji geliştirme bölgesi (teknokent) şirketi",
+        "en": "Science or technology park company",
+        "az": "Texnopark şirkəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:startup",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Girişim (start-up)",
+        "en": "Start-up",
+        "az": "Startap"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

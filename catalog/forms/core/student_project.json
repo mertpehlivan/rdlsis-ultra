@@ -1,0 +1,184 @@
+{
+  "code": "core:student_project",
+  "coreKind": "SUPERVISION",
+  "groupCode": "projects",
+  "name": {
+    "tr": "Öğrenci projesi",
+    "en": "Student project",
+    "az": "Tələbə layihəsi"
+  },
+  "description": {
+    "tr": "Yürütülmesine danışmanlık edilen öğrenci projeleri.",
+    "en": "Student projects supervised by the researcher.",
+    "az": "Tədqiqatçının rəhbərlik etdiyi tələbə layihələri."
+  },
+  "sortOrder": 50,
+  "region": null,
+  "cardTemplate": {
+    "title": "thesis_title",
+    "subtitle": "student_name",
+    "date": "period",
+    "badges": [
+      "degree_level"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "student_projects",
+    "sources": [
+      "student_projects"
+    ],
+    "fields": {
+      "thesis_title": "title",
+      "student_name": "student_name",
+      "degree_level": "level",
+      "period": "year",
+      "description": "description"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "thesis_title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Proje başlığı",
+          "en": "Project title",
+          "az": "Layihənin adı"
+        },
+        "core": "thesis_title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "student_name",
+        "type": "text",
+        "label": {
+          "tr": "Öğrenci(ler)",
+          "en": "Student(s)",
+          "az": "Tələbə(lər)"
+        },
+        "help": {
+          "tr": "Birden çok öğrenciyi noktalı virgülle ayırın.",
+          "en": "Separate several students with semicolons.",
+          "az": "Bir neçə tələbəni nöqtəli vergüllə ayırın."
+        },
+        "core": "student_name",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "degree_level",
+        "type": "ref",
+        "label": {
+          "tr": "Düzey",
+          "en": "Level",
+          "az": "Səviyyə"
+        },
+        "core": "degree_level",
+        "list": "study_level",
+        "required": false,
+        "allowedCodes": [
+          "core:bachelor",
+          "core:graduate",
+          "core:doctorate",
+          "core:postdoctoral"
+        ]
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl / dönem",
+          "en": "Year or period",
+          "az": "İl / dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "advisor_role",
+        "type": "ref",
+        "label": {
+          "tr": "Danışmanlık türü",
+          "en": "Supervision role",
+          "az": "Rəhbərliyin növü"
+        },
+        "core": "advisor_role",
+        "list": "supervision_role",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "internal_student",
+        "type": "boolean",
+        "label": {
+          "tr": "Öğrenci kurumumuzda kayıtlı",
+          "en": "Student enrolled at this institution",
+          "az": "Tələbə bu təşkilatda təhsil alır"
+        },
+        "core": "internal_student",
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "thesis_title",
+          "student_name",
+          "degree_level",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "advisor_role",
+          "institution",
+          "internal_student",
+          "description"
+        ]
+      }
+    ]
+  }
+}

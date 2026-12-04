@@ -1,0 +1,163 @@
+{
+  "code": "core:academic_mobility",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Akademik dolaşım (hareketlilik)",
+    "en": "Academic mobility",
+    "az": "Akademik mobillik"
+  },
+  "description": {
+    "tr": "Erasmus+, Mevlana, Farabi değişimleri, misafir araştırmacılık ve akademik izin (sabbatical).",
+    "en": "Erasmus+ and other exchanges, visiting research stays and sabbatical leave.",
+    "az": "Erasmus+ və digər mübadilələr, qonaq tədqiqatçılıq və akademik məzuniyyət (sabbatikal)."
+  },
+  "sortOrder": 140,
+  "region": null,
+  "cardTemplate": {
+    "title": "institution",
+    "subtitle": "mobility_type",
+    "date": "period",
+    "badges": [
+      "mobility_type",
+      "country"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "academic_mobility",
+    "sources": [
+      "academic_mobility"
+    ],
+    "fields": {
+      "mobility_type": "role",
+      "institution": "institution",
+      "country": "country",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "mobility_type",
+        "type": "ref",
+        "label": {
+          "tr": "Hareketlilik türü",
+          "en": "Type of mobility",
+          "az": "Mobilliyin növü"
+        },
+        "list": "academic_mobility_type",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Gidilen kurum",
+          "en": "Host institution",
+          "az": "Qəbul edən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Amaç / çalışma konusu",
+          "en": "Purpose or topic",
+          "az": "Məqsəd / mövzu"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "mobility_type",
+          "institution",
+          "country",
+          "period",
+          "title"
+        ]
+      }
+    ]
+  }
+}

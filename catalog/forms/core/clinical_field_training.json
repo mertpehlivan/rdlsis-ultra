@@ -1,0 +1,162 @@
+{
+  "code": "core:clinical_field_training",
+  "coreKind": "ACTIVITY",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Klinik ve saha eğitimi",
+    "en": "Clinical or field training",
+    "az": "Klinik və sahə təlimi"
+  },
+  "description": {
+    "tr": "Yürütülen klinik rotasyon, saha çalışması, staj ve uygulama eğitimleri.",
+    "en": "Clinical rotations, fieldwork, internships and practicums conducted.",
+    "az": "Aparılmış klinik rotasiyalar, sahə işləri, təcrübələr və praktikumlar."
+  },
+  "sortOrder": 50,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "training_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "clinical_training",
+    "sources": [
+      "clinical_training"
+    ],
+    "fields": {
+      "title": "title",
+      "training_type": "training_type",
+      "institution": "institution",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Eğitim başlığı",
+          "en": "Title of the training",
+          "az": "Təlimin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "training_type",
+        "type": "ref",
+        "label": {
+          "tr": "Eğitim türü",
+          "en": "Type of training",
+          "az": "Təlimin növü"
+        },
+        "list": "clinical_training_type",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Dönem",
+          "en": "Period",
+          "az": "Dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "training_type",
+          "institution",
+          "period"
+        ]
+      }
+    ]
+  }
+}

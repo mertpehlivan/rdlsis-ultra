@@ -1,0 +1,61 @@
+{
+  "code": "coaching_role",
+  "name": {
+    "tr": "Antrenörlük görevi",
+    "en": "Coaching role",
+    "az": "Məşqçilik vəzifəsi"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:head_coach",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Başantrenör",
+        "en": "Head coach",
+        "az": "Baş məşqçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:assistant_coach",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Yardımcı antrenör",
+        "en": "Assistant coach",
+        "az": "Məşqçi köməkçisi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:athletic_trainer",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Atletik performans antrenörü",
+        "en": "Athletic performance coach",
+        "az": "Atletik hazırlıq üzrə məşqçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:analyst",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Analist",
+        "en": "Performance analyst",
+        "az": "Analitik"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:consultant",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Consultant",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    }
+  ]
+}

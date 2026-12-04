@@ -1,0 +1,41 @@
+{
+  "code": "proceedings_format",
+  "name": {
+    "tr": "Bildirinin yayımlanma biçimi",
+    "en": "Publication format of the paper",
+    "az": "Məruzənin dərc formatı"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:full_text",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Tam metin",
+        "en": "Full paper",
+        "az": "Tam mətn"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:abstract",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Özet",
+        "en": "Abstract only",
+        "az": "Tezis (annotasiya)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:not_published",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Bildiri kitabında yayımlanmadı",
+        "en": "Not published in the proceedings",
+        "az": "Konfrans materiallarında dərc olunmayıb"
+      },
+      "meta": {}
+    }
+  ]
+}

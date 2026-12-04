@@ -1,0 +1,41 @@
+{
+  "code": "curriculum_role",
+  "name": {
+    "tr": "Görev",
+    "en": "Role",
+    "az": "Vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:coordinator",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Koordinatör (program koordinatörü)",
+        "en": "Coordinator",
+        "az": "Koordinator"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:committee_member",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Kurul üyesi",
+        "en": "Committee member",
+        "az": "Komissiyanın üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:consultant",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Consultant",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    }
+  ]
+}

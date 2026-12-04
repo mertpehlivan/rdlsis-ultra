@@ -1,0 +1,131 @@
+{
+  "code": "conference_duty_role",
+  "name": {
+    "tr": "Konferanstaki görev",
+    "en": "Role in the conference",
+    "az": "Konfransda vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:chair",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Başkan",
+        "en": "President (chair)",
+        "az": "Sədr"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:secretary",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Sekreter",
+        "en": "Secretary",
+        "az": "Katib"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:organising_chair",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Düzenleme kurulu başkanı",
+        "en": "Organising committee chair",
+        "az": "Təşkilat komitəsinin sədri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:organising_committee",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Düzenleme kurulu üyesi",
+        "en": "Organising committee member",
+        "az": "Təşkilat komitəsinin üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:scientific_committee",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Bilim ve hakem kurulu üyesi",
+        "en": "Scientific and review committee member",
+        "az": "Elmi və rəy komitəsinin üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:programme_chair",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Program başkanı",
+        "en": "Programme chair",
+        "az": "Proqram komitəsinin sədri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:assistant",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Asistan / yardımcı",
+        "en": "Assistant",
+        "az": "Assistent"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:coordinator",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Koordinatör",
+        "en": "Coordinator",
+        "az": "Koordinator"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:editor",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Editör (bildiri kitabı)",
+        "en": "Editor (proceedings)",
+        "az": "Redaktor (konfrans materialları)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:co_editor",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "Editör yardımcısı / ortak editör",
+        "en": "Co-editor",
+        "az": "Həmredaktor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:field_editor",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Alan editörü",
+        "en": "Field editor",
+        "az": "Sahə redaktoru"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:review_editor",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "İnceleme editörü",
+        "en": "Review editor",
+        "az": "Rəy redaktoru"
+      },
+      "meta": {}
+    }
+  ]
+}

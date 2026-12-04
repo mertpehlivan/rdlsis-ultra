@@ -1,0 +1,278 @@
+/**
+ * DTOs of the anonymous portal API (apps/api publicsite: PublicController, PublicReadService,
+ * CmsService). Keys are camelCase (Rows.camel); SQL timestamps arrive as ISO text or epoch millis.
+ */
+import type { LocalizedText } from "@/lib/api/types";
+
+export type Timestamp = string | number;
+
+export interface PublicPage<T> {
+  items: T[];
+  page: number;
+  size: number;
+  total: number;
+}
+
+/** Content text of a work: {lang: original language, "<iso>": text, translationSource?: {...}}. */
+export type ContentText = Record<string, unknown>;
+
+/* ---------- researchers ---------- */
+
+export interface ResearcherRow {
+  slug: string;
+  displayName: string;
+  academicTitle: string | null;
+  unitSlug: string | null;
+  unitName: string | null;
+  hasPhoto: boolean;
+  publications: number;
+}
+
+export interface PublicAcademicTitle {
+  code: string;
+  label: string | null;
+  abbr: string | null;
+}
+
+export interface PublicAffiliation {
+  unitSlug: string;
+  unitName: string | null;
+  position: string | null;
+  isPrimary: boolean;
+}
+
+export interface PublicIdentifier {
+  scheme: string;
+  value: string;
+  url: string | null;
+}
+
+export interface PublicMetric {
+  source: string;
+  metric: string;
+  value: number | string | null;
+  computed: boolean;
+  asOf: Timestamp | null;
+}
+
+export interface ResearcherProfile {
+  publicId: string;
+  slug: string;
+  givenName: string;
+  familyName: string;
+  biography: LocalizedText | null;
+  researchInterests: LocalizedText | null;
+  hasPhoto: boolean;
+  updatedAt: Timestamp | null;
+  academicTitle: PublicAcademicTitle | null;
+  affiliations: PublicAffiliation[];
+  identifiers: PublicIdentifier[];
+  metrics: PublicMetric[];
+  publicationCount: number;
+  /** Ş4: present only when the researcher made the contact details public. */
+  contact?: PublicContact | null;
+  employment?: PublicEmployment[];
+  languageSkills?: PublicLanguageSkill[];
+  /** T4 fields of expertise; empty unless the researcher made the section public (M7). */
+  researchAreas?: PublicResearchArea[];
+}
+
+export interface PublicResearchArea {
+  area: LocalizedText | null;
+  subArea: LocalizedText | null;
+  keywords: string[] | null;
+  classificationCode: string | null;
+  /** OECD FORD field label in the requested language. */
+  classification: string | null;
+}
+
+export interface PublicContact {
+  phone: string | null;
+  office: string | null;
+  website: string | null;
+}
+
+export interface PublicEmployment {
+  employerName: string;
+  employerRor: string | null;
+  countryCode: string | null;
+  positionTitle: string | null;
+  sectorCode: string | null;
+  /** Sector label in the requested language. */
+  sector: string | null;
+  startYear: number | null;
+  startMonth: number | null;
+  endYear: number | null;
+  endMonth: number | null;
+}
+
+export interface PublicLanguageSkill {
+  languageCode: string;
+  /** Language name in the requested language (reference list), may be null. */
+  language: string | null;
+  nativeSpeaker: boolean;
+  reading: string | null;
+  writing: string | null;
+  speaking: string | null;
+  listening: string | null;
+  examCode: string | null;
+  exam: string | null;
+  examScore: string | null;
+  examDate: Timestamp | null;
+}
+
+/* ---------- publications ---------- */
+
+export interface WorkRow {
+  publicId: string;
+  slug: string;
+  title: string | null;
+  year: number | null;
+  type: string | null;
+  venue: string | null;
+  authors: string[];
+  doi: string | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface PublicAuthor {
+  position: number;
+  name: string;
+  orcid: string | null;
+  corresponding: boolean | null;
+  role: string | null;
+  researcherSlug: string | null;
+  institutionUnit: string | null;
+}
+
+export interface PublicCitation {
+  source: string;
+  citations: number | null;
+  citationsAlt: number | null;
+  updatedAt: Timestamp | null;
+}
+
+export interface PublicQuartile {
+  source: string;
+  bestQuartile: string;
+  metricYear: number | null;
+  /** True when the metric year's list was used as a proxy for the publication year. */
+  proxyYear: boolean | null;
+}
+
+export interface PublicIndex {
+  code: string;
+  label: string | null;
+}
+
+export interface PublicRelation {
+  kind: string;
+  targetPublicId: string;
+  targetTitle: string | null;
+}
+
+export interface PublicationDetail {
+  publicId: string;
+  title: ContentText | null;
+  abstract: ContentText | null;
+  year: number | null;
+  publicationDate: string | number | null;
+  publicationType: string | null;
+  typeLabel: string | null;
+  venueName: string | null;
+  volume: string | null;
+  issue: string | null;
+  pages: string | null;
+  language: string | null;
+  url: string | null;
+  openAccess: string | null;
+  openAccessLabel: string | null;
+  keywords: unknown[] | null;
+  sdgs: unknown[] | null;
+  isRetracted: boolean | null;
+  peerReviewed: boolean | null;
+  /** Not returned today; rendered as citation_publisher when the API adds it. */
+  publisher?: string | null;
+  updatedAt: Timestamp | null;
+  createdAt: Timestamp | null;
+  authors: PublicAuthor[];
+  identifiers: { scheme: string; value: string }[];
+  citations: PublicCitation[];
+  quartiles: PublicQuartile[];
+  indexes: PublicIndex[];
+  relations: PublicRelation[];
+}
+
+/* ---------- units ---------- */
+
+export interface UnitRow {
+  slug: string;
+  name: string | null;
+  unitType: string;
+  typeLabel: string | null;
+  parentSlug: string | null;
+  researchers: number;
+}
+
+export interface UnitDetail {
+  slug: string;
+  name: string | null;
+  unitType: string;
+  typeLabel: string | null;
+  website: string | null;
+  email: string | null;
+  updatedAt: Timestamp | null;
+  breadcrumbs: { slug: string; name: string | null }[];
+  children: { slug: string; name: string | null; unitType: string }[];
+}
+
+/* ---------- search, sitemap, CMS ---------- */
+
+export interface SearchResult {
+  researchers: PublicPage<ResearcherRow> | [];
+  publications: PublicPage<WorkRow> | [];
+}
+
+export type SitemapKind = "researchers" | "publications" | "units";
+
+export interface SitemapEntry {
+  path: string;
+  lastModified: Timestamp | null;
+}
+
+export type CmsKind = "PAGE" | "HOME_BLOCK" | "FAQ" | "ANNOUNCEMENT";
+export const CMS_KINDS: readonly CmsKind[] = ["PAGE", "HOME_BLOCK", "FAQ", "ANNOUNCEMENT"];
+
+export interface CmsPage {
+  id: string;
+  version: number;
+  slug: string;
+  kind: CmsKind;
+  title: LocalizedText;
+  body: LocalizedText | null;
+  sortOrder: number;
+  published: boolean;
+  publishFrom: string | null;
+  publishTo: string | null;
+  updatedAt: string | null;
+}
+
+export interface CmsPageInput {
+  slug: string | null;
+  kind: CmsKind;
+  title: LocalizedText;
+  body: LocalizedText | null;
+  sortOrder: number;
+  published: boolean;
+  publishFrom: string | null;
+  publishTo: string | null;
+  version?: number;
+}
+
+export interface UrlRedirect {
+  id: string;
+  fromPath: string;
+  toPath: string;
+  reason: string;
+  createdAt: string | null;
+}

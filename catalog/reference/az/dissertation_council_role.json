@@ -1,0 +1,55 @@
+{
+  "code": "dissertation_council_role",
+  "name": {
+    "tr": "Şuradaki görev",
+    "en": "Role on the council",
+    "az": "Şurada vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:chair",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Başkan",
+        "en": "Chair",
+        "az": "Sədr"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "core:vice_chair",
+      "sortOrder": 520,
+      "labels": {
+        "tr": "Başkan yardımcısı",
+        "en": "Deputy chair",
+        "az": "Sədr müavini"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "az:scientific_secretary",
+      "sortOrder": 530,
+      "labels": {
+        "tr": "Bilimsel sekreter",
+        "en": "Scientific secretary",
+        "az": "Elmi katib"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "core:member",
+      "sortOrder": 540,
+      "labels": {
+        "tr": "Üye",
+        "en": "Member",
+        "az": "Üzv"
+      },
+      "meta": {},
+      "region": "AZ"
+    }
+  ]
+}

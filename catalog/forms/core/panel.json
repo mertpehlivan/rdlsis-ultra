@@ -1,0 +1,167 @@
+{
+  "code": "core:panel",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Panel",
+    "en": "Panel",
+    "az": "Panel"
+  },
+  "description": {
+    "tr": "Panellerde panelist, konuşmacı, başkan veya katılımcı olarak alınan görevler.",
+    "en": "Roles in panel discussions as panellist, speaker, chair or attendee.",
+    "az": "Panel müzakirələrində panel iştirakçısı, məruzəçi, sədr və ya iştirakçı kimi vəzifələr."
+  },
+  "sortOrder": 190,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "panel",
+    "sources": [
+      "panel"
+    ],
+    "fields": {
+      "title": "title",
+      "institution": "institution",
+      "role": "role",
+      "country": "country",
+      "city": "city",
+      "period": "year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Panel adı",
+          "en": "Title of the panel",
+          "az": "Panelin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Düzenleyen kurum",
+          "en": "Organising institution",
+          "az": "Təşkilatçı qurum"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Rol",
+          "en": "Role",
+          "az": "Rol"
+        },
+        "core": "role",
+        "list": "panel_role",
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "city",
+        "type": "text",
+        "label": {
+          "tr": "Şehir",
+          "en": "City",
+          "az": "Şəhər"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl",
+          "en": "Year",
+          "az": "İl"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "institution",
+          "role",
+          "country",
+          "city",
+          "period",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

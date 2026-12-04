@@ -1,0 +1,202 @@
+{
+  "code": "core:journal_peer_review",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Bilimsel dergi hakemliği",
+    "en": "Peer review for journals",
+    "az": "Elmi jurnallarda rəyçilik"
+  },
+  "description": {
+    "tr": "Dergiler için yapılan hakemlik; dergi ve yıl bazında değerlendirme sayısı.",
+    "en": "Peer review for journals; number of reviews per journal and year.",
+    "az": "Jurnallar üçün rəyçilik; jurnal və il üzrə rəylərin sayı."
+  },
+  "sortOrder": 90,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "review_count",
+    "date": "period",
+    "badges": [
+      "indexes"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "referee_scientific_journals",
+    "sources": [
+      "referee_scientific_journals"
+    ],
+    "yoksisService": "getHakemlikBilgisiV1",
+    "fields": {
+      "title": "journal_name",
+      "review_count": "number_of_reviews",
+      "period": "year",
+      "indexes": "index"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Dergi adı",
+          "en": "Journal title",
+          "az": "Jurnalın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "review_count",
+        "type": "number",
+        "label": {
+          "tr": "Değerlendirme sayısı",
+          "en": "Number of reviews",
+          "az": "Rəylərin sayı"
+        },
+        "min": 1,
+        "max": 1000,
+        "required": true
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl (ve ay)",
+          "en": "Year (and month)",
+          "az": "İl (və ay)"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "indexes",
+        "type": "ref",
+        "label": {
+          "tr": "Tarandığı dizinler",
+          "en": "Indexed in",
+          "az": "İndeksləşdiyi bazalar"
+        },
+        "help": {
+          "tr": "Yalnız kaynak veri tabanlarında görünmeyen dizin bilgisini beyan edin. Dergi çeyrek dilimleri (Q) girilmez; metrikler kaynak veri tabanlarından alınır.",
+          "en": "Declare only index coverage that the source databases do not show. Journal quartiles are not entered here; metrics are taken from the source databases.",
+          "az": "Yalnız mənbə bazalarında görünməyən indeks məlumatını bəyan edin. Jurnal kvartilləri burada daxil edilmir; metriklər mənbə bazalarından götürülür."
+        },
+        "list": "index",
+        "multiple": true,
+        "required": false
+      },
+      {
+        "key": "issn",
+        "type": "issn",
+        "label": {
+          "tr": "ISSN",
+          "en": "ISSN",
+          "az": "ISSN"
+        },
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Yayıncı",
+          "en": "Publisher",
+          "az": "Nəşriyyat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "review_count",
+          "period",
+          "indexes"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "issn",
+          "institution",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

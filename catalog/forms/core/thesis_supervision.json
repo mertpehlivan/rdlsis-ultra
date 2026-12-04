@@ -1,0 +1,242 @@
+{
+  "code": "core:thesis_supervision",
+  "coreKind": "SUPERVISION",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Tez danışmanlığı",
+    "en": "Thesis supervision",
+    "az": "Dissertasiya rəhbərliyi"
+  },
+  "description": {
+    "tr": "Yüksek lisans, doktora ve eşdeğeri tezlerde danışmanlık.",
+    "en": "Supervision of master's, doctoral and equivalent theses.",
+    "az": "Magistr, fəlsəfə doktoru və ekvivalent dissertasiyalara rəhbərlik."
+  },
+  "sortOrder": 10,
+  "region": null,
+  "cardTemplate": {
+    "title": "thesis_title",
+    "subtitle": "student_name",
+    "date": "period",
+    "badges": [
+      "degree_level",
+      "advisor_role",
+      "thesis_status"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "thesis_advisory",
+    "sources": [
+      "thesis_advisory"
+    ],
+    "yoksisService": "getirTezDanismanListesi",
+    "fields": {
+      "thesis_title": "thesis_title",
+      "student_name": "student_name",
+      "degree_level": "degree",
+      "advisor_role": "position",
+      "institution": "university",
+      "department": "department",
+      "period": "year",
+      "thesis_language": "language",
+      "institute": "institute",
+      "thesis_status": "status"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "thesis_title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Tez başlığı",
+          "en": "Thesis title",
+          "az": "Dissertasiyanın mövzusu"
+        },
+        "core": "thesis_title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "student_name",
+        "type": "text",
+        "label": {
+          "tr": "Öğrencinin adı soyadı",
+          "en": "Student name",
+          "az": "Tələbənin adı və soyadı"
+        },
+        "core": "student_name",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "key": "degree_level",
+        "type": "ref",
+        "label": {
+          "tr": "Tez düzeyi",
+          "en": "Thesis level",
+          "az": "Dissertasiyanın səviyyəsi"
+        },
+        "core": "degree_level",
+        "list": "degree_level",
+        "required": true,
+        "allowedCodes": [
+          "core:master",
+          "core:doctorate",
+          "core:medical_specialty",
+          "core:proficiency_in_art",
+          "az:doctor_of_sciences"
+        ]
+      },
+      {
+        "key": "advisor_role",
+        "type": "ref",
+        "label": {
+          "tr": "Danışmanlık türü",
+          "en": "Supervision role",
+          "az": "Rəhbərliyin növü"
+        },
+        "core": "advisor_role",
+        "list": "supervision_role",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Üniversite",
+          "en": "University",
+          "az": "Universitet"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "institute",
+        "type": "text",
+        "label": {
+          "tr": "Enstitü",
+          "en": "Graduate school",
+          "az": "İnstitut / fakültə"
+        },
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "department",
+        "type": "text",
+        "label": {
+          "tr": "Anabilim dalı / bölüm",
+          "en": "Department",
+          "az": "Kafedra"
+        },
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Danışmanlık dönemi",
+          "en": "Supervision period",
+          "az": "Rəhbərlik dövrü"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "thesis_language",
+        "type": "ref",
+        "label": {
+          "tr": "Tez dili",
+          "en": "Language of the thesis",
+          "az": "Dissertasiyanın dili"
+        },
+        "list": "language",
+        "required": false
+      },
+      {
+        "key": "thesis_status",
+        "type": "ref",
+        "label": {
+          "tr": "Tez durumu",
+          "en": "Thesis status",
+          "az": "Dissertasiyanın statusu"
+        },
+        "list": "thesis_status",
+        "required": false
+      },
+      {
+        "key": "internal_student",
+        "type": "boolean",
+        "label": {
+          "tr": "Öğrenci kurumumuzda kayıtlı",
+          "en": "Student enrolled at this institution",
+          "az": "Tələbə bu təşkilatda təhsil alır"
+        },
+        "core": "internal_student",
+        "required": false
+      },
+      {
+        "key": "national_thesis_id",
+        "type": "text",
+        "label": {
+          "tr": "Ulusal tez numarası",
+          "en": "National thesis identifier",
+          "az": "Milli dissertasiya identifikatoru"
+        },
+        "maxLength": 50,
+        "required": false,
+        "visibleIf": {
+          "field": "thesis_status",
+          "values": [
+            "core:graduated"
+          ]
+        }
+      }
+    ],
+    "sections": [
+      {
+        "key": "thesis",
+        "label": {
+          "tr": "Tez bilgileri",
+          "en": "Thesis details",
+          "az": "Dissertasiya haqqında məlumat"
+        },
+        "fields": [
+          "thesis_title",
+          "student_name",
+          "degree_level",
+          "advisor_role",
+          "institution",
+          "institute",
+          "department",
+          "period",
+          "thesis_language",
+          "thesis_status"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "internal_student",
+          "national_thesis_id"
+        ]
+      }
+    ]
+  }
+}

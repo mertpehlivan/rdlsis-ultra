@@ -1,0 +1,71 @@
+{
+  "code": "entrepreneurship_role",
+  "name": {
+    "tr": "Girişimdeki görev",
+    "en": "Role in the company",
+    "az": "Şirkətdə vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:founder",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Kurucu",
+        "en": "Founder",
+        "az": "Təsisçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:co_founder",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Kurucu ortak",
+        "en": "Co-founder",
+        "az": "Həmtəsisçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:partner",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Ortak",
+        "en": "Partner",
+        "az": "Tərəfdaş"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:advisor",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Adviser",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:board_member",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Yönetim kurulu üyesi",
+        "en": "Board member",
+        "az": "İdarə heyətinin üzvü"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:investor",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Yatırımcı",
+        "en": "Investor",
+        "az": "İnvestor"
+      },
+      "meta": {}
+    }
+  ]
+}

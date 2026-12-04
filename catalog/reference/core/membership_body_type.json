@@ -1,0 +1,81 @@
+{
+  "code": "membership_body_type",
+  "name": {
+    "tr": "Kuruluş türü",
+    "en": "Type of body",
+    "az": "Qurumun növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:scientific_society",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Bilimsel / mesleki dernek",
+        "en": "Scholarly or professional society",
+        "az": "Elmi / peşəkar cəmiyyət"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:academy",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Bilim akademisi",
+        "en": "Academy of sciences",
+        "az": "Elmlər akademiyası"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:advisory_body",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Danışma / uzman kurulu",
+        "en": "Advisory or expert body",
+        "az": "Məsləhət / ekspert şurası"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:public_body",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Kamu kurulu / komisyonu",
+        "en": "Public body or commission",
+        "az": "Dövlət komissiyası / şurası"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ngo",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Sivil toplum kuruluşu",
+        "en": "Non-governmental organisation",
+        "az": "Qeyri-hökumət təşkilatı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:international_organisation",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Uluslararası kuruluş",
+        "en": "International organisation",
+        "az": "Beynəlxalq təşkilat"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

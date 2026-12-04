@@ -1,0 +1,195 @@
+{
+  "code": "core:entrepreneurship",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Girişimcilik faaliyeti",
+    "en": "Entrepreneurship",
+    "az": "Sahibkarlıq fəaliyyəti"
+  },
+  "description": {
+    "tr": "Kurulan veya görev alınan şirket ve girişimler (spin-off, teknokent şirketi, start-up).",
+    "en": "Companies and start-ups founded or joined (spin-offs, science park companies, start-ups).",
+    "az": "Təsis edilmiş və ya vəzifə tutulan şirkət və startaplar (spin-off, texnopark şirkəti, startap)."
+  },
+  "sortOrder": 160,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "role",
+    "date": "period",
+    "badges": [
+      "company_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "entrepreneurship_activities",
+    "sources": [
+      "entrepreneurship_activities"
+    ],
+    "fields": {
+      "title": "company_name",
+      "role": "role",
+      "country": "country",
+      "founding_year": "foundation_year",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Şirket / girişim adı",
+          "en": "Company or initiative",
+          "az": "Şirkətin / təşəbbüsün adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev / pozisyon",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "entrepreneurship_role",
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "founding_year",
+        "type": "year",
+        "label": {
+          "tr": "Kuruluş yılı",
+          "en": "Year founded",
+          "az": "Təsis ili"
+        },
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Görev dönemi",
+          "en": "Period of involvement",
+          "az": "İştirak dövrü"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": false
+      },
+      {
+        "key": "company_type",
+        "type": "ref",
+        "label": {
+          "tr": "Şirket türü",
+          "en": "Type of company",
+          "az": "Şirkətin növü"
+        },
+        "list": "company_type",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Bulunduğu teknokent / kuluçka merkezi",
+          "en": "Science park or incubator",
+          "az": "Texnopark / inkubator"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "role",
+          "country",
+          "founding_year",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "company_type",
+          "institution",
+          "url",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

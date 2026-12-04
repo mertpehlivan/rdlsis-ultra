@@ -1,0 +1,51 @@
+{
+  "code": "event_duty_role",
+  "name": {
+    "tr": "Etkinlikteki görev",
+    "en": "Role in the event",
+    "az": "Tədbirdə vəzifə"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:organising_committee",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Düzenleme kurulu",
+        "en": "Organising committee",
+        "az": "Təşkilat komitəsi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:scientific_committee",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Bilim kurulu",
+        "en": "Scientific committee",
+        "az": "Elmi komitə"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:session_chair",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Oturum başkanı",
+        "en": "Session chair",
+        "az": "Sessiyanın sədri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

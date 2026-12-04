@@ -1,0 +1,198 @@
+{
+  "code": "core:excavation",
+  "coreKind": "ACTIVITY",
+  "groupCode": "projects",
+  "name": {
+    "tr": "Kazı ve yüzey araştırması",
+    "en": "Excavation and surface survey",
+    "az": "Arxeoloji qazıntı və yerüstü kəşfiyyat"
+  },
+  "description": {
+    "tr": "Kazı, kurtarma kazısı ve yüzey araştırması görevleri.",
+    "en": "Roles in excavations, rescue excavations and surface surveys.",
+    "az": "Arxeoloji qazıntı, xilasetmə qazıntısı və yerüstü kəşfiyyat işlərində vəzifələr."
+  },
+  "sortOrder": 40,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "site_location",
+    "date": "period",
+    "badges": [
+      "fieldwork_type",
+      "role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "excavation",
+    "sources": [
+      "excavation"
+    ],
+    "fields": {
+      "title": "title",
+      "site_location": "location",
+      "period": "year",
+      "role": "role",
+      "description": "description"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Kazı / araştırma adı",
+          "en": "Excavation or survey",
+          "az": "Qazıntının / kəşfiyyatın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "site_location",
+        "type": "text",
+        "label": {
+          "tr": "Konum",
+          "en": "Location",
+          "az": "Yer"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "fieldwork_type",
+        "type": "ref",
+        "label": {
+          "tr": "Çalışma türü",
+          "en": "Type of fieldwork",
+          "az": "Tədqiqatın növü"
+        },
+        "list": "fieldwork_type",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Kazıdaki görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "excavation_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Sezon / yıl",
+          "en": "Season or year",
+          "az": "Mövsüm / il"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Ruhsat sahibi / destekleyen kurum",
+          "en": "Permit holder or sponsoring institution",
+          "az": "İcazə sahibi / dəstəkləyən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "site_location",
+          "fieldwork_type",
+          "role",
+          "period",
+          "country"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "description",
+          "scope",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

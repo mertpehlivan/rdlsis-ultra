@@ -1,0 +1,159 @@
+{
+  "code": "core:non_thesis_advising",
+  "coreKind": "SUPERVISION",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Lisansüstü öğrenci danışmanlığı (tezsiz)",
+    "en": "Graduate student advising (non-thesis)",
+    "az": "Magistrantlara rəhbərlik (dissertasiyasız)"
+  },
+  "description": {
+    "tr": "Tezsiz yüksek lisans öğrencilerine danışmanlık ve dönem projesi yürütücülüğü.",
+    "en": "Advising of non-thesis master's students and their term projects.",
+    "az": "Dissertasiyasız magistr tələbələrinə və onların semestr layihələrinə rəhbərlik."
+  },
+  "sortOrder": 110,
+  "region": null,
+  "cardTemplate": {
+    "title": "student_name",
+    "subtitle": "thesis_title",
+    "date": "period",
+    "badges": [
+      "advisor_role"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "graduate_student_advising_non_thesis",
+    "sources": [
+      "graduate_student_advising_non_thesis"
+    ],
+    "fields": {
+      "student_name": "student_name",
+      "advisor_role": "advising_role",
+      "period": "year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "student_name",
+        "type": "text",
+        "label": {
+          "tr": "Öğrencinin adı soyadı",
+          "en": "Student name",
+          "az": "Tələbənin adı və soyadı"
+        },
+        "core": "student_name",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "advisor_role",
+        "type": "ref",
+        "label": {
+          "tr": "Danışmanlık rolü",
+          "en": "Advising role",
+          "az": "Rəhbərlik rolu"
+        },
+        "core": "advisor_role",
+        "list": "supervision_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Danışmanlık dönemi / mezuniyet yılı",
+          "en": "Advising period or year of graduation",
+          "az": "Rəhbərlik dövrü / məzun olma ili"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "thesis_title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Dönem projesi başlığı",
+          "en": "Term project title",
+          "az": "Semestr layihəsinin adı"
+        },
+        "core": "thesis_title",
+        "maxLength": 1000,
+        "required": false
+      },
+      {
+        "key": "degree_level",
+        "type": "ref",
+        "label": {
+          "tr": "Düzey",
+          "en": "Level",
+          "az": "Səviyyə"
+        },
+        "core": "degree_level",
+        "list": "study_level",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "internal_student",
+        "type": "boolean",
+        "label": {
+          "tr": "Öğrenci kurumumuzda kayıtlı",
+          "en": "Student enrolled at this institution",
+          "az": "Tələbə bu təşkilatda təhsil alır"
+        },
+        "core": "internal_student",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "student_name",
+          "advisor_role",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "thesis_title",
+          "degree_level",
+          "institution",
+          "internal_student"
+        ]
+      }
+    ]
+  }
+}

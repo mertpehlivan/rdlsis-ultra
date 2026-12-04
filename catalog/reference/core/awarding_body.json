@@ -1,0 +1,129 @@
+{
+  "code": "awarding_body",
+  "name": {
+    "tr": "Ödül / burs veren kuruluş",
+    "en": "Awarding body",
+    "az": "Mükafat / təqaüd verən təşkilat"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:erc",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Avrupa Araştırma Konseyi (ERC)",
+        "en": "European Research Council (ERC)",
+        "az": "Avropa Tədqiqat Şurası (ERC)"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "eu:msca",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Marie Skłodowska-Curie Eylemleri",
+        "en": "Marie Skłodowska-Curie Actions",
+        "az": "Mari Sklodovska-Küri Fəaliyyətləri"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:fulbright",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Fulbright",
+        "en": "Fulbright Programme",
+        "az": "Fulbrayt proqramı"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:humboldt",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Alexander von Humboldt Vakfı",
+        "en": "Alexander von Humboldt Foundation",
+        "az": "Aleksandr fon Humboldt Fondu"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:daad",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "DAAD",
+        "en": "DAAD (German Academic Exchange Service)",
+        "az": "DAAD (Almaniya Akademik Mübadilə Xidməti)"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:unesco",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "UNESCO",
+        "en": "UNESCO",
+        "az": "YUNESKO"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:twas",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Dünya Bilimler Akademisi (TWAS)",
+        "en": "The World Academy of Sciences (TWAS)",
+        "az": "Dünya Elmlər Akademiyası (TWAS)"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:other_international",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Diğer uluslararası kuruluş",
+        "en": "Other international body",
+        "az": "Digər beynəlxalq təşkilat"
+      },
+      "meta": {
+        "international": true
+      }
+    },
+    {
+      "code": "core:other_national",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Diğer ulusal kuruluş",
+        "en": "Other national body",
+        "az": "Digər milli təşkilat"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:own_institution",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "Kendi kurumu",
+        "en": "Own institution",
+        "az": "Öz təşkilatı"
+      },
+      "meta": {
+        "institutional": true
+      }
+    }
+  ]
+}

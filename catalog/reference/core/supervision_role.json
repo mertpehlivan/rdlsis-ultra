@@ -1,0 +1,23 @@
+{
+  "code": "supervision_role",
+  "name": {
+    "tr": "Danışmanlık türü",
+    "en": "Supervision role",
+    "az": "Rəhbərliyin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:thesis_committee_member",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Tez izleme komitesi üyesi",
+        "en": "Thesis monitoring committee member",
+        "az": "Dissertasiya işinin monitorinq komitəsinin üzvü"
+      },
+      "meta": {
+        "main": false
+      }
+    }
+  ]
+}

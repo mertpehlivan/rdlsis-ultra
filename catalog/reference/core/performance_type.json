@@ -1,0 +1,71 @@
+{
+  "code": "performance_type",
+  "name": {
+    "tr": "Performans türü",
+    "en": "Type of performance",
+    "az": "İfanın növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:concert",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Konser",
+        "en": "Concert",
+        "az": "Konsert"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:recital",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Resital",
+        "en": "Recital",
+        "az": "Resital"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:theatre",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Tiyatro",
+        "en": "Theatre",
+        "az": "Teatr"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:opera",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Opera / müzikal",
+        "en": "Opera or musical",
+        "az": "Opera / müzikl"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:dance",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Dans",
+        "en": "Dance",
+        "az": "Rəqs"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

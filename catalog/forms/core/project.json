@@ -1,0 +1,375 @@
+{
+  "code": "core:project",
+  "coreKind": "PROJECT",
+  "groupCode": "projects",
+  "name": {
+    "tr": "Proje",
+    "en": "Project",
+    "az": "Layihə"
+  },
+  "description": {
+    "tr": "Araştırma, Ar-Ge, altyapı, eğitim ve sosyal sorumluluk projeleri.",
+    "en": "Research, R&D, infrastructure, education and social responsibility projects.",
+    "az": "Tədqiqat, ET, infrastruktur, təhsil və sosial məsuliyyət layihələri."
+  },
+  "sortOrder": 10,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "funder",
+    "date": "period",
+    "badges": [
+      "role",
+      "status",
+      "programme"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "projects",
+    "sources": [
+      "projects",
+      "pub_research_project"
+    ],
+    "yoksisService": "getirProjeListesiDetay",
+    "fields": {
+      "title": "title",
+      "funder": "funder",
+      "programme": "program",
+      "budget": "budget",
+      "role": "role",
+      "status": "status",
+      "summary": "description",
+      "scope": "scope",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": {
+    "legacyAliases": [
+      {
+        "category": "pub_research_project",
+        "group": "publications",
+        "name": {
+          "tr": "Araştırma projesi",
+          "en": "Research project",
+          "az": "Tədqiqat layihəsi"
+        }
+      }
+    ]
+  },
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Proje başlığı",
+          "en": "Project title",
+          "az": "Layihənin adı"
+        },
+        "core": "title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "project_type",
+        "type": "ref",
+        "label": {
+          "tr": "Proje türü",
+          "en": "Project type",
+          "az": "Layihənin növü"
+        },
+        "core": "project_type",
+        "list": "project_type",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Projedeki görev",
+          "en": "Role in the project",
+          "az": "Layihədə rolu"
+        },
+        "core": "role",
+        "list": "project_role",
+        "required": true
+      },
+      {
+        "key": "status",
+        "type": "ref",
+        "label": {
+          "tr": "Durum",
+          "en": "Status",
+          "az": "Status"
+        },
+        "core": "status",
+        "list": "record_status",
+        "required": true,
+        "allowedCodes": [
+          "core:ongoing",
+          "core:completed",
+          "core:cancelled",
+          "core:applied"
+        ]
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Proje süresi",
+          "en": "Project duration",
+          "az": "Layihənin müddəti"
+        },
+        "core": "period",
+        "precision": "month",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "funder",
+        "type": "text",
+        "label": {
+          "tr": "Destekleyen kuruluş",
+          "en": "Funder",
+          "az": "Maliyyələşdirən təşkilat"
+        },
+        "core": "funder",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "programme",
+        "type": "ref",
+        "label": {
+          "tr": "Destek programı",
+          "en": "Funding programme",
+          "az": "Maliyyələşdirmə proqramı"
+        },
+        "help": {
+          "tr": "Program listede yoksa boş bırakın; destekleyen kuruluş adı yeterlidir.",
+          "en": "Leave empty if the programme is not listed; the funder's name is sufficient.",
+          "az": "Proqram siyahıda yoxdursa boş saxlayın; maliyyələşdirən təşkilatın adı kifayətdir."
+        },
+        "core": "programme",
+        "list": "funding_programme",
+        "required": false
+      },
+      {
+        "key": "grant_number",
+        "type": "text",
+        "label": {
+          "tr": "Proje / sözleşme numarası",
+          "en": "Grant or contract number",
+          "az": "Qrant / müqavilə nömrəsi"
+        },
+        "core": "grant_number",
+        "maxLength": 100,
+        "required": false
+      },
+      {
+        "key": "budget",
+        "type": "money",
+        "label": {
+          "tr": "Bütçe",
+          "en": "Budget",
+          "az": "Büdcə"
+        },
+        "core": "budget",
+        "required": false
+      },
+      {
+        "key": "participants",
+        "type": "contributors",
+        "label": {
+          "tr": "Proje ekibi",
+          "en": "Project team",
+          "az": "Layihə komandası"
+        },
+        "core": "participants",
+        "required": false
+      },
+      {
+        "key": "partners",
+        "type": "repeater",
+        "label": {
+          "tr": "Ortak kuruluşlar",
+          "en": "Partner organisations",
+          "az": "Tərəfdaş təşkilatlar"
+        },
+        "help": {
+          "tr": "Projenin yürütüldüğü ortak kurum ve kuruluşlar (uluslararası ortaklık istatistiği için ülke girilmelidir).",
+          "en": "Partner institutions of the project (enter the country for international partnership statistics).",
+          "az": "Layihənin tərəfdaş təşkilatları (beynəlxalq tərəfdaşlıq statistikası üçün ölkə göstərilməlidir)."
+        },
+        "required": false,
+        "fields": [
+          {
+            "key": "name",
+            "type": "text",
+            "label": {
+              "tr": "Kuruluş adı",
+              "en": "Organisation",
+              "az": "Təşkilatın adı"
+            },
+            "maxLength": 500,
+            "required": true
+          },
+          {
+            "key": "country",
+            "type": "ref",
+            "label": {
+              "tr": "Ülke",
+              "en": "Country",
+              "az": "Ölkə"
+            },
+            "list": "country",
+            "required": false
+          }
+        ]
+      },
+      {
+        "key": "summary",
+        "type": "localized_text",
+        "label": {
+          "tr": "Proje özeti / açıklama",
+          "en": "Project summary",
+          "az": "Layihənin xülasəsi"
+        },
+        "maxLength": 10000,
+        "required": false
+      },
+      {
+        "key": "language",
+        "type": "ref",
+        "label": {
+          "tr": "Proje dili",
+          "en": "Language of the project record",
+          "az": "Layihə qeydinin dili"
+        },
+        "list": "language",
+        "required": false
+      },
+      {
+        "key": "references",
+        "type": "textarea",
+        "label": {
+          "tr": "Kaynakça",
+          "en": "References",
+          "az": "İstinadlar siyahısı"
+        },
+        "help": {
+          "tr": "İsteğe bağlı: eserin kaynakçası (düz metin).",
+          "en": "Optional: the work's reference list (plain text).",
+          "az": "İstəyə bağlı: əsərin istinadlar siyahısı (sadə mətn)."
+        },
+        "maxLength": 100000,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false
+      },
+      {
+        "key": "funder_ror",
+        "type": "text",
+        "label": {
+          "tr": "Destekleyen kuruluş (ROR)",
+          "en": "Funder (ROR)",
+          "az": "Maliyyələşdirən təşkilat (ROR)"
+        },
+        "core": "funder_ror",
+        "maxLength": 500,
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "project_type",
+          "role",
+          "status",
+          "period",
+          "scope"
+        ]
+      },
+      {
+        "key": "funding",
+        "label": {
+          "tr": "Finansman",
+          "en": "Funding",
+          "az": "Maliyyələşdirmə"
+        },
+        "fields": [
+          "funder",
+          "programme",
+          "grant_number",
+          "budget"
+        ]
+      },
+      {
+        "key": "team",
+        "label": {
+          "tr": "Ekip ve ortaklar",
+          "en": "Team and partners",
+          "az": "Komanda və tərəfdaşlar"
+        },
+        "fields": [
+          "participants",
+          "partners"
+        ]
+      },
+      {
+        "key": "content",
+        "label": {
+          "tr": "İçerik",
+          "en": "Content",
+          "az": "Məzmun"
+        },
+        "fields": [
+          "summary",
+          "language",
+          "references",
+          "url",
+          "sdgs"
+        ]
+      }
+    ]
+  }
+}

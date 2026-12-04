@@ -1,0 +1,91 @@
+{
+  "code": "creative_role",
+  "name": {
+    "tr": "Eserdeki rol",
+    "en": "Role in the work",
+    "az": "Əsərdə rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:director",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Yönetmen",
+        "en": "Director",
+        "az": "Rejissor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:producer",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Yapımcı",
+        "en": "Producer",
+        "az": "Prodüser"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:screenwriter",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Senarist",
+        "en": "Screenwriter",
+        "az": "Ssenarist"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:cinematographer",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Görüntü yönetmeni",
+        "en": "Director of photography",
+        "az": "Operator"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:editor",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Kurgucu",
+        "en": "Film editor",
+        "az": "Montajçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:composer",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Besteci",
+        "en": "Composer",
+        "az": "Bəstəkar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:performer",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Oyuncu",
+        "en": "Performer",
+        "az": "Aktyor"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:consultant",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Consultant",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    }
+  ]
+}

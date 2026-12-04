@@ -1,0 +1,51 @@
+{
+  "code": "academic_mobility_type",
+  "name": {
+    "tr": "Hareketlilik türü",
+    "en": "Type of mobility",
+    "az": "Mobilliyin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "eu:erasmus_teaching",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Erasmus+ ders verme hareketliliği",
+        "en": "Erasmus+ staff mobility for teaching",
+        "az": "Erasmus+ tədris mobilliyi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "eu:erasmus_training",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Erasmus+ eğitim alma hareketliliği",
+        "en": "Erasmus+ staff mobility for training",
+        "az": "Erasmus+ təlim mobilliyi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:visiting_researcher",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Misafir araştırmacı",
+        "en": "Visiting researcher",
+        "az": "Qonaq tədqiqatçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:sabbatical",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Akademik izin (sabbatical)",
+        "en": "Sabbatical leave",
+        "az": "Akademik məzuniyyət (sabbatikal)"
+      },
+      "meta": {}
+    }
+  ]
+}

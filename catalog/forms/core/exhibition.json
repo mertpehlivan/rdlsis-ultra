@@ -1,0 +1,230 @@
+{
+  "code": "core:exhibition",
+  "coreKind": "ACTIVITY",
+  "groupCode": "art_works",
+  "name": {
+    "tr": "Sergi",
+    "en": "Exhibition",
+    "az": "Sərgi"
+  },
+  "description": {
+    "tr": "Kişisel, karma ve toplu sergiler; sergideki rolünüzle birlikte.",
+    "en": "Solo, group and collective exhibitions together with your role.",
+    "az": "Fərdi, qrup və kollektiv sərgilər, sərgidəki rolunuzla birlikdə."
+  },
+  "sortOrder": 10,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "exhibition_type",
+      "role",
+      "scope"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "exhibitions",
+    "sources": [
+      "exhibitions",
+      "exhibition"
+    ],
+    "yoksisService": "getSanatsalFaalV1",
+    "fields": {
+      "title": "title",
+      "institution": "venue",
+      "city": "city",
+      "country": "country",
+      "exhibition_type": "type",
+      "scope": "scope",
+      "activity_type": "activity_type",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Sergi adı",
+          "en": "Exhibition title",
+          "az": "Sərginin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "exhibition_type",
+        "type": "ref",
+        "label": {
+          "tr": "Sergi türü",
+          "en": "Type of exhibition",
+          "az": "Sərginin növü"
+        },
+        "list": "exhibition_type",
+        "required": false
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Sergideki rol",
+          "en": "Role",
+          "az": "Rol"
+        },
+        "core": "role",
+        "list": "exhibition_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Sergi tarihleri",
+          "en": "Exhibition dates",
+          "az": "Sərginin tarixləri"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Mekân",
+          "en": "Venue",
+          "az": "Məkan"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "city",
+        "type": "text",
+        "label": {
+          "tr": "Şehir",
+          "en": "City",
+          "az": "Şəhər"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "activity_type",
+        "type": "text",
+        "label": {
+          "tr": "Etkinlik türü",
+          "en": "Type of event",
+          "az": "Tədbirin növü"
+        },
+        "maxLength": 200,
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "exhibition_type",
+          "role",
+          "period",
+          "institution",
+          "city",
+          "country",
+          "scope"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "activity_type",
+          "description",
+          "url"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "code": "awarding_body",
+  "name": {
+    "tr": "Ödül / burs veren kuruluş",
+    "en": "Awarding body",
+    "az": "Mükafat / təqaüd verən təşkilat"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "az:president",
+      "sortOrder": 510,
+      "labels": {
+        "tr": "Azerbaycan Cumhurbaşkanlığı",
+        "en": "President of the Republic of Azerbaijan",
+        "az": "Azərbaycan Respublikasının Prezidenti"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "az:anas",
+      "sortOrder": 520,
+      "labels": {
+        "tr": "Azerbaycan Millî Bilimler Akademisi (AMEA)",
+        "en": "Azerbaijan National Academy of Sciences (ANAS)",
+        "az": "Azərbaycan Milli Elmlər Akademiyası (AMEA)"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "az:ministry_science_education",
+      "sortOrder": 530,
+      "labels": {
+        "tr": "Azerbaycan Bilim ve Eğitim Bakanlığı",
+        "en": "Ministry of Science and Education of Azerbaijan",
+        "az": "Azərbaycan Respublikasının Elm və Təhsil Nazirliyi"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "az:science_foundation",
+      "sortOrder": 540,
+      "labels": {
+        "tr": "Azerbaycan Bilim Fonu",
+        "en": "Science Foundation of Azerbaijan",
+        "az": "Azərbaycan Respublikasının Elm Fondu"
+      },
+      "meta": {},
+      "region": "AZ"
+    },
+    {
+      "code": "az:youth_foundation",
+      "sortOrder": 550,
+      "labels": {
+        "tr": "Azerbaycan Gençlik Fonu",
+        "en": "Youth Foundation of Azerbaijan",
+        "az": "Azərbaycan Respublikasının Gənclər Fondu"
+      },
+      "meta": {},
+      "region": "AZ"
+    }
+  ]
+}

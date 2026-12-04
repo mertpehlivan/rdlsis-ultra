@@ -1,0 +1,51 @@
+{
+  "code": "exhibition_role",
+  "name": {
+    "tr": "Sergideki rol",
+    "en": "Role in the exhibition",
+    "az": "Sərgidə rolu"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:exhibition_owner",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Sergi sahibi (sanatçı)",
+        "en": "Exhibiting artist",
+        "az": "Sərginin müəllifi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:advisor",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Danışman",
+        "en": "Adviser",
+        "az": "Məsləhətçi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:attendee",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Katılımcı",
+        "en": "Participant",
+        "az": "İştirakçı"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:sponsor",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Sponsor",
+        "en": "Sponsor",
+        "az": "Sponsor"
+      },
+      "meta": {}
+    }
+  ]
+}

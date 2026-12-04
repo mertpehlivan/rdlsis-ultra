@@ -1,0 +1,216 @@
+{
+  "code": "core:certification",
+  "coreKind": "ACTIVITY",
+  "groupCode": "education",
+  "name": {
+    "tr": "Sertifika, lisans ve atölye",
+    "en": "Certificate, licence or workshop",
+    "az": "Sertifikat, lisenziya və vorkşop"
+  },
+  "description": {
+    "tr": "Alınan sertifika, lisans (yetki belgesi), araştırma yetki belgesi ve katılınan atölye çalışmaları.",
+    "en": "Certificates, licences, research licences obtained and workshops attended.",
+    "az": "Alınmış sertifikatlar, lisenziyalar, tədqiqat icazələri və iştirak edilmiş vorkşoplar."
+  },
+  "sortOrder": 10,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "institution",
+    "date": "period",
+    "badges": [
+      "certification_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "certifications",
+    "sources": [
+      "certifications"
+    ],
+    "yoksisService": "getArastirmaSertifkaBilgisiV1",
+    "fields": {
+      "title": "name",
+      "institution": "issuing_org",
+      "valid_until": "expiry_date",
+      "description": "description",
+      "certification_type": "type",
+      "location": "location",
+      "scope": "scope",
+      "period": "date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Sertifika / lisans adı",
+          "en": "Name of the certificate or licence",
+          "az": "Sertifikatın / lisenziyanın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "certification_type",
+        "type": "ref",
+        "label": {
+          "tr": "Tür",
+          "en": "Type",
+          "az": "Növ"
+        },
+        "list": "certification_type",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Veren kuruluş",
+          "en": "Issuing organisation",
+          "az": "Verən təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Tarih (etkinlikse başlangıç–bitiş)",
+          "en": "Date (start–end for events)",
+          "az": "Tarix (tədbirdirsə, başlanğıc–son)"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "valid_until",
+        "type": "date",
+        "label": {
+          "tr": "Geçerlilik bitiş tarihi",
+          "en": "Valid until",
+          "az": "Etibarlılıq müddəti"
+        },
+        "precision": "year",
+        "required": false
+      },
+      {
+        "key": "location",
+        "type": "text",
+        "label": {
+          "tr": "Yer",
+          "en": "Location",
+          "az": "Yer"
+        },
+        "maxLength": 300,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "role",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "certification_type",
+          "institution",
+          "period",
+          "valid_until"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "location",
+          "country",
+          "scope",
+          "description"
+        ]
+      }
+    ]
+  }
+}

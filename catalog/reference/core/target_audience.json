@@ -1,0 +1,161 @@
+{
+  "code": "target_audience",
+  "name": {
+    "tr": "Hedef kitle",
+    "en": "Target audience",
+    "az": "Hədəf auditoriya"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:primary_school_students",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "İlkokul öğrencileri",
+        "en": "Primary school pupils",
+        "az": "İbtidai sinif şagirdləri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:middle_school_students",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Ortaokul öğrencileri",
+        "en": "Lower secondary school pupils",
+        "az": "Ümumi orta məktəb şagirdləri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:high_school_students",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Lise öğrencileri",
+        "en": "Upper secondary school pupils",
+        "az": "Tam orta məktəb şagirdləri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:university_students",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Üniversite öğrencileri",
+        "en": "University students",
+        "az": "Tələbələr"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:teachers",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Öğretmenler",
+        "en": "Teachers",
+        "az": "Müəllimlər"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:academic_staff",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Akademisyenler",
+        "en": "Academic staff",
+        "az": "Professor-müəllim heyəti"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:researchers",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Araştırmacılar",
+        "en": "Researchers",
+        "az": "Tədqiqatçılar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:industry_professionals",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Sanayi çalışanları",
+        "en": "Industry professionals",
+        "az": "Sənaye mütəxəssisləri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:public_sector_employees",
+      "sortOrder": 90,
+      "labels": {
+        "tr": "Kamu çalışanları",
+        "en": "Public sector employees",
+        "az": "Dövlət qulluqçuları"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:ngo_members",
+      "sortOrder": 100,
+      "labels": {
+        "tr": "STK üyeleri",
+        "en": "NGO members",
+        "az": "QHT üzvləri"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:disadvantaged_groups",
+      "sortOrder": 110,
+      "labels": {
+        "tr": "Dezavantajlı gruplar",
+        "en": "Disadvantaged groups",
+        "az": "Həssas qruplar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:children",
+      "sortOrder": 120,
+      "labels": {
+        "tr": "Çocuklar",
+        "en": "Children",
+        "az": "Uşaqlar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:youth",
+      "sortOrder": 130,
+      "labels": {
+        "tr": "Gençler",
+        "en": "Young people",
+        "az": "Gənclər"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:older_adults",
+      "sortOrder": 140,
+      "labels": {
+        "tr": "Yaşlılar",
+        "en": "Older adults",
+        "az": "Yaşlılar"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:general_public",
+      "sortOrder": 150,
+      "labels": {
+        "tr": "Genel kamuoyu",
+        "en": "General public",
+        "az": "Geniş ictimaiyyət"
+      },
+      "meta": {}
+    }
+  ]
+}

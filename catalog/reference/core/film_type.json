@@ -1,0 +1,61 @@
+{
+  "code": "film_type",
+  "name": {
+    "tr": "Film türü",
+    "en": "Type of film",
+    "az": "Filmin növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:documentary",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Belgesel",
+        "en": "Documentary",
+        "az": "Sənədli film"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:short_film",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Kısa film",
+        "en": "Short film",
+        "az": "Qısametrajlı film"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:feature_film",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Uzun metrajlı film",
+        "en": "Feature film",
+        "az": "Tammetrajlı film"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:music_video",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Müzik videosu",
+        "en": "Music video",
+        "az": "Musiqi klipi"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:educational",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Eğitim filmi",
+        "en": "Educational film",
+        "az": "Tədris filmi"
+      },
+      "meta": {}
+    }
+  ]
+}

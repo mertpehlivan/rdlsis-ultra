@@ -1,0 +1,173 @@
+{
+  "code": "core:mentoring",
+  "coreKind": "SUPERVISION",
+  "groupCode": "professional_experience",
+  "name": {
+    "tr": "Öğrenci mentorluğu",
+    "en": "Student mentoring",
+    "az": "Tələbə mentorluğu"
+  },
+  "description": {
+    "tr": "Öğrencilere veya öğrenci gruplarına (kulüp, yarışma takımı) yapılan mentorluk.",
+    "en": "Mentoring of students or student groups (clubs, competition teams).",
+    "az": "Tələbələrə və ya tələbə qruplarına (klub, müsabiqə komandası) mentorluq."
+  },
+  "sortOrder": 100,
+  "region": null,
+  "cardTemplate": {
+    "title": "thesis_title",
+    "subtitle": "mentoring_type",
+    "date": "period",
+    "badges": [
+      "advisor_role",
+      "mentoring_type"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "mentoring",
+    "sources": [
+      "mentoring"
+    ],
+    "fields": {
+      "thesis_title": "title",
+      "advisor_role": "mentoring_role",
+      "mentoring_type": "type",
+      "period": "year"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "thesis_title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Etkinlik başlığı",
+          "en": "Title of the activity",
+          "az": "Fəaliyyətin adı"
+        },
+        "core": "thesis_title",
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "key": "advisor_role",
+        "type": "ref",
+        "label": {
+          "tr": "Mentorluk rolü",
+          "en": "Mentoring role",
+          "az": "Mentorluq rolu"
+        },
+        "core": "advisor_role",
+        "list": "mentoring_role",
+        "required": false
+      },
+      {
+        "key": "mentoring_type",
+        "type": "ref",
+        "label": {
+          "tr": "Tür",
+          "en": "Type",
+          "az": "Növ"
+        },
+        "list": "mentoring_type",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Yıl / dönem",
+          "en": "Year or period",
+          "az": "İl / dövr"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "allowOngoing": true,
+        "required": true
+      },
+      {
+        "key": "student_name",
+        "type": "text",
+        "label": {
+          "tr": "Öğrenci(ler) / grup",
+          "en": "Student(s) or group",
+          "az": "Tələbə(lər) / qrup"
+        },
+        "core": "student_name",
+        "maxLength": 1000,
+        "required": false
+      },
+      {
+        "key": "degree_level",
+        "type": "ref",
+        "label": {
+          "tr": "Öğrencilerin düzeyi",
+          "en": "Level of the students",
+          "az": "Tələbələrin səviyyəsi"
+        },
+        "core": "degree_level",
+        "list": "study_level",
+        "required": false
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Kurum",
+          "en": "Institution",
+          "az": "Təşkilat"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "internal_student",
+        "type": "boolean",
+        "label": {
+          "tr": "Öğrenci kurumumuzda kayıtlı",
+          "en": "Student enrolled at this institution",
+          "az": "Tələbə bu təşkilatda təhsil alır"
+        },
+        "core": "internal_student",
+        "required": false
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "thesis_title",
+          "advisor_role",
+          "mentoring_type",
+          "period"
+        ]
+      },
+      {
+        "key": "student",
+        "label": {
+          "tr": "Öğrenci",
+          "en": "Student",
+          "az": "Tələbə"
+        },
+        "fields": [
+          "student_name",
+          "degree_level",
+          "institution",
+          "internal_student"
+        ]
+      }
+    ]
+  }
+}

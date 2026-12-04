@@ -1,0 +1,91 @@
+{
+  "code": "letter_type",
+  "name": {
+    "tr": "Mektup türü",
+    "en": "Type of letter",
+    "az": "Məktubun növü"
+  },
+  "hierarchical": false,
+  "items": [
+    {
+      "code": "core:abstract",
+      "sortOrder": 10,
+      "labels": {
+        "tr": "Özet",
+        "en": "Abstract",
+        "az": "Annotasiya"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:letter_to_editor",
+      "sortOrder": 20,
+      "labels": {
+        "tr": "Editöre mektup",
+        "en": "Letter to the editor",
+        "az": "Redaktora məktub"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:letter_by_editor",
+      "sortOrder": 30,
+      "labels": {
+        "tr": "Editörden mektup",
+        "en": "Letter from the editor",
+        "az": "Redaktordan məktub"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:letter",
+      "sortOrder": 40,
+      "labels": {
+        "tr": "Mektup",
+        "en": "Letter",
+        "az": "Məktub"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:in_reply",
+      "sortOrder": 50,
+      "labels": {
+        "tr": "Cevap (in reply)",
+        "en": "In reply",
+        "az": "Cavab (in reply)"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:introduction",
+      "sortOrder": 60,
+      "labels": {
+        "tr": "Giriş",
+        "en": "Introduction",
+        "az": "Giriş"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:reply",
+      "sortOrder": 70,
+      "labels": {
+        "tr": "Yanıt",
+        "en": "Reply",
+        "az": "Cavab məktubu"
+      },
+      "meta": {}
+    },
+    {
+      "code": "core:other",
+      "sortOrder": 80,
+      "labels": {
+        "tr": "Diğer",
+        "en": "Other",
+        "az": "Digər"
+      },
+      "meta": {}
+    }
+  ]
+}

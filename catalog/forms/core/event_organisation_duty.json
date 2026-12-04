@@ -1,0 +1,163 @@
+{
+  "code": "core:event_organisation_duty",
+  "coreKind": "ACTIVITY",
+  "groupCode": "scientific_activities",
+  "name": {
+    "tr": "Etkinlik organizasyonundaki görev",
+    "en": "Event organisation role",
+    "az": "Tədbirin təşkilində vəzifə"
+  },
+  "description": {
+    "tr": "Bilimsel etkinliklerin düzenleme kurulu, bilim kurulu ve oturum başkanlığı görevleri.",
+    "en": "Organising-committee, scientific-committee and session-chair roles at scholarly events.",
+    "az": "Elmi tədbirlərin təşkilat komitəsi, elmi komitə və sessiya sədrliyi vəzifələri."
+  },
+  "sortOrder": 120,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "role",
+    "date": "period",
+    "badges": [
+      "role",
+      "scope"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "event_tasks",
+    "sources": [
+      "event_tasks"
+    ],
+    "fields": {
+      "title": "event_name",
+      "role": "role",
+      "period": "start_date/end_date"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Etkinlik adı",
+          "en": "Event",
+          "az": "Tədbirin adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "role",
+        "type": "ref",
+        "label": {
+          "tr": "Görev",
+          "en": "Role",
+          "az": "Vəzifə"
+        },
+        "core": "role",
+        "list": "event_duty_role",
+        "required": false
+      },
+      {
+        "key": "period",
+        "type": "date_range",
+        "label": {
+          "tr": "Etkinlik tarihleri",
+          "en": "Event dates",
+          "az": "Tədbirin tarixləri"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "period",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "institution",
+        "type": "text",
+        "label": {
+          "tr": "Düzenleyen kurum",
+          "en": "Organising institution",
+          "az": "Təşkilatçı qurum"
+        },
+        "core": "institution",
+        "maxLength": 500,
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "core": "country",
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false,
+        "allowedCodes": [
+          "core:international",
+          "core:national"
+        ]
+      },
+      {
+        "key": "sdgs",
+        "type": "sdg",
+        "label": {
+          "tr": "Sürdürülebilir Kalkınma Amaçları",
+          "en": "Sustainable Development Goals",
+          "az": "Davamlı İnkişaf Məqsədləri"
+        },
+        "core": "sdgs",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "role",
+          "period"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "institution",
+          "country",
+          "scope"
+        ]
+      }
+    ]
+  }
+}

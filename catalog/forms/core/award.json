@@ -1,0 +1,243 @@
+{
+  "code": "core:award",
+  "coreKind": "AWARD",
+  "groupCode": "achievements",
+  "name": {
+    "tr": "Ödül ve onur",
+    "en": "Award or honour",
+    "az": "Mükafat və fəxri ad"
+  },
+  "description": {
+    "tr": "Bilimsel, mesleki ve sanatsal ödüller ile onursal unvanlar.",
+    "en": "Scholarly, professional and artistic awards and honours.",
+    "az": "Elmi, peşəkar və bədii mükafatlar, fəxri adlar."
+  },
+  "sortOrder": 10,
+  "region": null,
+  "cardTemplate": {
+    "title": "title",
+    "subtitle": "grantor",
+    "date": "date",
+    "badges": [
+      "award_type",
+      "scope"
+    ]
+  },
+  "yoksisMapping": {
+    "category": "awards",
+    "sources": [
+      "awards"
+    ],
+    "yoksisService": "getOdulListesiV1",
+    "fields": {
+      "title": "title",
+      "grantor": "awarding_org",
+      "award_type": "role",
+      "date": "year",
+      "description": "description",
+      "country": "country",
+      "recipient_count": "recipient_count"
+    }
+  },
+  "sourceMapping": null,
+  "schema": {
+    "fields": [
+      {
+        "key": "title",
+        "type": "localized_text",
+        "label": {
+          "tr": "Ödülün adı",
+          "en": "Name of the award",
+          "az": "Mükafatın adı"
+        },
+        "core": "title",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "grantor",
+        "type": "text",
+        "label": {
+          "tr": "Ödülü veren kuruluş",
+          "en": "Awarding body",
+          "az": "Mükafatı verən təşkilat"
+        },
+        "core": "grantor",
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "key": "awarding_body",
+        "type": "ref",
+        "label": {
+          "tr": "Veren kuruluş sınıfı (istatistik için)",
+          "en": "Awarding body category (for statistics)",
+          "az": "Verən təşkilatın kateqoriyası (statistika üçün)"
+        },
+        "help": {
+          "tr": "Ulusal göstergelerde ayrıca sayılan kuruluşlardan biriyse seçin (ör. TÜBA, TÜBİTAK).",
+          "en": "Select if the body is one counted separately in national indicators (e.g. TÜBA, TÜBİTAK).",
+          "az": "Milli göstəricilərdə ayrıca sayılan təşkilatlardandırsa, seçin (məs. AMEA, Elm Fondu)."
+        },
+        "list": "awarding_body",
+        "required": false
+      },
+      {
+        "key": "award_type",
+        "type": "ref",
+        "label": {
+          "tr": "Ödül türü",
+          "en": "Type of award",
+          "az": "Mükafatın növü"
+        },
+        "core": "award_type",
+        "list": "award_type",
+        "required": true,
+        "allowedCodes": [
+          "core:science_award",
+          "core:incentive_award",
+          "core:art_award",
+          "core:best_paper",
+          "core:honorary",
+          "core:other",
+          "core:academic_prize",
+          "core:achievement_award",
+          "core:best_presentation",
+          "core:honorary_doctorate",
+          "core:service_award",
+          "core:travel_award",
+          "core:fellowship_award"
+        ]
+      },
+      {
+        "key": "date",
+        "type": "date",
+        "label": {
+          "tr": "Yıl / tarih",
+          "en": "Year or date",
+          "az": "İl / tarix"
+        },
+        "help": {
+          "tr": "Yalnız yıl biliniyorsa yıl girmeniz yeterlidir.",
+          "en": "If only the year is known, entering the year is sufficient.",
+          "az": "Yalnız il məlumdursa, ili daxil etmək kifayətdir."
+        },
+        "core": "date",
+        "precision": "year",
+        "required": true
+      },
+      {
+        "key": "scope",
+        "type": "ref",
+        "label": {
+          "tr": "Kapsam",
+          "en": "Scope",
+          "az": "Əhatə dairəsi"
+        },
+        "core": "scope",
+        "list": "scope",
+        "required": false
+      },
+      {
+        "key": "country",
+        "type": "ref",
+        "label": {
+          "tr": "Ülke",
+          "en": "Country",
+          "az": "Ölkə"
+        },
+        "list": "country",
+        "required": false
+      },
+      {
+        "key": "recipient_count",
+        "type": "number",
+        "label": {
+          "tr": "Ödülü paylaşan kişi sayısı",
+          "en": "Number of recipients",
+          "az": "Mükafatı bölüşən şəxslərin sayı"
+        },
+        "min": 1,
+        "max": 1000,
+        "required": false
+      },
+      {
+        "key": "amount",
+        "type": "money",
+        "label": {
+          "tr": "Para ödülü",
+          "en": "Prize money",
+          "az": "Pul mükafatı"
+        },
+        "core": "amount",
+        "required": false
+      },
+      {
+        "key": "description",
+        "type": "textarea",
+        "label": {
+          "tr": "Açıklama",
+          "en": "Description",
+          "az": "Təsvir"
+        },
+        "maxLength": 4000,
+        "required": false
+      },
+      {
+        "key": "url",
+        "type": "url",
+        "label": {
+          "tr": "Bağlantı",
+          "en": "URL",
+          "az": "Keçid"
+        },
+        "required": false
+      },
+      {
+        "key": "recipients",
+        "type": "contributors",
+        "label": {
+          "tr": "Sahipleri",
+          "en": "Recipients",
+          "az": "Sahibləri"
+        },
+        "core": "recipients",
+        "required": false,
+        "hidden": true
+      }
+    ],
+    "sections": [
+      {
+        "key": "basic",
+        "label": {
+          "tr": "Temel bilgiler",
+          "en": "Basic information",
+          "az": "Əsas məlumatlar"
+        },
+        "fields": [
+          "title",
+          "grantor",
+          "awarding_body",
+          "award_type",
+          "date",
+          "scope",
+          "country"
+        ]
+      },
+      {
+        "key": "details",
+        "label": {
+          "tr": "Ayrıntılar",
+          "en": "Details",
+          "az": "Təfərrüatlar"
+        },
+        "fields": [
+          "recipient_count",
+          "amount",
+          "description",
+          "url"
+        ]
+      }
+    ]
+  }
+}
