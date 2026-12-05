@@ -59,7 +59,7 @@
     "audit": "Audit log",
     "masterData": "Master data",
     "integrations": "Integrations",
-    "cv": "My CV",
+    "cv": "Academic CV",
     "inbox": "Inbox",
     "units": "Organisation",
     "people": "People",
@@ -89,7 +89,8 @@
     "systemMaintenance": "Maintenance mode",
     "systemDiagnostics": "Diagnostics",
     "systemJobs": "Job centre",
-    "systemApprovals": "Approvals"
+    "systemApprovals": "Approvals",
+    "cvRecordTypes": "CV record types"
   },
   "meta": {
     "homeDescription": "The institutional research information system for researchers, publications and academic units at {institution}.",
@@ -305,7 +306,27 @@
     "invalid_settings": "The settings are invalid; correct the marked fields.",
     "pack_kind_invalid": "This file is not a settings package.",
     "ror_unreachable": "The ROR service could not be reached. You can enter the institution details manually.",
-    "first_backup_started": "The first backup has already been started."
+    "first_backup_started": "The first backup has already been started.",
+    "logo_empty": "The selected file is empty.",
+    "logo_too_large": "The logo file must not exceed 512 KB.",
+    "logo_unsupported_type": "The logo must be a PNG, JPEG, WebP or SVG file.",
+    "logo_svg_active_content": "The SVG file contains scripts, event handlers or external references and was rejected for security reasons. Upload a plain SVG or a PNG.",
+    "photo_empty": "The selected file is empty.",
+    "photo_too_large": "The photo must not exceed 1 MB.",
+    "photo_unsupported_type": "The photo must be a PNG, JPEG or WebP file.",
+    "invalid_wos_ut": "The Web of Science identifier (UT) is not valid; enter the 15-character identifier with or without the \"WOS:\" prefix.",
+    "invalid_scopus_eid": "The Scopus EID is not valid; enter it in the form starting with \"2-s2.0-\".",
+    "invalid_pmid": "The PubMed identifier (PMID) must consist of digits only.",
+    "invalid_openalex_id": "The OpenAlex identifier is not valid; enter it in the form starting with \"W\".",
+    "invalid_citations": "A citation count must be a whole number between 0 and 10,000,000.",
+    "invalid_quartile": "The quartile must be Q1, Q2, Q3 or Q4.",
+    "invalid_metric_year": "The indicator year must be between 1900 and 2100.",
+    "invalid_journal_metric": "The journal indicator value must be zero or a positive number.",
+    "invalid_fwci": "The FWCI must be zero or a positive number.",
+    "invalid_citation_percentile": "The citation percentile must be between 0 and 100.",
+    "invalid_author_count": "The number of authors must be between 1 and 100,000.",
+    "invalid_country": "The country code was not recognised.",
+    "unknown_index": "The index is not defined in the list."
   },
   "validation": {
     "required": "This field is required.",
@@ -586,6 +607,7 @@
   "panel": {
     "welcome": "Welcome, {name}",
     "overviewDescription": "A summary of your account and shortcuts to the sections you are authorised to use.",
+    "overviewDescriptionResearcher": "A summary of your academic CV, what is waiting for you and your latest work.",
     "quickLinks": "Shortcuts",
     "profileCardTitle": "Account status",
     "mfaStatus": "Two-factor authentication",
@@ -596,10 +618,39 @@
     "mfaBannerBody": "Your role includes privileged permissions. Set up two-factor authentication to use the administration sections.",
     "mfaBannerAction": "Set up now",
     "cvCardTitle": "Academic CV",
-    "cvCardBody": "Manage your publications, projects and other academic activities from your CV; new publications from sources await your approval in the inbox.",
     "cvCardNoPerson": "Your account is not yet linked to a person record. Contact your institution's system administrator to enable your CV.",
     "cvCardAction": "Go to CV",
-    "mfaBannerBodyPolicy": "Under the institution policy two-factor authentication is required for all accounts. Complete the setup to continue."
+    "mfaBannerBodyPolicy": "Under the institution policy two-factor authentication is required for all accounts. Complete the setup to continue.",
+    "researcher": {
+      "eyebrow": "Researcher profile",
+      "completeness": "Profile completeness",
+      "addRecord": "Add record",
+      "myStats": "My statistics",
+      "publications": "Publications",
+      "otherRecords": "Other records",
+      "inbox": "Inbox",
+      "inboxHint": "Works found in sources, waiting for your approval",
+      "joinRequests": "Join requests",
+      "joinRequestsHint": "Co-authors asking to be added to your records",
+      "recentTitle": "Recently updated records",
+      "recentDescription": "The works you added or edited most recently.",
+      "allRecords": "All",
+      "recentEmpty": "You have not added any records yet. Start with your first publication or project.",
+      "checklistTitle": "Complete your profile",
+      "checklistDescription": "{done} of {total} steps done.",
+      "checkDone": "(done)",
+      "checkOpen": "(to do)",
+      "check": {
+        "photo": "Add a profile photo",
+        "researchAreas": "State your research areas",
+        "employment": "Enter your employment history",
+        "works": "Add your first academic record",
+        "publicProfile": "Publish your public profile",
+        "mfa": "Turn on two-step verification"
+      },
+      "distributionTitle": "Your records by section",
+      "distributionDescription": "Number of records in your CV per section."
+    }
   },
   "account": {
     "title": "My account",
@@ -662,7 +713,21 @@
     "title": "Institution settings",
     "description": "The institution's identity, languages and appearance. Changes are recorded in the audit log.",
     "saved": "Institution settings saved.",
-    "unsaved": "There are unsaved changes."
+    "unsaved": "There are unsaved changes.",
+    "logo": {
+      "title": "Logo",
+      "description": "Shown in the header of the portal and the panel, on the sign-in page and in link previews. A square or landscape file with a transparent background is recommended.",
+      "current": "Current logo",
+      "none": "No logo uploaded; a mark built from the institution's short name is shown.",
+      "fileLabel": "Logo file",
+      "hint": "PNG, JPEG, WebP or SVG; at most 512 KB.",
+      "upload": "Upload",
+      "remove": "Remove logo",
+      "removeTitle": "Remove the logo?",
+      "removeDescription": "The logo is deleted and replaced by a mark built from the institution's short name. The action is recorded in the audit log.",
+      "uploaded": "Logo updated.",
+      "removed": "Logo removed."
+    }
   },
   "users": {
     "title": "Users",
@@ -1056,7 +1121,7 @@
     "restrictedBadge": "restricted list"
   },
   "cv": {
-    "title": "My CV",
+    "title": "Academic CV",
     "description": "Your publications, projects and other academic activities. Records follow the institution's form definitions; you decide their visibility on the public profile.",
     "noPersonTitle": "Your account is not linked to a person record",
     "noPersonBody": "The CV and the inbox are available to accounts linked to the institution's person records. Contact your system administrator to have your account linked.",
@@ -1065,7 +1130,6 @@
     "openInbox": "Inbox",
     "noTypesTitle": "No record types available",
     "noTypesBody": "Your institution has no published forms yet. Contact an administrator with form management rights.",
-    "groupEmpty": "No records under {group} yet.",
     "addOne": "Add {type}",
     "add": "Add",
     "addRecord": "Add record",
@@ -1136,15 +1200,10 @@
     "onBehalfTitle": "You are editing on behalf of {name}.",
     "onBehalfBody": "Every change is written to the audit log under your name, marked as made on the person's behalf.",
     "backToPerson": "Back to the person record",
-    "onBehalfPageTitle": "CV (editing on behalf)",
+    "onBehalfPageTitle": "Academic CV (editing on behalf)",
     "onBehalfPageDescription": "Edit the researcher's records on their behalf; changes are written to the audit log.",
     "profileSectionTitle": "Employment history, language proficiency and contact",
     "profileSectionDescription": "Your employment outside the institution, your language proficiency and your contact details are part of your CV.",
-    "chooserTitle": "{name}: choose the record type",
-    "chooserDescription": "This category is recorded as one of the following record types. Choose the one that fits.",
-    "chooserLabel": "Record type",
-    "chooserConfirm": "Continue",
-    "aliasHint": "Former name: opens the {type} form",
     "filterLabel": "Records to show",
     "filterAll": "All records",
     "filterRetracted": "Retracted publications only",
@@ -1155,7 +1214,36 @@
     "claimPending": "Your request has been sent; the confirmed authors of the record will decide on it. You can follow it on the Join requests page.",
     "claimedMatched": "{basis, select, orcid {You have been added to the existing record because your ORCID iD matches the author list.} other {You have been added to the existing record because your name matches the author list.}}",
     "joinPositionHint": "Enter your position in the author list if you know it; if you leave it empty, you will be appended to the list on approval.",
-    "joinRequests": "Join requests"
+    "joinRequests": "Join requests",
+    "overviewHint": "Choose a record type from the menu on the left or from the list below; each type is listed on its own page.",
+    "typeNotFoundTitle": "Record type not found",
+    "typeNotFoundBody": "This record type is not defined at your institution or has been withdrawn.",
+    "backToCv": "Back to CV",
+    "typeEmptyTitle": "No records yet",
+    "typeEmptyBody": "You have no {type} records yet. Use \"Add record\" to enter the first one.",
+    "searchLabel": "Search records",
+    "searchPlaceholder": "Search by title",
+    "typeSummary": "{count, plural, =0 {No records.} one {Showing {shown} of # record.} other {Showing {shown} of # records.}}",
+    "noMatches": "No records match your search.",
+    "photo": {
+      "title": "Profile photo",
+      "description": "If your profile is public, your photo appears on your profile page and in the researcher directory.",
+      "alt": "Profile photo of {name}",
+      "choose": "Choose photo",
+      "change": "Change photo",
+      "save": "Save photo",
+      "cancel": "Cancel",
+      "remove": "Remove photo",
+      "removeTitle": "Remove the profile photo?",
+      "removeDescription": "The photo is deleted and replaced by your initials.",
+      "hint": "JPEG, PNG or WebP. The photo is cropped to a square and scaled to 512 × 512 pixels.",
+      "preview": "Preview: check the cropped photo, then save it.",
+      "uploaded": "Profile photo updated.",
+      "removed": "Profile photo removed.",
+      "tooLarge": "The file is too large (at most 20 MB).",
+      "unreadable": "This file could not be read as an image. Choose a JPEG, PNG or WebP photo."
+    },
+    "sourceDataFailed": "The record was saved, but its source data could not be saved: {reason}"
   },
   "inbox": {
     "title": "Inbox",
@@ -1326,6 +1414,7 @@
     "tagsPlaceholder": "Type a keyword and press Enter",
     "authorPosition": "Position {position}",
     "contributorName": "Name of person {position}",
+    "contributorNameLabel": "Full name",
     "contributorNamePlaceholder": "Family name, Given name",
     "colleague": "Institution member",
     "external": "External",
@@ -1412,7 +1501,8 @@
     "g14": "Life Below Water",
     "g15": "Life on Land",
     "g16": "Peace, Justice and Strong Institutions",
-    "g17": "Partnerships for the Goals"
+    "g17": "Partnerships for the Goals",
+    "iconSet": "en"
   },
   "forms": {
     "title": "Form management",
@@ -5988,7 +6078,7 @@
         "urlInvalid": "Enter a valid address starting with https://.",
         "portInvalid": "Enter a number between 1 and 65535.",
         "emailInvalid": "Enter a valid e-mail address.",
-        "fromInvalid": "Enter a valid address, for example noreply@example.ac.uk or RDL Ultra <noreply@example.ac.uk>.",
+        "fromInvalid": "Enter a valid address, for example noreply@example.ac.uk or RDL Ultra '<noreply@example.ac.uk>'.",
         "sessionInvalid": "Enter a whole number between 15 and 1440.",
         "secretStored": "A value is stored. If left empty it is kept; type a new value to replace it.",
         "secretNotStored": "No value is stored.",
@@ -6008,7 +6098,7 @@
           "password": "Password",
           "removePassword": "Remove the stored password",
           "from": "Sender address",
-          "fromHint": "For example RDL Ultra <noreply@example.ac.uk>",
+          "fromHint": "For example RDL Ultra '<noreply@example.ac.uk>'",
           "testTo": "Recipient of the test message",
           "testHint": "The test uses the values in the form (which may not be saved yet); if the password field is empty, the stored password is used.",
           "test": "Send a test message",
@@ -6917,7 +7007,7 @@
         "smtpMissing": "No SMTP setting was found in the snapshot, or reading it was not selected.",
         "smtpFrom": "Sender address (optional)",
         "smtpFromHint": "rdl-sis kept no separate sender address. If left empty, the rdl-sis user name is used when it is an e-mail address, otherwise the current sender address.",
-        "smtpFromInvalid": "Enter a valid e-mail address (e.g. Research Office <rdl@institution.edu>).",
+        "smtpFromInvalid": "Enter a valid e-mail address (e.g. Research Office '<rdl@institution.edu>').",
         "mawLegend": "MAW connection (optional)",
         "mawHint": "rdl-sis does not store the MAW key; enter the address and API key here to connect Ultra to MAW.",
         "mawUrl": "MAW address",
@@ -7151,6 +7241,72 @@
         "consequenceKeep": "Data imported into Ultra and the reports are kept; the audit log does not change.",
         "consequenceNoData": "If no data has been imported into Ultra yet, no record changes."
       }
+    }
+  },
+  "sourceData": {
+    "title": "Source data",
+    "fromMaw": "From MAW",
+    "correctedCount": "{count, plural, one {# value entered manually} other {# values entered manually}}",
+    "descriptionMaw": "Identifiers, citation counts, quartiles and other bibliometric indicators were retrieved from bibliographic databases through MAW. You may correct a wrong or missing value; corrected values are kept by later synchronisations.",
+    "descriptionManual": "No source data has arrived for this work yet. You may enter identifiers, citation counts, quartiles and other bibliometric indicators manually.",
+    "statsNote": "Manually entered values are used in institutional statistics and official indicators and are marked as \"entered manually\" in the data-quality report.",
+    "identifiers": "Identifiers",
+    "id": {
+      "wos": "Web of Science (UT)",
+      "scopus": "Scopus (EID)",
+      "pmid": "PubMed (PMID)",
+      "openalex": "OpenAlex"
+    },
+    "idPlaceholder": {
+      "wos": "WOS:000123456789012",
+      "scopus": "2-s2.0-85000000000",
+      "pmid": "12345678",
+      "openalex": "W4300000000"
+    },
+    "citations": "Citation counts",
+    "citationsHint": "The citation count reported by each source. A source left blank is not counted.",
+    "citationSource": {
+      "WOS": "Web of Science",
+      "SCOPUS": "Scopus",
+      "TRDIZIN": "TR Dizin",
+      "OPENALEX": "OpenAlex",
+      "SCHOLAR": "Google Scholar"
+    },
+    "wosCore": "Core Collection",
+    "wosAll": "All databases",
+    "quartiles": "Journal quartiles",
+    "quartilesHint": "The journal's quartile in each ranking source, with its year and indicator value.",
+    "quartileSource": {
+      "JCR": "JCR (Web of Science)",
+      "SJR": "SJR (Scimago)",
+      "SCOPUS_CITESCORE": "Scopus CiteScore",
+      "TRDIZIN": "TR Dizin"
+    },
+    "quartile": "Quartile",
+    "metricYear": "Year",
+    "metricValue": "Indicator value",
+    "indexes": "Indexed in",
+    "indexesHint": "Index coverage of the work as reported by the sources.",
+    "indexesLabel": "Index",
+    "formIndexes": "Indexes declared in the record form (edited there): {list}",
+    "other": "Other indicators",
+    "fwci": "Field-weighted citation impact (FWCI)",
+    "percentile": "Citation percentile (%)",
+    "authorCount": "Number of authors",
+    "countries": "Authors' countries",
+    "revertPending": "Will be reverted to the source value on saving.",
+    "sourceValue": "Source value: {value}",
+    "noSourceValue": "No value in the source.",
+    "revert": "Revert to source value",
+    "removeValue": "Remove {value}",
+    "addValue": "Add",
+    "errors": {
+      "invalidId": "The identifier format is not valid.",
+      "invalidCount": "Enter a whole number between 0 and 10,000,000.",
+      "invalidYear": "Enter a year between 1900 and 2100.",
+      "invalidNumber": "Enter zero or a positive number.",
+      "invalidPercent": "Enter a value between 0 and 100.",
+      "invalidAuthorCount": "Enter a whole number between 1 and 100,000."
     }
   }
 }

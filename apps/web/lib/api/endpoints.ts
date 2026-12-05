@@ -174,6 +174,8 @@ import type {
   PersonRow,
   PersonStatus,
   Publication,
+  SourceData,
+  SourceDataView,
   PublicConfig,
   PublicationJoinRequest,
   PublishedForm,
@@ -265,6 +267,9 @@ export const publicApi = {
 export const institutionApi = {
   get: () => api<SettingsData>("/api/v1/admin/institution"),
   update: (body: SettingsData) => api<Institution>("/api/v1/admin/institution", { method: "PUT", json: body }),
+  /** Raw file body; the API detects PNG, JPEG, WebP or SVG from the bytes (at most 512 KB). */
+  uploadLogo: (file: Blob) => apiUpload<Institution>("/api/v1/admin/institution/logo", file),
+  removeLogo: () => api<Institution>("/api/v1/admin/institution/logo", { method: "DELETE" }),
 };
 
 export const usersApi = {
@@ -422,6 +427,8 @@ export const peopleApi = {
     api<PersonVisibility>(`${person(id)}/visibility`, { method: "PUT", json: body }),
   /** Colleague picker (any signed-in user): active people, public data only. */
   lookup: (q: string, locale: string) => api<PersonOption[]>("/api/v1/people/lookup", { query: { q, locale } }),
+  /** Colleague avatar (people visible in the picker); 404 when there is no photo. */
+  avatarUrl: (id: Uuid) => `/api/v1/people/${enc(id)}/avatar`,
 };
 
 /* ---------- form engine ---------- */
@@ -470,6 +477,11 @@ export const publicationsApi = {
   update: (personId: Uuid, id: Uuid, version: number, data: Record<string, unknown>) =>
     api<Publication>(`${pubs(personId)}/${enc(id)}`, { method: "PUT", json: { version, data } }),
   remove: (personId: Uuid, id: Uuid) => api(`${pubs(personId)}/${enc(id)}`, { method: "DELETE" }),
+  /** Source data (identifiers, citations, quartiles, indexes, FWCI, …) with the last MAW values and provenance. */
+  sourceData: (personId: Uuid, id: Uuid) => api<SourceDataView>(`${pubs(personId)}/${enc(id)}/source-data`),
+  /** `data`: complete desired values (changed ones are marked as corrected); `revert`: keys back to the MAW value. */
+  updateSourceData: (personId: Uuid, id: Uuid, version: number, data: SourceData, revert: string[]) =>
+    api<SourceDataView>(`${pubs(personId)}/${enc(id)}/source-data`, { method: "PUT", json: { version, data, revert } }),
   claim: (personId: Uuid, id: string, position: number) =>
     api<ClaimOutcome>(`${pubs(personId)}/${enc(id)}/claim`, { method: "POST", json: { position } }),
   /** Ask to join a work by id or, after a duplicate_publication answer without id, by its identifier. */
@@ -642,6 +654,10 @@ const cvBase = (personId: Uuid) => `/api/v1/people/${enc(personId)}`;
 
 export const cvApi = {
   mine: () => api<PersonCv>("/api/v1/me/cv"),
+  /** Profile photo for the panel (owner or manager in scope); `version` busts the browser cache. */
+  photoUrl: (personId: Uuid, version: string) => `${cvBase(personId)}/photo?v=${encodeURIComponent(version)}`,
+  uploadPhoto: (personId: Uuid, file: Blob) => apiUpload<{ version: string }>(`${cvBase(personId)}/photo`, file, { filename: "photo.jpg" }),
+  removePhoto: (personId: Uuid) => api(`${cvBase(personId)}/photo`, { method: "DELETE" }),
   get: (personId: Uuid) => api<PersonCv>(`${cvBase(personId)}/cv`),
   saveContact: (personId: Uuid, body: ContactInput) =>
     api<CvContact>(`${cvBase(personId)}/contact`, { method: "PUT", json: body }),

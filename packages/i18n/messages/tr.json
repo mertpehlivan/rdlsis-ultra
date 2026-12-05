@@ -59,7 +59,7 @@
     "audit": "Denetim kaydı",
     "masterData": "Ana veriler",
     "integrations": "Entegrasyonlar",
-    "cv": "Özgeçmişim",
+    "cv": "Akademik Özgeçmiş",
     "inbox": "Gelen kutusu",
     "units": "Organizasyon",
     "people": "Kişiler",
@@ -89,7 +89,8 @@
     "systemMaintenance": "Bakım modu",
     "systemDiagnostics": "Tanılama",
     "systemJobs": "İş merkezi",
-    "systemApprovals": "Onaylar"
+    "systemApprovals": "Onaylar",
+    "cvRecordTypes": "Özgeçmiş kayıt türleri"
   },
   "meta": {
     "homeDescription": "{institution} bünyesindeki araştırmacılar, yayınlar ve akademik birimler için kurumsal araştırma bilgi sistemi.",
@@ -305,7 +306,27 @@
     "invalid_settings": "Ayarlar geçersiz; işaretli alanları düzeltin.",
     "pack_kind_invalid": "Bu dosya bir ayar paketi değil.",
     "ror_unreachable": "ROR hizmetine ulaşılamadı. Kurum bilgilerini elle girebilirsiniz.",
-    "first_backup_started": "İlk yedek zaten başlatıldı."
+    "first_backup_started": "İlk yedek zaten başlatıldı.",
+    "logo_empty": "Seçilen dosya boş.",
+    "logo_too_large": "Logo dosyası en fazla 512 KB olabilir.",
+    "logo_unsupported_type": "Logo PNG, JPEG, WebP ya da SVG biçiminde olmalıdır.",
+    "logo_svg_active_content": "SVG dosyası betik, olay işleyicisi ya da dış bağlantı içeriyor; güvenlik nedeniyle kabul edilmedi. Sade bir SVG ya da PNG yükleyin.",
+    "photo_empty": "Seçilen dosya boş.",
+    "photo_too_large": "Fotoğraf 1 MB'ı aşmamalıdır.",
+    "photo_unsupported_type": "Fotoğraf PNG, JPEG ya da WebP biçiminde olmalıdır.",
+    "invalid_wos_ut": "Web of Science tanımlayıcısı (UT) geçersiz; 15 karakterlik kimliği \"WOS:\" önekiyle ya da öneksiz girin.",
+    "invalid_scopus_eid": "Scopus EID geçersiz; \"2-s2.0-\" ile başlayan biçimde girin.",
+    "invalid_pmid": "PubMed kimliği (PMID) yalnız rakamlardan oluşmalıdır.",
+    "invalid_openalex_id": "OpenAlex kimliği geçersiz; \"W\" ile başlayan biçimde girin.",
+    "invalid_citations": "Atıf sayısı 0 ile 10.000.000 arasında bir tam sayı olmalıdır.",
+    "invalid_quartile": "Çeyrek dilim Q1, Q2, Q3 ya da Q4 olmalıdır.",
+    "invalid_metric_year": "Gösterge yılı 1900 ile 2100 arasında olmalıdır.",
+    "invalid_journal_metric": "Dergi gösterge değeri sıfır ya da pozitif bir sayı olmalıdır.",
+    "invalid_fwci": "FWCI sıfır ya da pozitif bir sayı olmalıdır.",
+    "invalid_citation_percentile": "Atıf yüzdelik dilimi 0 ile 100 arasında olmalıdır.",
+    "invalid_author_count": "Yazar sayısı 1 ile 100.000 arasında olmalıdır.",
+    "invalid_country": "Ülke kodu tanınmadı.",
+    "unknown_index": "Dizin listede tanımlı değil."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -586,6 +607,7 @@
   "panel": {
     "welcome": "Hoş geldiniz, {name}",
     "overviewDescription": "Hesabınızla ilgili özet ve yetkili olduğunuz bölümlere kısayollar.",
+    "overviewDescriptionResearcher": "Akademik özgeçmişinizin özeti, sizi bekleyen işler ve son çalışmalarınız.",
     "quickLinks": "Kısayollar",
     "profileCardTitle": "Hesap durumu",
     "mfaStatus": "İki aşamalı doğrulama",
@@ -596,10 +618,39 @@
     "mfaBannerBody": "Rolünüz ayrıcalıklı izinler içeriyor. Yönetim bölümlerini kullanabilmek için iki aşamalı doğrulamayı kurun.",
     "mfaBannerAction": "Şimdi kur",
     "cvCardTitle": "Akademik özgeçmiş",
-    "cvCardBody": "Yayınlarınızı, projelerinizi ve diğer akademik etkinliklerinizi özgeçmişinizden yönetin; kaynaklardan gelen yeni yayınlar gelen kutunuzda onayınızı bekler.",
     "cvCardNoPerson": "Hesabınız henüz bir kişi kaydına bağlı değil. Özgeçmiş için kurumunuzun sistem yöneticisine başvurun.",
     "cvCardAction": "Özgeçmişe git",
-    "mfaBannerBodyPolicy": "Kurum politikası gereği tüm hesaplar için iki aşamalı doğrulama zorunludur. Devam etmek için kurulumu tamamlayın."
+    "mfaBannerBodyPolicy": "Kurum politikası gereği tüm hesaplar için iki aşamalı doğrulama zorunludur. Devam etmek için kurulumu tamamlayın.",
+    "researcher": {
+      "eyebrow": "Araştırmacı profili",
+      "completeness": "Profil tamamlanma oranı",
+      "addRecord": "Kayıt ekle",
+      "myStats": "İstatistiklerim",
+      "publications": "Yayınlar",
+      "otherRecords": "Diğer kayıtlar",
+      "inbox": "Gelen kutusu",
+      "inboxHint": "Kaynaklardan gelen, onayınızı bekleyen yayınlar",
+      "joinRequests": "Katılma istekleri",
+      "joinRequestsHint": "Kayıtlarınıza eklenmek isteyen ortak yazarlar",
+      "recentTitle": "Son güncellenen kayıtlar",
+      "recentDescription": "En son eklediğiniz veya düzenlediğiniz çalışmalar.",
+      "allRecords": "Tümü",
+      "recentEmpty": "Henüz kayıt eklemediniz. İlk yayınınızı veya projenizi ekleyerek başlayın.",
+      "checklistTitle": "Profilinizi tamamlayın",
+      "checklistDescription": "{total} adımdan {done} tanesi tamamlandı.",
+      "checkDone": "(tamamlandı)",
+      "checkOpen": "(yapılacak)",
+      "check": {
+        "photo": "Profil fotoğrafı ekleyin",
+        "researchAreas": "Araştırma alanlarınızı belirtin",
+        "employment": "Görev geçmişinizi girin",
+        "works": "İlk akademik kaydınızı ekleyin",
+        "publicProfile": "Herkese açık profilinizi yayımlayın",
+        "mfa": "İki aşamalı doğrulamayı açın"
+      },
+      "distributionTitle": "Kayıtlarınızın dağılımı",
+      "distributionDescription": "Özgeçmişinizdeki kayıtların başlıklara göre sayısı."
+    }
   },
   "account": {
     "title": "Hesabım",
@@ -662,7 +713,21 @@
     "title": "Kurum ayarları",
     "description": "Kurumun kimliği, dilleri ve görünümü. Değişiklikler denetim kaydına yazılır.",
     "saved": "Kurum ayarları kaydedildi.",
-    "unsaved": "Kaydedilmemiş değişiklikler var."
+    "unsaved": "Kaydedilmemiş değişiklikler var.",
+    "logo": {
+      "title": "Logo",
+      "description": "Portalın ve panelin üst bölümünde, giriş sayfasında ve paylaşım önizlemelerinde gösterilir. Kare ya da yatay, saydam arka planlı bir dosya önerilir.",
+      "current": "Geçerli logo",
+      "none": "Logo yüklenmedi; kurumun kısa adından oluşturulan simge gösteriliyor.",
+      "fileLabel": "Logo dosyası",
+      "hint": "PNG, JPEG, WebP ya da SVG; en fazla 512 KB.",
+      "upload": "Yükle",
+      "remove": "Logoyu kaldır",
+      "removeTitle": "Logo kaldırılsın mı?",
+      "removeDescription": "Logo silinir; yerine kurumun kısa adından oluşturulan simge gösterilir. Bu işlem denetim kaydına yazılır.",
+      "uploaded": "Logo güncellendi.",
+      "removed": "Logo kaldırıldı."
+    }
   },
   "users": {
     "title": "Kullanıcılar",
@@ -1056,7 +1121,7 @@
     "restrictedBadge": "kısıtlı liste"
   },
   "cv": {
-    "title": "Özgeçmişim",
+    "title": "Akademik Özgeçmiş",
     "description": "Yayınlarınız, projeleriniz ve diğer akademik etkinlikleriniz. Kayıtlar kurumun form tanımlarına göre girilir; herkese açık profilde görünürlüğünü siz belirlersiniz.",
     "noPersonTitle": "Hesabınız bir kişi kaydına bağlı değil",
     "noPersonBody": "Özgeçmiş ve gelen kutusu, kurumun kişi kaydına bağlı hesaplar içindir. Hesabınızın kişi kaydınıza bağlanması için sistem yöneticinize başvurun.",
@@ -1065,7 +1130,6 @@
     "openInbox": "Gelen kutusu",
     "noTypesTitle": "Kullanılabilir kayıt türü yok",
     "noTypesBody": "Kurumunuzda henüz yayımlanmış bir form yok. Form yönetimi yetkisi olan bir yöneticiye başvurun.",
-    "groupEmpty": "{group} başlığında henüz kayıt yok.",
     "addOne": "{type} ekle",
     "add": "Ekle",
     "addRecord": "Kayıt ekle",
@@ -1136,15 +1200,10 @@
     "onBehalfTitle": "{name} adına düzenliyorsunuz.",
     "onBehalfBody": "Yaptığınız her değişiklik, sizin adınızla ve kişi adına yapıldığı belirtilerek denetim kaydına yazılır.",
     "backToPerson": "Kişi kaydına dön",
-    "onBehalfPageTitle": "Özgeçmiş (vekâleten düzenleme)",
+    "onBehalfPageTitle": "Akademik özgeçmiş (vekâleten düzenleme)",
     "onBehalfPageDescription": "Araştırmacının kayıtlarını onun adına düzenleyin; değişiklikler denetim kaydına işlenir.",
     "profileSectionTitle": "İş deneyimi, dil yeterliği ve iletişim",
     "profileSectionDescription": "Kurum dışındaki iş deneyiminiz, dil yeterliğiniz ve iletişim bilgileriniz özgeçmişinizin parçasıdır.",
-    "chooserTitle": "{name}: kayıt türünü seçin",
-    "chooserDescription": "Bu kategori aşağıdaki kayıt türlerinden biriyle kaydedilir. Uygun olanı seçin.",
-    "chooserLabel": "Kayıt türü",
-    "chooserConfirm": "Devam et",
-    "aliasHint": "Eski adıyla: {type} formunu açar",
     "filterLabel": "Gösterilecek kayıtlar",
     "filterAll": "Tüm kayıtlar",
     "filterRetracted": "Yalnız geri çekilmiş yayınlar",
@@ -1155,7 +1214,36 @@
     "claimPending": "İsteğiniz gönderildi; kaydın onaylı yazarları karar verecek. İsteği Katılma istekleri sayfasından izleyebilirsiniz.",
     "claimedMatched": "{basis, select, orcid {ORCID iD'niz yazar listesindeki kayıtla eşleştiği için mevcut kayda eklendiniz.} other {Adınız yazar listesindeki adla eşleştiği için mevcut kayda eklendiniz.}}",
     "joinPositionHint": "Yazar listesindeki sıranızı biliyorsanız girin; boş bırakırsanız onay sırasında listenin sonuna eklenirsiniz.",
-    "joinRequests": "Katılma istekleri"
+    "joinRequests": "Katılma istekleri",
+    "overviewHint": "Bir kayıt türünü açmak için soldaki menüden ya da aşağıdaki listeden seçin; her tür kendi sayfasında listelenir.",
+    "typeNotFoundTitle": "Kayıt türü bulunamadı",
+    "typeNotFoundBody": "Bu kayıt türü kurumunuzda tanımlı değil ya da kullanımdan kaldırılmış.",
+    "backToCv": "Özgeçmişe dön",
+    "typeEmptyTitle": "Henüz kayıt yok",
+    "typeEmptyBody": "{type} türünde henüz kaydınız yok. İlk kaydı eklemek için \"Kayıt ekle\" düğmesini kullanın.",
+    "searchLabel": "Kayıtlarda ara",
+    "searchPlaceholder": "Başlığa göre ara",
+    "typeSummary": "{count, plural, =0 {Kayıt yok.} other {{shown} / # kayıt gösteriliyor.}}",
+    "noMatches": "Aramanızla eşleşen kayıt yok.",
+    "photo": {
+      "title": "Profil fotoğrafı",
+      "description": "Profiliniz herkese açıksa fotoğrafınız profil sayfanızda ve araştırmacılar listesinde görünür.",
+      "alt": "{name} profil fotoğrafı",
+      "choose": "Fotoğraf seç",
+      "change": "Fotoğrafı değiştir",
+      "save": "Fotoğrafı kaydet",
+      "cancel": "Vazgeç",
+      "remove": "Fotoğrafı kaldır",
+      "removeTitle": "Profil fotoğrafı kaldırılsın mı?",
+      "removeDescription": "Fotoğraf silinir; yerine adınızın baş harfleri gösterilir.",
+      "hint": "JPEG, PNG ya da WebP. Fotoğraf kare olarak kırpılır ve 512 × 512 piksele küçültülür.",
+      "preview": "Önizleme: kırpılmış fotoğrafı kontrol edip kaydedin.",
+      "uploaded": "Profil fotoğrafı güncellendi.",
+      "removed": "Profil fotoğrafı kaldırıldı.",
+      "tooLarge": "Dosya çok büyük (en fazla 20 MB).",
+      "unreadable": "Bu dosya bir görüntü olarak okunamadı. JPEG, PNG ya da WebP bir fotoğraf seçin."
+    },
+    "sourceDataFailed": "Kayıt kaydedildi ancak kaynak verileri kaydedilemedi: {reason}"
   },
   "inbox": {
     "title": "Gelen kutusu",
@@ -1326,6 +1414,7 @@
     "tagsPlaceholder": "Anahtar sözcük yazıp Enter'a basın",
     "authorPosition": "{position}. sıra",
     "contributorName": "{position}. kişinin adı",
+    "contributorNameLabel": "Ad soyad",
     "contributorNamePlaceholder": "Soyad, Ad",
     "colleague": "Kurumdan",
     "external": "Kurum dışından",
@@ -1412,7 +1501,8 @@
     "g14": "Sudaki Yaşam",
     "g15": "Karasal Yaşam",
     "g16": "Barış, Adalet ve Güçlü Kurumlar",
-    "g17": "Amaçlar için Ortaklıklar"
+    "g17": "Amaçlar için Ortaklıklar",
+    "iconSet": "tr"
   },
   "forms": {
     "title": "Form yönetimi",
@@ -5988,7 +6078,7 @@
         "urlInvalid": "https:// ile başlayan geçerli bir adres girin.",
         "portInvalid": "1 ile 65535 arasında bir sayı girin.",
         "emailInvalid": "Geçerli bir e-posta adresi girin.",
-        "fromInvalid": "Geçerli bir adres girin, örneğin noreply@example.edu.tr ya da RDL Ultra <noreply@example.edu.tr>.",
+        "fromInvalid": "Geçerli bir adres girin, örneğin noreply@example.edu.tr ya da RDL Ultra '<noreply@example.edu.tr>'.",
         "sessionInvalid": "15 ile 1440 arasında bir tam sayı girin.",
         "secretStored": "Kayıtlı bir değer var. Boş bırakılırsa korunur; değiştirmek için yeni değeri yazın.",
         "secretNotStored": "Kayıtlı bir değer yok.",
@@ -6008,7 +6098,7 @@
           "password": "Parola",
           "removePassword": "Kayıtlı parolayı sil",
           "from": "Gönderen adresi",
-          "fromHint": "Örneğin RDL Ultra <noreply@example.edu.tr>",
+          "fromHint": "Örneğin RDL Ultra '<noreply@example.edu.tr>'",
           "testTo": "Deneme iletisinin alıcısı",
           "testHint": "Deneme, formdaki (henüz kaydedilmemiş olabilecek) değerlerle yapılır; parola alanı boşsa kayıtlı parola kullanılır.",
           "test": "Deneme iletisi gönder",
@@ -6917,7 +7007,7 @@
         "smtpMissing": "Anlık görüntüde SMTP ayarı bulunamadı ya da okunması seçilmedi.",
         "smtpFrom": "Gönderen adresi (isteğe bağlı)",
         "smtpFromHint": "rdl-sis ayrı bir gönderen adresi tutmuyordu. Boş bırakılırsa e-posta biçimindeki rdl-sis kullanıcı adı, o da yoksa mevcut gönderen adresi kullanılır.",
-        "smtpFromInvalid": "Geçerli bir e-posta adresi girin (ör. Araştırma Ofisi <rdl@kurum.edu.tr>).",
+        "smtpFromInvalid": "Geçerli bir e-posta adresi girin (ör. Araştırma Ofisi '<rdl@kurum.edu.tr>').",
         "mawLegend": "MAW bağlantısı (isteğe bağlı)",
         "mawHint": "rdl-sis MAW anahtarını saklamaz; Ultra'nın MAW'a bağlanması için adres ve API anahtarını buraya girebilirsiniz.",
         "mawUrl": "MAW adresi",
@@ -7151,6 +7241,72 @@
         "consequenceKeep": "Ultra'ya aktarılmış veri ve raporlar korunur; denetim kaydı değişmez.",
         "consequenceNoData": "Ultra'ya henüz veri aktarılmadıysa hiçbir kayıt değişmez."
       }
+    }
+  },
+  "sourceData": {
+    "title": "Kaynak verileri",
+    "fromMaw": "MAW'dan geldi",
+    "correctedCount": "{count, plural, other {# değer elle girildi}}",
+    "descriptionMaw": "Tanımlayıcılar, atıf sayıları, çeyrek dilimler ve diğer bibliyometrik göstergeler MAW üzerinden bibliyografik veri tabanlarından alındı. Hatalı ya da eksik bir değeri düzeltebilirsiniz; düzeltilen değerler sonraki eşitlemelerde korunur.",
+    "descriptionManual": "Bu eser için kaynak verisi henüz gelmedi. Tanımlayıcıları, atıf sayılarını, çeyrek dilimleri ve diğer bibliyometrik göstergeleri elle girebilirsiniz.",
+    "statsNote": "Elle girilen değerler kurum istatistiklerinde ve resmî göstergelerde kullanılır ve veri kalitesi raporunda \"elle girildi\" olarak işaretlenir.",
+    "identifiers": "Tanımlayıcılar",
+    "id": {
+      "wos": "Web of Science (UT)",
+      "scopus": "Scopus (EID)",
+      "pmid": "PubMed (PMID)",
+      "openalex": "OpenAlex"
+    },
+    "idPlaceholder": {
+      "wos": "WOS:000123456789012",
+      "scopus": "2-s2.0-85000000000",
+      "pmid": "12345678",
+      "openalex": "W4300000000"
+    },
+    "citations": "Atıf sayıları",
+    "citationsHint": "Her kaynağın bildirdiği atıf sayısı. Boş bırakılan kaynak hesaba katılmaz.",
+    "citationSource": {
+      "WOS": "Web of Science",
+      "SCOPUS": "Scopus",
+      "TRDIZIN": "TR Dizin",
+      "OPENALEX": "OpenAlex",
+      "SCHOLAR": "Google Akademik"
+    },
+    "wosCore": "Temel koleksiyon",
+    "wosAll": "Tüm veri tabanları",
+    "quartiles": "Dergi çeyrek dilimleri",
+    "quartilesHint": "Derginin her sıralama kaynağındaki çeyrek dilimi, ilgili yıl ve gösterge değeri.",
+    "quartileSource": {
+      "JCR": "JCR (Web of Science)",
+      "SJR": "SJR (Scimago)",
+      "SCOPUS_CITESCORE": "Scopus CiteScore",
+      "TRDIZIN": "TR Dizin"
+    },
+    "quartile": "Çeyrek dilim",
+    "metricYear": "Yıl",
+    "metricValue": "Gösterge değeri",
+    "indexes": "Tarandığı dizinler",
+    "indexesHint": "Eserin kaynaklarca bildirilen dizin kayıtları.",
+    "indexesLabel": "Dizin",
+    "formIndexes": "Kayıt formunda beyan edilen dizinler (formdan düzenlenir): {list}",
+    "other": "Diğer göstergeler",
+    "fwci": "Alan ağırlıklı atıf etkisi (FWCI)",
+    "percentile": "Atıf yüzdelik dilimi (%)",
+    "authorCount": "Yazar sayısı",
+    "countries": "Yazarların ülkeleri",
+    "revertPending": "Kaydedildiğinde kaynak değerine dönülecek.",
+    "sourceValue": "Kaynak değeri: {value}",
+    "noSourceValue": "Kaynakta değer yok.",
+    "revert": "Kaynak değerine dön",
+    "removeValue": "{value} değerini kaldır",
+    "addValue": "Ekle",
+    "errors": {
+      "invalidId": "Tanımlayıcı biçimi geçersiz.",
+      "invalidCount": "0 ile 10.000.000 arasında bir tam sayı girin.",
+      "invalidYear": "1900 ile 2100 arasında bir yıl girin.",
+      "invalidNumber": "Sıfır ya da pozitif bir sayı girin.",
+      "invalidPercent": "0 ile 100 arasında bir değer girin.",
+      "invalidAuthorCount": "1 ile 100.000 arasında bir tam sayı girin."
     }
   }
 }

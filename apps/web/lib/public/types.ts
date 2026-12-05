@@ -25,6 +25,8 @@ export interface ResearcherRow {
   unitSlug: string | null;
   unitName: string | null;
   hasPhoto: boolean;
+  /** Versioned public photo URL (API path); null without a photo. */
+  photoUrl: string | null;
   publications: number;
 }
 
@@ -63,6 +65,7 @@ export interface ResearcherProfile {
   biography: LocalizedText | null;
   researchInterests: LocalizedText | null;
   hasPhoto: boolean;
+  photoUrl: string | null;
   updatedAt: Timestamp | null;
   academicTitle: PublicAcademicTitle | null;
   affiliations: PublicAffiliation[];

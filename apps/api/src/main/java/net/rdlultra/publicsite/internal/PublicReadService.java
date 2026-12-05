@@ -50,7 +50,13 @@ class PublicReadService {
     // ---------------------------------------------------------------- researchers
 
     record ResearcherRow(String slug, String displayName, String academicTitle, String unitSlug, String unitName,
-                         boolean hasPhoto, long publications) {
+                         boolean hasPhoto, String photoUrl, long publications) {
+    }
+
+    /** Public photo URL of a researcher; carries the content version so browsers may cache it. */
+    static String photoUrl(String slug, String photoKey) {
+        return photoKey == null || photoKey.length() < 12 ? null
+                : "/api/v1/public/researchers/" + slug + "/photo?v=" + photoKey.substring(0, 12);
     }
 
     record Page<T>(List<T> items, int page, int size, long total) {
@@ -76,7 +82,7 @@ class PublicReadService {
         pageArgs.add(size);
         pageArgs.add((long) page * size);
         List<ResearcherRow> rows = jdbc.query("""
-                select p.slug, p.given_name || ' ' || p.family_name as name, p.photo_object_key is not null as photo,
+                select p.slug, p.given_name || ' ' || p.family_name as name, p.photo_object_key as photo,
                   (select %s from academic_title_award t join ref_item r on r.list_code = 'academic_title' and r.code = t.title_code
                      where t.person_id = p.id and t.deleted_at is null order by t.conferred_on desc nulls last, r.sort_order limit 1) as title,
                   u.slug as unit_slug, %s as unit_name,
@@ -89,7 +95,8 @@ class PublicReadService {
                 where %s order by p.family_name, p.given_name limit ? offset ?""".formatted(
                         label("r.labels", locale), label("u.name", locale), where),
                 (rs, i) -> new ResearcherRow(rs.getString("slug"), rs.getString("name"), rs.getString("title"),
-                        rs.getString("unit_slug"), rs.getString("unit_name"), rs.getBoolean("photo"), rs.getLong("pubs")),
+                        rs.getString("unit_slug"), rs.getString("unit_name"), rs.getString("photo") != null,
+                        photoUrl(rs.getString("slug"), rs.getString("photo")), rs.getLong("pubs")),
                 pageArgs.toArray());
         return new Page<>(rows, page, size, total == null ? 0 : total);
     }
@@ -97,7 +104,8 @@ class PublicReadService {
     Map<String, Object> researcher(String slug, String locale) {
         List<Map<String, Object>> found = rows("""
                 select p.id, p.public_id, p.slug, p.given_name, p.family_name, p.biography::text as biography,
-                  p.research_interests::text as research_interests, p.photo_object_key is not null as has_photo, p.updated_at,
+                  p.research_interests::text as research_interests, p.photo_object_key is not null as has_photo,
+                  p.photo_object_key as photo_key, p.updated_at,
                   p.contact_public, p.phone, p.office, p.website, p.employment_public, p.languages_public,
                   p.research_areas_public
                 from person p where p.slug = ? and %s""".formatted(PUBLIC_PERSON), slug);
@@ -106,6 +114,7 @@ class PublicReadService {
         }
         Map<String, Object> p = new LinkedHashMap<>(found.getFirst());
         UUID id = (UUID) p.remove("id");
+        p.put("photoUrl", photoUrl((String) p.get("slug"), (String) p.remove("photoKey")));
         // Ş4: contact details leave the server only when the person made them public
         boolean contactPublic = Boolean.TRUE.equals(p.remove("contactPublic"));
         Object phone = p.remove("phone");

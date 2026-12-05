@@ -3,6 +3,7 @@
  * Message catalogue gate (PLAN §9.6). Fails (exit 1) when:
  *  - a key is missing in a locale, or a locale has extra keys, or shapes differ
  *  - a value is empty
+ *  - a value has an unquoted "<" that is not a balanced rich-text tag (next-intl INVALID_TAG at runtime)
  *  - ICU arguments differ between locales ({name}, {count, plural, …})
  *  - a forbidden glossary variant appears (e.g. "alıntı" instead of "atıf")
  *  - a style rule word appears (e.g. Turkish function words in Azerbaijani)
@@ -68,6 +69,24 @@ function prose(message) {
     .replace(/[{}#]/g, " ");
 }
 
+/**
+ * Rich-text tags: next-intl parses every unquoted "<" as a tag, so a literal one (e.g. an e-mail example
+ * "Name <a@b.c>") must be ICU-quoted ('<a@b.c>'). Returns a problem description or null.
+ */
+function tagProblem(message) {
+  // ICU quoting: '' is a literal apostrophe; a ' before a special character quotes up to the next lone '.
+  const text = message.replace(/''/g, "").replace(/'[{}<>#|][^']*'/g, "");
+  const stack = [];
+  // Like the ICU parser, only "<" followed by a letter or "/" opens a tag ("< {n}" and "<{n}" are literal).
+  for (const m of text.matchAll(/<(?=[A-Za-z/])[^>]*>?/g)) {
+    const tag = /^<(\/?)([A-Za-z][\w-]*)>$/.exec(m[0]);
+    if (!tag) return `"${m[0]}" is not a tag; quote a literal "<" as '<…>'`;
+    if (!tag[1]) stack.push(tag[2]);
+    else if (stack.pop() !== tag[2]) return `closing tag </${tag[2]}> does not match`;
+  }
+  return stack.length ? `tag <${stack[stack.length - 1]}> is not closed` : null;
+}
+
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const lower = (s, locale) => s.toLocaleLowerCase(locale);
 
@@ -92,6 +111,8 @@ if (Object.keys(catalogues).length === LOCALES.length) {
   for (const l of LOCALES) {
     for (const [key, value] of catalogues[l]) {
       if (value.trim() === "") fail(`messages/${l}.json: empty value for "${key}"`);
+      const tags = tagProblem(value);
+      if (tags) fail(`messages/${l}.json: "${key}": ${tags}`);
       const ref = catalogues[REFERENCE].get(key);
       if (ref !== undefined && l !== REFERENCE && icuArguments(ref) !== icuArguments(value)) {
         fail(

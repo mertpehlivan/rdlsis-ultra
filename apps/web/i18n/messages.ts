@@ -41,5 +41,6 @@ export const RESEARCH_NAMESPACES = [
   "inbox",
   "dynamicForm",
   "sdg",
+  "sourceData",
   "cvProfile",
 ] as const satisfies readonly Namespace[];

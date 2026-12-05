@@ -2,7 +2,7 @@
 
 import { Check, ChevronsUpDown, Loader2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { fieldBase } from "./input";
 
@@ -11,6 +11,8 @@ export interface ComboboxOption {
   label: string;
   /** Secondary line (e.g. the unit path or a list code). */
   description?: string;
+  /** Decorative leading visual (e.g. a person's photo). */
+  media?: ReactNode;
   disabled?: boolean;
 }
 
@@ -203,7 +205,7 @@ export function Combobox({
                   onMouseEnter={() => setActive(i)}
                   onClick={() => choose(o)}
                   className={cn(
-                    "relative flex cursor-default flex-col rounded-sm py-1.5 ps-8 pe-3 select-none",
+                    "relative flex cursor-default items-center gap-2.5 rounded-sm py-1.5 ps-8 pe-3 select-none",
                     i === active && "bg-surface-2",
                     o.disabled && "opacity-50",
                   )}
@@ -211,8 +213,11 @@ export function Combobox({
                   {isSelected ? (
                     <Check className="absolute start-2 top-2 size-4 text-accent" aria-hidden="true" />
                   ) : null}
-                  <span>{o.label}</span>
-                  {o.description ? <span className="text-xs text-muted">{o.description}</span> : null}
+                  {o.media}
+                  <span className="flex min-w-0 flex-col">
+                    <span>{o.label}</span>
+                    {o.description ? <span className="text-xs text-muted">{o.description}</span> : null}
+                  </span>
                 </li>
               );
             })

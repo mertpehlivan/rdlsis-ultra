@@ -16,7 +16,8 @@ import { publicApi } from "@/lib/public/api";
 import { safeHttpUrl } from "@/lib/safe-url";
 import { notFoundOrRedirect } from "@/lib/public/redirects";
 import { absoluteUrl, breadcrumbJsonLd, compact, getSiteInfo, institutionJsonLd, pageMetadata } from "@/lib/public/seo";
-import { excerpt, initials, languageName, localizedWithLang, toIsoInstant } from "@/lib/public/text";
+import { ResearcherAvatar } from "@/components/public/researcher-avatar";
+import { excerpt, languageName, localizedWithLang, toIsoInstant } from "@/lib/public/text";
 import type { ResearcherProfile } from "@/lib/public/types";
 
 export const revalidate = 300;
@@ -97,6 +98,7 @@ export default async function ResearcherPage({ params, searchParams }: { params:
       givenName: profile.givenName,
       familyName: profile.familyName,
       honorificPrefix: title?.abbr ?? undefined,
+      image: profile.photoUrl ? absoluteUrl(site, profile.photoUrl) : undefined,
       jobTitle: title?.label ?? undefined,
       description: bio ? excerpt(bio.text, 300) : undefined,
       knowsAbout: interests?.text,
@@ -121,12 +123,7 @@ export default async function ResearcherPage({ params, searchParams }: { params:
       <Breadcrumbs items={crumbs} />
 
       <header className="flex flex-col gap-5 border-b border-border pb-8 sm:flex-row sm:items-start">
-        <span
-          aria-hidden="true"
-          className="flex size-20 shrink-0 items-center justify-center rounded-full bg-accent-soft font-serif text-2xl font-semibold text-accent"
-        >
-          {initials(name)}
-        </span>
+        <ResearcherAvatar name={name} photoUrl={profile.photoUrl} className="size-28 text-3xl" />
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="font-serif text-3xl leading-tight font-semibold sm:text-4xl">
             {title?.abbr ? (

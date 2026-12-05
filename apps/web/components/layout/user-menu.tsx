@@ -2,7 +2,9 @@
 
 import { KeyRound, LogOut, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState, useTransition } from "react";
+import { AcademicAvatar } from "@/components/public/academic-avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,7 +16,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
-import { authApi } from "@/lib/api/endpoints";
+import { authApi, peopleApi } from "@/lib/api/endpoints";
+import { myAvatarKey } from "@/lib/avatar";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useProblemMessage } from "@/lib/use-messages";
 
 function initials(name: string) {
@@ -26,7 +30,46 @@ function initials(name: string) {
     .join("");
 }
 
-export function UserMenu({ user }: { user: { displayName: string; email: string } }) {
+/**
+ * Photo of the signed-in person. Rendered after hydration (the URL carries a client-side version), falling back to
+ * the academic placeholder when there is no photo; accounts without a researcher record keep their initials.
+ */
+function MyAvatar({ personId, displayName }: { personId: string | null | undefined; displayName: string }) {
+  const hydrated = useHydrated();
+  const version = useQuery({
+    queryKey: myAvatarKey(personId ?? ""),
+    queryFn: () => Date.now(),
+    enabled: hydrated && !!personId,
+    staleTime: Infinity,
+  });
+  const [failed, setFailed] = useState<number | null>(null);
+  if (!personId) {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-8 items-center justify-center rounded-full border border-border bg-surface-2 text-xs font-semibold"
+      >
+        {initials(displayName)}
+      </span>
+    );
+  }
+  if (!hydrated || version.data === undefined || failed === version.data) {
+    return <AcademicAvatar className="size-8 border border-border" />;
+  }
+  const v = version.data;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- API-served avatar behind the session cookie
+    <img
+      src={`${peopleApi.avatarUrl(personId)}?v=${v}`}
+      alt=""
+      decoding="async"
+      onError={() => setFailed(v)}
+      className="size-8 shrink-0 rounded-full border border-border bg-accent-soft object-cover"
+    />
+  );
+}
+
+export function UserMenu({ user }: { user: { displayName: string; email: string; personId?: string | null } }) {
   const t = useTranslations("nav");
   const tc = useTranslations("common");
   const problem = useProblemMessage();
@@ -49,12 +92,7 @@ export function UserMenu({ user }: { user: { displayName: string; email: string 
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-10 gap-2 px-2" disabled={pending}>
-          <span
-            aria-hidden="true"
-            className="flex size-8 items-center justify-center rounded-full border border-border bg-surface-2 text-xs font-semibold"
-          >
-            {initials(user.displayName)}
-          </span>
+          <MyAvatar personId={user.personId} displayName={user.displayName} />
           <span className="hidden max-w-40 truncate text-sm font-medium md:inline">{user.displayName}</span>
           {/* Name from content (no aria-label), so the visible name is part of it (WCAG 2.5.3). */}
           <span className="sr-only md:hidden">{user.displayName}</span>

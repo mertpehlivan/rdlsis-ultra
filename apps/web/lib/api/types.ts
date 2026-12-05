@@ -503,6 +503,8 @@ export interface PersonOption {
   slug: string;
   unitId: Uuid | null;
   unitName: string | null;
+  /** First 12 hex chars of the photo hash; null when the person has no photo. */
+  photoVersion?: string | null;
 }
 
 /* ---------- form engine ---------- */
@@ -803,6 +805,50 @@ export interface Publication {
   provenance: Record<string, Provenance> | null;
   createdAt: Instant;
   updatedAt: Instant;
+}
+
+/* ---------- publication source data (MAW values, editable) ---------- */
+
+export type SourceIdScheme = "wos" | "scopus" | "pmid" | "openalex";
+export type SourceCitationKey = "WOS" | "SCOPUS" | "TRDIZIN" | "OPENALEX" | "SCHOLAR";
+export type SourceQuartileKey = "JCR" | "SJR" | "SCOPUS_CITESCORE" | "TRDIZIN";
+
+export interface SourceCitation {
+  citations: number | null;
+  /** WoS only: citations in all Web of Science databases. */
+  citationsAlt?: number | null;
+}
+
+export interface SourceQuartile {
+  quartile: string | null;
+  metricYear: number | null;
+  value: number | null;
+}
+
+/** Values MAW delivers beyond the record form; the server marks the ones entered or corrected by hand. */
+export interface SourceData {
+  identifiers: Partial<Record<SourceIdScheme, string>>;
+  citations: Partial<Record<SourceCitationKey, SourceCitation>>;
+  quartiles: Partial<Record<SourceQuartileKey, SourceQuartile>>;
+  indexes: string[];
+  fwci: number | null;
+  /** 0–1 (share of works cited less). */
+  citationPercentile: number | null;
+  authorCount: number | null;
+  countries: string[] | null;
+}
+
+export interface SourceDataView {
+  version: number;
+  fromMaw: boolean;
+  syncedAt: Instant | null;
+  current: SourceData;
+  /** Last MAW values (null before the first sync or for works entered by hand). */
+  source: SourceData | null;
+  /** key ("citations.WOS", "quartile.JCR", "id.wos", "indexes", "fwci", …) → origin */
+  provenance: Record<string, Provenance>;
+  /** Index claims made in the record form ("Tarandığı dizinler"); edited there. */
+  formIndexes: string[];
 }
 
 export interface RecordParticipant {

@@ -103,6 +103,11 @@ class InstitutionSettings extends BaseEntity {
         this.logoObjectKey = key;
     }
 
+    /** SHA-256 of the active logo (institution_logo), or null. */
+    String getLogoObjectKey() {
+        return logoObjectKey;
+    }
+
     void markSetupCompleted(Instant at) {
         this.setupCompletedAt = at;
     }
@@ -110,7 +115,9 @@ class InstitutionSettings extends BaseEntity {
     Institution toView() {
         return new Institution(name, shortName, rorId, countryCode, regionProfile, defaultLocale,
                 List.of(requiredLocales), List.of(fallbackChain), primaryColor,
-                logoObjectKey == null ? null : "/api/v1/public/institution/logo", publicBaseUrl, contactEmail,
+                // the version parameter changes with the content, so the logo can be cached as immutable
+                logoObjectKey == null ? null : "/api/v1/public/institution/logo?v=" + logoObjectKey.substring(0, 12),
+                publicBaseUrl, contactEmail,
                 List.of(nameVariants), publicProfileDefault);
     }
 

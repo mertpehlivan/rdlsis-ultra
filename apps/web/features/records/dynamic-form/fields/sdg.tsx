@@ -1,8 +1,8 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
 import { contrast } from "@/lib/color";
 import { cn } from "@/lib/utils";
 import type { FieldProps } from "../shared";
@@ -50,9 +50,18 @@ export function SdgMarker({ goal }: { goal: number }) {
   );
 }
 
-/** UN Sustainable Development Goals 1–17 (official names in tr / en / az). */
+/**
+ * Official UN goal icon: public/sdg/<set>/SDG-<n>.svg. The set ("tr" | "en") comes from the message catalogue
+ * (sdg.iconSet), so a locale without its own icons (az) names the set it uses.
+ */
+export function sdgIconSrc(goal: number, iconSet: string): string {
+  return `/sdg/${encodeURIComponent(iconSet)}/SDG-${goal}.svg`;
+}
+
+/** UN Sustainable Development Goals 1–17 as the official goal icons; names in tr / en / az for assistive tech. */
 export function SdgField({ value, onChange, disabled, label, control }: FieldProps) {
   const t = useTranslations("sdg");
+  const iconSet = t("iconSet");
   const id = useId();
   const selected = new Set((Array.isArray(value) ? value : []).map(Number));
   const toggle = (n: number, on: boolean) => {
@@ -62,21 +71,45 @@ export function SdgField({ value, onChange, disabled, label, control }: FieldPro
     onChange([...next].sort((a, b) => a - b));
   };
   return (
-    <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3" aria-label={label} aria-describedby={control["aria-describedby"]}>
+    <ul
+      className="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-6 xl:grid-cols-9"
+      aria-label={label}
+      aria-describedby={control["aria-describedby"]}
+    >
       {SDG_GOALS.map((n) => {
         const checked = selected.has(n);
+        const name = t(sdgKey(n));
         return (
           <li key={n}>
             <label
               htmlFor={`${id}-${n}`}
+              title={`${n}. ${name}`}
               className={cn(
-                "flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm transition-colors",
-                checked ? "border-accent/40 bg-accent-soft" : "border-border hover:bg-surface-2",
+                "relative block aspect-square overflow-hidden rounded-md ring-offset-2 ring-offset-surface transition",
+                disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                checked ? "ring-[3px] ring-accent" : "ring-1 ring-border hover:ring-2 hover:ring-accent/50",
+                "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-accent",
               )}
             >
-              <Checkbox id={`${id}-${n}`} checked={checked} disabled={disabled} onCheckedChange={(c) => toggle(n, c === true)} />
-              <SdgMarker goal={n} />
-              <span className="leading-tight">{t(sdgKey(n))}</span>
+              <input
+                id={`${id}-${n}`}
+                type="checkbox"
+                className="sr-only"
+                checked={checked}
+                disabled={disabled}
+                onChange={(e) => toggle(n, e.target.checked)}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element -- static SVG icon from /public */}
+              <img src={sdgIconSrc(n, iconSet)} alt="" className="size-full object-cover" draggable={false} />
+              <span className="sr-only">{`${n}. ${name}`}</span>
+              {checked ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute end-1 top-1 flex size-5 items-center justify-center rounded-full bg-accent text-accent-fg shadow"
+                >
+                  <Check className="size-3.5" strokeWidth={3} />
+                </span>
+              ) : null}
             </label>
           </li>
         );

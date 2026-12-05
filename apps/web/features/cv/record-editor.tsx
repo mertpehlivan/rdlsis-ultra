@@ -1,12 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { UserPlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,9 +21,19 @@ import {
   type FormData,
 } from "@/features/records/dynamic-form";
 import { useFieldErrorText } from "@/features/records/dynamic-form/shared";
+import {
+  emptySourceData,
+  isDirty,
+  SourceDataSection,
+  toData,
+  toForm,
+  validate as validateSource,
+  type SourceErrors,
+  type SourceForm,
+} from "./source-data-section";
 import { isApiError } from "@/lib/api/errors";
 import { formsApi, publicationsApi, recordsApi } from "@/lib/api/endpoints";
-import type { ClaimOutcome, FieldDef, Provenance, RecordTypeView, Uuid } from "@/lib/api/types";
+import type { ClaimOutcome, FieldDef, Provenance, Publication, RecordTypeView, Uuid } from "@/lib/api/types";
 import { resolveText } from "@/lib/localized";
 import { useProblemMessage } from "@/lib/use-messages";
 
@@ -64,33 +73,46 @@ function initialData(fields: FieldDef[], owner: Owner, preset: Record<string, un
   return out;
 }
 
-/** Create / edit a CV record with the published form of its type (the same renderer as the preview). */
-export function RecordEditorDialog({
+/**
+ * Create / edit a CV record with the published form of its type (the same renderer as the preview), shown in
+ * the page of its record type rather than in a dialog: long forms get the full page width and scroll with it.
+ */
+export function RecordEditorPanel({
   state,
   owner,
   onClose,
   onSaved,
 }: {
-  state: EditorState;
+  state: NonNullable<EditorState>;
   owner: Owner;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
   const t = useTranslations("cv");
   const locale = useLocale();
-  const typeName = state ? resolveText(state.type.name, locale) || state.type.code : "";
+  const headingId = useId();
+  const typeName = resolveText(state.type.name, locale) || state.type.code;
   return (
-    <Dialog open={!!state} onOpenChange={(o) => !o && onClose()}>
-      {state ? (
-        <DialogContent
-          size="xl"
-          title={state.mode === "create" ? t("newRecord", { type: typeName }) : t("editRecord", { type: typeName })}
-          description={t("editorHint")}
-        >
-          <EditorBody key={state.mode === "edit" ? state.id : state.type.code} state={state} owner={owner} onClose={onClose} onSaved={onSaved} />
-        </DialogContent>
-      ) : null}
-    </Dialog>
+    <section aria-labelledby={headingId} className="rounded-lg border border-border bg-surface">
+      <header className="flex flex-col gap-1 border-b border-border px-5 py-4 sm:px-6">
+        <h2 id={headingId} className="font-serif text-xl font-semibold">
+          {state.mode === "create" ? t("newRecord", { type: typeName }) : t("editRecord", { type: typeName })}
+        </h2>
+        <p className="text-sm text-muted">{t("editorHint")}</p>
+      </header>
+      <div className="px-5 pt-5 sm:px-6">
+        <EditorBody key={state.mode === "edit" ? state.id : state.type.code} state={state} owner={owner} onClose={onClose} onSaved={onSaved} />
+      </div>
+    </section>
+  );
+}
+
+/** Action bar of the editor: stays at the bottom of the window while the form scrolls. */
+function EditorFooter({ children }: { children: ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-5 mt-2 flex flex-col-reverse gap-2 rounded-b-lg border-t border-border bg-surface/95 px-5 py-4 backdrop-blur supports-[backdrop-filter]:bg-surface/80 sm:-mx-6 sm:flex-row sm:justify-end sm:px-6">
+      {children}
+    </div>
   );
 }
 
@@ -119,8 +141,20 @@ function EditorBody({
   const [pending, setPending] = useState(false);
   const [duplicate, setDuplicate] = useState<Duplicate | null>(null);
   const isPublication = state.type.coreKind === "PUBLICATION";
+  const editId = state.mode === "edit" ? state.id : null;
+  // MAW source data (identifiers, citations, quartiles, …): editable for publications, saved with the form
+  const sourceData = useQuery({
+    queryKey: ["publication", editId, "source-data"],
+    queryFn: () => publicationsApi.sourceData(owner.personId, editId as Uuid),
+    enabled: isPublication && editId !== null,
+  });
+  const [sourceForm, setSourceForm] = useState<SourceForm | null>(null);
+  const [sourceErrors, setSourceErrors] = useState<SourceErrors>({});
+  // set when the record saved but its source data did not: the editor stays open on the new version
+  const [savedVersion, setSavedVersion] = useState<number | null>(null);
+  const queryClient = useQueryClient();
 
-  if (form.isPending) {
+  if (form.isPending || (isPublication && editId !== null && sourceData.isPending)) {
     return (
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton className="h-10 w-full" />
@@ -132,6 +166,8 @@ function EditorBody({
   if (form.isError) return <Callout variant="danger">{problem(form.error)}</Callout>;
   const schema = form.data.schema;
   const value = data ?? initialData(schema.fields, owner, state.mode === "create" ? state.preset : null);
+  const sourceValue = sourceForm ?? toForm(sourceData.data?.current ?? emptySourceData());
+  const sourceEditable = isPublication && !sourceData.isError;
   // Errors on fields the user cannot see (fixed values, e.g. fixed_value_mismatch) are listed above the form.
   const fixedErrors = schema.fields
     .filter((f) => isFixed(f) && errors[f.key])
@@ -141,7 +177,9 @@ function EditorBody({
     e.preventDefault();
     const clientErrors = validateData(schema.fields, value);
     setErrors(clientErrors);
-    if (Object.keys(clientErrors).length > 0) {
+    const clientSourceErrors = sourceEditable ? validateSource(sourceValue) : {};
+    setSourceErrors(clientSourceErrors);
+    if (Object.keys(clientErrors).length > 0 || Object.keys(clientSourceErrors).length > 0) {
       setError(t("fixErrors"));
       return;
     }
@@ -149,14 +187,34 @@ function EditorBody({
     setError(null);
     const payload = cleanData(schema.fields, value);
     try {
+      let saved: Publication | null = null;
       if (state.mode === "create") {
-        if (isPublication) await publicationsApi.create(owner.personId, code, payload);
+        if (isPublication) saved = await publicationsApi.create(owner.personId, code, payload);
         else await recordsApi.create(owner.personId, code, payload);
       } else if (isPublication) {
-        await publicationsApi.update(owner.personId, state.id, state.version, payload);
+        saved = await publicationsApi.update(owner.personId, state.id, savedVersion ?? state.version, payload);
       } else {
         await recordsApi.update(owner.personId, state.id, state.version, payload);
       }
+      if (saved && sourceEditable && isDirty(sourceValue, sourceData.data)) {
+        try {
+          await publicationsApi.updateSourceData(owner.personId, saved.id, saved.version, toData(sourceValue), sourceValue.revert);
+        } catch (sourceErr) {
+          // the record itself is saved; keep an edited record open so the source data can be fixed and saved again
+          const message = t("sourceDataFailed", { reason: problem(sourceErr) });
+          await onSaved();
+          if (state.mode === "create") {
+            toast.error(message);
+            onClose();
+          } else {
+            setSavedVersion(saved.version);
+            setError(message);
+            await sourceData.refetch();
+          }
+          return;
+        }
+      }
+      if (saved) queryClient.removeQueries({ queryKey: ["publication", saved.id, "source-data"] });
       toast.success(state.mode === "create" ? t("created") : t("updated"));
       await onSaved();
       onClose();
@@ -222,14 +280,29 @@ function EditorBody({
         focusNote={state.mode === "create" && state.openSection === "retraction" ? t("retractionSection") : null}
         context={{ ownerPersonId: owner.personId, ownerName: owner.name, provenance: state.mode === "edit" ? state.provenance : null }}
       />
-      <DialogFooter className="sticky bottom-0 bg-surface">
+      {isPublication ? (
+        sourceData.isError ? (
+          <Callout variant="warning">{problem(sourceData.error)}</Callout>
+        ) : (
+          <SourceDataSection
+            view={sourceData.data}
+            form={sourceValue}
+            errors={sourceErrors}
+            onChange={(next) => {
+              setSourceForm(next);
+              if (Object.keys(sourceErrors).length > 0) setSourceErrors(validateSource(next));
+            }}
+          />
+        )
+      ) : null}
+      <EditorFooter>
         <Button variant="secondary" onClick={onClose}>
           {tc("cancel")}
         </Button>
         <Button type="submit" loading={pending}>
           {tc("save")}
         </Button>
-      </DialogFooter>
+      </EditorFooter>
     </form>
   );
 }
@@ -329,7 +402,7 @@ function ClaimPanel({
           {readable ? t("positionHint") : t("joinPositionHint")}
         </p>
       </div>
-      <DialogFooter>
+      <EditorFooter>
         <Button variant="secondary" onClick={onBack}>
           {t("backToForm")}
         </Button>
@@ -337,7 +410,7 @@ function ClaimPanel({
           <UserPlus aria-hidden="true" />
           {readable ? t("joinAsCoauthor") : t("requestToJoin")}
         </Button>
-      </DialogFooter>
+      </EditorFooter>
     </div>
   );
 }

@@ -69,6 +69,17 @@ final class QualityMetrics {
         out.add(dqWorks("dq.retracted", "w.retracted AND w.has_internal_author", YearMode.PUB_YEAR, "Geri çekilmiş eser",
                 "Retracted works", "Geri çağırılmış əsərlər", "Geri çekilmiş eserler sayımlardan çıkar ve burada ayrı listelenir.",
                 "Retracted works are excluded from counts and listed here separately.", "Geri çağırılmış əsərlər ayrıca siyahılanır."));
+        // corrections of MAW source data (citations, quartiles, identifiers, indexes, FWCI, …) count in the statistics;
+        // this list marks the works whose figures were entered or corrected by hand (provenance MANUAL / ADMIN)
+        out.add(dqWorks("dq.manualSourceData", "w.eligible AND EXISTS (SELECT 1 FROM publication mp"
+                        + " CROSS JOIN LATERAL jsonb_each_text(mp.field_provenance) e WHERE mp.id = w.work_id"
+                        + " AND e.value IN ('MANUAL', 'ADMIN') AND (e.key LIKE 'citations.%' OR e.key LIKE 'quartile.%'"
+                        + " OR e.key LIKE 'id.%' OR e.key IN ('indexes', 'fwci', 'citation_percentile', 'author_count', 'countries')))",
+                YearMode.PUB_YEAR, "Kaynak verisi elle girilen eser", "Works with hand-entered source data",
+                "Mənbə məlumatı əl ilə daxil edilmiş əsərlər",
+                "Atıf, çeyreklik, dizin, FWCI gibi MAW verileri araştırmacı ya da yönetici tarafından elle girilmiş veya düzeltilmiş onaylı eserler; bu değerler göstergelere dahildir.",
+                "Approved works whose MAW figures (citations, quartiles, indexes, FWCI, …) were entered or corrected by hand; these values are included in the indicators.",
+                "Atıf, kvartil, indeks, FWCI kimi MAW məlumatları əl ilə daxil edilmiş və ya düzəldilmiş əsərlər; bu dəyərlər göstəricilərə daxildir."));
         out.add(dqWorks("dq.duplicateSuspects", "w.eligible AND w.title IS NOT NULL AND EXISTS (SELECT 1 FROM f_work w3 WHERE w3.eligible"
                         + " AND w3.work_id <> w.work_id AND lower(btrim(w3.title)) = lower(btrim(w.title))"
                         + " AND w3.year IS NOT DISTINCT FROM w.year)", YearMode.PUB_YEAR,

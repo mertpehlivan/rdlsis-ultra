@@ -180,6 +180,8 @@ export interface NavItem {
   requiresPerson?: boolean;
   /** Also shown, without `permission`, to accounts linked to a person record (e.g. the own academic CV report). */
   orPerson?: boolean;
+  /** Lists the CV record types (grouped) under the item in the sidebar; kept only for accounts linked to a person. */
+  recordTypes?: boolean;
 }
 
 export interface NavSection {
@@ -202,7 +204,7 @@ export const PANEL_NAV: NavSection[] = [
     key: "personal",
     items: [
       { href: "/panel", labelKey: "overview", icon: "overview" },
-      { href: "/panel/cv", labelKey: "cv", icon: "cv" },
+      { href: "/panel/cv", labelKey: "cv", icon: "cv", recordTypes: true },
       { href: "/panel/cv/inbox", labelKey: "inbox", icon: "inbox" },
       { href: "/panel/cv/join-requests", labelKey: "joinRequests", icon: "joinRequests", requiresPerson: true },
       { href: "/panel/me/stats", labelKey: "myStats", icon: "myStats", requiresPerson: true },
@@ -293,11 +295,13 @@ export const PANEL_NAV: NavSection[] = [
 export function navFor(me: Pick<Me, "grants"> & Partial<Pick<Me, "personId">>): NavSection[] {
   return PANEL_NAV.map((s) => ({
     ...s,
-    items: s.items.filter(
-      (i) =>
-        (!i.permission || hasPermission(me, i.permission) || (!!i.orPerson && !!me.personId)) &&
-        (!i.requiresPerson || !!me.personId),
-    ),
+    items: s.items
+      .filter(
+        (i) =>
+          (!i.permission || hasPermission(me, i.permission) || (!!i.orPerson && !!me.personId)) &&
+          (!i.requiresPerson || !!me.personId),
+      )
+      .map((i) => (i.recordTypes && !me.personId ? { ...i, recordTypes: false } : i)),
   })).filter((s) => s.items.length > 0);
 }
 

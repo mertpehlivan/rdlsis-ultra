@@ -1,14 +1,15 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpenText, FilePlus2, Inbox, Plus, UserPlus } from "lucide-react";
+import { BookOpenText, ChevronRight, FilePlus2, Inbox, Plus, Search, UserPlus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,30 +17,34 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/ui/page-header";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useGroupLabel } from "@/features/forms/labels";
 import { groupTypes, useRecordGroups, useRecordTypes } from "@/features/forms/types-query";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { publicationsApi, recordsApi } from "@/lib/api/endpoints";
 import {
   RELATION_KINDS,
   type CvRecord,
-  type LegacyAlias,
   type Publication,
   type RecordTypeView,
   type RelationKind,
   type Uuid,
 } from "@/lib/api/types";
 import { resolveText } from "@/lib/localized";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useProblemMessage } from "@/lib/use-messages";
 import { isRetracted, publicationTitle, recordTitle } from "./content";
+import { cvTypeHref } from "./cv-paths";
+import { CvPhotoCard } from "./cv-photo";
 import { CvProfile } from "./cv-profile";
 import { OnBehalfBanner } from "./on-behalf-banner";
 import { PublicationCard, RecordCard, type CardActions } from "./record-card";
-import { RecordEditorDialog, type EditorState } from "./record-editor";
+import { RecordEditorPanel, type EditorState } from "./record-editor";
 
 export interface ResearcherCvProps {
   personId: Uuid | null;
@@ -49,11 +54,23 @@ export interface ResearcherCvProps {
   inboxHref: string;
   /** Join requests page (own CV only). */
   joinRequestsHref?: string | null;
+  /** CV root (overview); each record type has its own page under `<cvHref>/type/<code>`. */
+  cvHref: string;
+  /** Show only this record type (one page per type, as rdl-sis's sidebar categories); null = overview. */
+  typeCode?: string | null;
 }
 
 type Removing = { kind: "publication"; item: Publication } | { kind: "record"; item: CvRecord } | null;
 
-export function ResearcherCv({ personId, personName, onBehalf = false, inboxHref, joinRequestsHref = null }: ResearcherCvProps) {
+export function ResearcherCv({
+  personId,
+  personName,
+  onBehalf = false,
+  inboxHref,
+  joinRequestsHref = null,
+  cvHref,
+  typeCode = null,
+}: ResearcherCvProps) {
   const t = useTranslations("cv");
   if (!personId) {
     return (
@@ -63,36 +80,32 @@ export function ResearcherCv({ personId, personName, onBehalf = false, inboxHref
     );
   }
   return (
-    <CvBody personId={personId} personName={personName} onBehalf={onBehalf} inboxHref={inboxHref} joinRequestsHref={joinRequestsHref} />
+    <CvBody
+      personId={personId}
+      personName={personName}
+      onBehalf={onBehalf}
+      inboxHref={inboxHref}
+      joinRequestsHref={joinRequestsHref}
+      cvHref={cvHref}
+      typeCode={typeCode}
+    />
   );
 }
 
-/** One entry of the "add record" menu: a record type, or an old rdl-sis category name (katalog §2.2). */
-type MenuEntry =
-  | { kind: "type"; key: string; type: RecordTypeView }
-  | { kind: "alias"; key: string; alias: LegacyAlias; owner: RecordTypeView; choices: RecordTypeView[] };
+/** One entry of the "add record" menu. Old rdl-sis category names are not listed (they only duplicated types). */
+type MenuEntry = { kind: "type"; key: string; type: RecordTypeView };
 
 interface MenuGroup {
   group: string;
   entries: MenuEntry[];
 }
 
-/** Menu groups: the types of each group, then the legacy shortcuts placed in that group. */
-function menuGroups(groups: { group: string; types: RecordTypeView[] }[], usable: RecordTypeView[]): MenuGroup[] {
-  const byCode = new Map(usable.map((x) => [x.code, x]));
-  const out: MenuGroup[] = groups.map((g) => ({
+/** Menu groups: the record types of each group. */
+function menuGroups(groups: { group: string; types: RecordTypeView[] }[]): MenuGroup[] {
+  return groups.map((g) => ({
     group: g.group,
     entries: g.types.map((type) => ({ kind: "type" as const, key: type.code, type })),
   }));
-  for (const owner of usable) {
-    for (const alias of owner.sourceMapping?.legacyAliases ?? []) {
-      const choices = (alias.chooser ?? []).map((c) => byCode.get(c)).filter((x): x is RecordTypeView => !!x);
-      if (alias.chooser && choices.length === 0) continue;
-      const target = out.find((g) => g.group === (alias.group ?? owner.groupCode)) ?? out.find((g) => g.group === owner.groupCode);
-      target?.entries.push({ kind: "alias", key: `alias:${alias.category}`, alias, owner, choices });
-    }
-  }
-  return out;
 }
 
 type CvFilter = "all" | "retracted";
@@ -103,12 +116,16 @@ function CvBody({
   onBehalf,
   inboxHref,
   joinRequestsHref,
+  cvHref,
+  typeCode,
 }: {
   personId: Uuid;
   personName: string;
   onBehalf: boolean;
   inboxHref: string;
   joinRequestsHref: string | null;
+  cvHref: string;
+  typeCode: string | null;
 }) {
   const t = useTranslations("cv");
   const locale = useLocale();
@@ -121,27 +138,26 @@ function CvBody({
   const recsKey = ["cv", personId, "records"] as const;
   const pubs = useQuery({ queryKey: pubsKey, queryFn: () => publicationsApi.list(personId) });
   const recs = useQuery({ queryKey: recsKey, queryFn: () => recordsApi.list(personId) });
-  const [editor, setEditor] = useState<EditorState>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [removing, setRemoving] = useState<Removing>(null);
   const [relating, setRelating] = useState<Publication | null>(null);
-  const [choosing, setChoosing] = useState<{ alias: LegacyAlias; choices: RecordTypeView[] } | null>(null);
   const [filter, setFilter] = useState<CvFilter>("all");
+  const [search, setSearch] = useState("");
   const filterId = useId();
+  const searchId = useId();
 
-  const usable = useMemo(() => (types.data ?? []).filter((x) => x.active && x.publishedVersion), [types.data]);
+  // Shared query data is read only after hydration (see useHydrated): the sidebar may have fetched it already.
+  const hydrated = useHydrated();
+  const typeList = hydrated ? types.data : undefined;
+  const usable = useMemo(() => (typeList ?? []).filter((x) => x.active && x.publishedVersion), [typeList]);
   const groups = useMemo(() => groupTypes(usable, recordGroups.data), [usable, recordGroups.data]);
-  const menu = useMemo(() => menuGroups(groups, usable), [groups, usable]);
-  const pick = (entry: MenuEntry) => {
-    if (entry.kind === "type") {
-      setEditor({ mode: "create", type: entry.type });
-    } else if (entry.alias.chooser) {
-      if (entry.choices.length === 1) setEditor({ mode: "create", type: entry.choices[0], preset: entry.alias.preset });
-      else setChoosing({ alias: entry.alias, choices: entry.choices });
-    } else {
-      setEditor({ mode: "create", type: entry.owner, preset: entry.alias.preset, openSection: entry.alias.openSection });
-    }
-  };
-  const typeByCode = useMemo(() => new Map((types.data ?? []).map((x) => [x.code, x])), [types.data]);
+  const menu = useMemo(() => menuGroups(groups), [groups]);
+  /** The editor opens in the page of the record type: `?new=1` or `?edit=<id>`. */
+  const openNew = (type: RecordTypeView) => router.push(cvTypeHref(cvHref, type.code) + "?new=1");
+  const pick = (entry: MenuEntry) => openNew(entry.type);
+  const typeByCode = useMemo(() => new Map((typeList ?? []).map((x) => [x.code, x])), [typeList]);
 
   const refresh = async () => {
     await Promise.all([queryClient.invalidateQueries({ queryKey: pubsKey }), queryClient.invalidateQueries({ queryKey: recsKey })]);
@@ -160,7 +176,7 @@ function CvBody({
   const pubActions = (p: Publication): CardActions => {
     const type = typeByCode.get(p.recordTypeCode);
     return {
-      onEdit: () => type && setEditor({ mode: "edit", type, id: p.id, version: p.version, data: p.data, provenance: p.provenance }),
+      onEdit: () => type && router.push(`${cvTypeHref(cvHref, type.code)}?edit=${encodeURIComponent(p.id)}`),
       onDelete: () => setRemoving({ kind: "publication", item: p }),
       onVisibility: (v) => run(() => publicationsApi.setVisibility(personId, p.id, v), t("visibilityChanged")),
       onRelate: () => setRelating(p),
@@ -170,14 +186,13 @@ function CvBody({
   const recActions = (r: CvRecord): CardActions => {
     const type = typeByCode.get(r.recordTypeCode);
     return {
-      onEdit: () => type && setEditor({ mode: "edit", type, id: r.id, version: r.version, data: r.data }),
+      onEdit: () => type && router.push(`${cvTypeHref(cvHref, type.code)}?edit=${encodeURIComponent(r.id)}`),
       onDelete: () => setRemoving({ kind: "record", item: r }),
       onVisibility: (v) => run(() => recordsApi.setVisibility(personId, r.id, v), t("visibilityChanged")),
     };
   };
 
-  const loading = types.isPending || pubs.isPending || recs.isPending;
-  const retractedCount = (pubs.data?.items ?? []).filter(isRetracted).length;
+  const loading = !hydrated || types.isPending || pubs.isPending || recs.isPending;
   const error = types.error ?? pubs.error ?? recs.error;
   const total = (pubs.data?.total ?? 0) + (recs.data?.total ?? 0);
 
@@ -192,91 +207,88 @@ function CvBody({
       : recordTitle(removing.item, locale).text
     : "";
 
-  return (
-    <div className="flex flex-col gap-6">
-      {onBehalf ? <OnBehalfBanner personId={personId} name={personName} /> : null}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">{loading ? t("loading") : t("summary", { count: total })}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="secondary">
-            <Link href={inboxHref}>
-              <Inbox aria-hidden="true" />
-              {t("openInbox")}
-            </Link>
-          </Button>
-          {joinRequestsHref ? (
-            <Button asChild variant="secondary">
-              <Link href={joinRequestsHref}>
-                <UserPlus aria-hidden="true" />
-                {t("joinRequests")}
-              </Link>
-            </Button>
-          ) : null}
-          <AddMenu groups={menu} onPick={pick} />
+  const allPubs = pubs.data?.items ?? [];
+  const allRecs = recs.data?.items ?? [];
+  const countOf = (code: string) =>
+    allPubs.filter((p) => p.recordTypeCode === code).length + allRecs.filter((r) => r.recordTypeCode === code).length;
+  const typeName = (type: RecordTypeView) => resolveText(type.name, locale) || type.code;
+
+  const inboxButton = (
+    <Button asChild variant="secondary">
+      <Link href={inboxHref}>
+        <Inbox aria-hidden="true" />
+        {t("openInbox")}
+      </Link>
+    </Button>
+  );
+  const joinButton = joinRequestsHref ? (
+    <Button asChild variant="secondary">
+      <Link href={joinRequestsHref}>
+        <UserPlus aria-hidden="true" />
+        {t("joinRequests")}
+      </Link>
+    </Button>
+  ) : null;
+
+  const renderOverview = () => (
+    <>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <p className="max-w-2xl text-sm leading-6 text-muted">
+          {loading ? t("loading") : t("summary", { count: total })}
+          {!loading && groups.length > 0 ? ` ${t("overviewHint")}` : null}
+        </p>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          {inboxButton}
+          {joinButton}
+          {loading ? null : <AddMenu groups={menu} onPick={pick} />}
         </div>
       </div>
-
-      {!loading && (pubs.data?.items.length ?? 0) > 0 ? (
-        <div className="flex flex-col gap-1.5 sm:max-w-xs">
-          <Label htmlFor={filterId}>{t("filterLabel")}</Label>
-          <Select<CvFilter>
-            id={filterId}
-            value={filter}
-            onValueChange={setFilter}
-            options={[
-              { value: "all", label: t("filterAll") },
-              { value: "retracted", label: `${t("filterRetracted")} (${retractedCount})` },
-            ]}
-          />
-        </div>
-      ) : null}
 
       {error ? <Callout variant="danger">{problem(error)}</Callout> : null}
 
       {loading ? (
-        <div className="flex flex-col gap-4" aria-busy="true">
+        <div className="grid items-start gap-4 lg:grid-cols-2" aria-busy="true">
+          <Skeleton className="h-64 w-full" />
           <Skeleton className="h-40 w-full" />
-          <Skeleton className="h-32 w-full" />
         </div>
       ) : groups.length === 0 ? (
         <div className="rounded-lg border border-border bg-surface">
           <EmptyState icon={BookOpenText} title={t("noTypesTitle")} description={t("noTypesBody")} />
         </div>
-      ) : filter === "retracted" && retractedCount === 0 ? (
-        <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted">{t("noRetracted")}</p>
       ) : (
-        groups.map((g) => {
-          const codes = new Set(g.types.map((x) => x.code));
-          const groupPubs = (pubs.data?.items ?? []).filter((p) => codes.has(p.recordTypeCode) && (filter === "all" || isRetracted(p)));
-          const groupRecs = filter === "all" ? (recs.data?.items ?? []).filter((r) => codes.has(r.recordTypeCode)) : [];
-          const count = groupPubs.length + groupRecs.length;
-          if (filter !== "all" && count === 0) return null;
-          return (
-            <Card key={g.group}>
-              <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
-                <CardTitle className="flex items-center gap-2">
-                  {groupLabel(g.group)}
-                  <Badge variant="outline">{count}</Badge>
-                </CardTitle>
-                <AddMenu groups={menu.filter((m) => m.group === g.group)} compact onPick={pick} />
-              </CardHeader>
-              {count === 0 ? (
-                <CardContent>
-                  <p className="text-sm text-muted">{t("groupEmpty", { group: groupLabel(g.group) })}</p>
-                </CardContent>
-              ) : (
-                <ul className="flex flex-col divide-y divide-border">
-                  {groupPubs.map((p) => (
-                    <PublicationCard key={p.id} pub={p} personId={personId} allPublications={pubs.data?.items ?? []} actions={pubActions(p)} />
-                  ))}
-                  {groupRecs.map((r) => (
-                    <RecordCard key={r.id} record={r} personId={personId} actions={recActions(r)} />
-                  ))}
+        // Masonry columns: groups differ a lot in length (21 publication types vs 1), so a grid would leave holes.
+        <div className="gap-4 lg:columns-2">
+          {groups.map((g) => {
+            const count = g.types.reduce((n, x) => n + countOf(x.code), 0);
+            return (
+              <Card key={g.group} className="mb-4 break-inside-avoid">
+                <CardHeader className="flex-row items-center justify-between gap-3">
+                  <CardTitle>{groupLabel(g.group)}</CardTitle>
+                  <Badge variant={count > 0 ? "accent" : "outline"} className="tabular-nums">
+                    {count}
+                  </Badge>
+                </CardHeader>
+                <ul className="flex flex-col p-2 sm:px-3">
+                  {g.types.map((type) => {
+                    const n = countOf(type.code);
+                    return (
+                      <li key={type.code}>
+                        <Link
+                          href={cvTypeHref(cvHref, type.code)}
+                          className="group flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-surface-2"
+                        >
+                          <span className={n > 0 ? "min-w-0 flex-1 font-medium text-fg" : "min-w-0 flex-1 text-fg/80"}>{typeName(type)}</span>
+                          <span className={n > 0 ? "text-sm font-medium text-accent tabular-nums" : "text-sm text-muted tabular-nums"}>{n}</span>
+                          <ChevronRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 rtl:rotate-180" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
-              )}
-            </Card>
-          );
-        })
+              </Card>
+            );
+          })}
+        </div>
       )}
 
       <section aria-labelledby="cv-profile-title" className="flex flex-col gap-4 pt-2">
@@ -286,10 +298,175 @@ function CvBody({
           </h2>
           <p className="text-sm text-muted">{t("profileSectionDescription")}</p>
         </div>
+        <CvPhotoCard personId={personId} personName={personName} onBehalf={onBehalf} />
         <CvProfile personId={personId} onBehalf={onBehalf} />
       </section>
+    </>
+  );
 
-      <RecordEditorDialog state={editor} owner={{ personId, name: personName }} onClose={() => setEditor(null)} onSaved={refresh} />
+  const editId = searchParams.get("edit");
+  const creating = searchParams.has("new");
+  const editorFor = (type: RecordTypeView | undefined, typePubs: Publication[], typeRecs: CvRecord[]): EditorState => {
+    if (!type) return null;
+    if (creating && usable.some((x) => x.code === type.code)) return { mode: "create", type };
+    if (editId) {
+      const p = typePubs.find((x) => x.id === editId);
+      if (p) return { mode: "edit", type, id: p.id, version: p.version, data: p.data, provenance: p.provenance };
+      const r = typeRecs.find((x) => x.id === editId);
+      if (r) return { mode: "edit", type, id: r.id, version: r.version, data: r.data };
+    }
+    return null;
+  };
+
+  const renderType = (code: string) => {
+    const type = typeByCode.get(code);
+    if (!loading && !type) {
+      return (
+        <Callout variant="warning" title={t("typeNotFoundTitle")}>
+          <p>{t("typeNotFoundBody")}</p>
+          <Link href={cvHref} className="mt-2 inline-block font-medium text-accent underline-offset-4 hover:underline">
+            {t("backToCv")}
+          </Link>
+        </Callout>
+      );
+    }
+    const typePubs = allPubs.filter((p) => p.recordTypeCode === code);
+    const typeRecs = allRecs.filter((r) => r.recordTypeCode === code);
+    const editor = editorFor(type, typePubs, typeRecs);
+    const retracted = typePubs.filter(isRetracted).length;
+    const needle = search.trim().toLocaleLowerCase(locale);
+    const matches = (title: string) => !needle || title.toLocaleLowerCase(locale).includes(needle);
+    const shownPubs = typePubs.filter((p) => (filter === "all" || isRetracted(p)) && matches(publicationTitle(p, locale).text));
+    const shownRecs = filter === "all" ? typeRecs.filter((r) => matches(recordTitle(r, locale).text)) : [];
+    const count = typePubs.length + typeRecs.length;
+    const entries = menu
+      .flatMap((m) => m.entries)
+      .filter((e) => e.type.code === code);
+    const addAction =
+      loading || entries.length === 0 ? null : entries.length === 1 ? (
+        <Button onClick={() => pick(entries[0])}>
+          <FilePlus2 aria-hidden="true" />
+          {t("addRecord")}
+        </Button>
+      ) : (
+        <AddMenu groups={[{ group: type?.groupCode ?? "", entries }]} onPick={pick} />
+      );
+    return (
+      <>
+        <PageHeader
+          eyebrow={
+            <span className="flex flex-wrap items-center gap-1.5">
+              <Link href={cvHref} className="underline-offset-4 hover:underline">
+                {t("title")}
+              </Link>
+              {type ? (
+                <>
+                  <ChevronRight className="size-3" aria-hidden="true" />
+                  <span>{groupLabel(type.groupCode)}</span>
+                </>
+              ) : null}
+            </span>
+          }
+          title={type ? typeName(type) : <Skeleton className="h-8 w-64" />}
+          description={type ? resolveText(type.description, locale) || undefined : undefined}
+          actions={
+            editor ? null : (
+              <>
+                {type?.coreKind === "PUBLICATION" ? inboxButton : null}
+                {joinButton}
+                {addAction}
+              </>
+            )
+          }
+        />
+
+        {error ? <Callout variant="danger">{problem(error)}</Callout> : null}
+
+        {editor ? (
+          <RecordEditorPanel
+            state={editor}
+            owner={{ personId, name: personName }}
+            onClose={() => router.replace(pathname)}
+            onSaved={refresh}
+          />
+        ) : loading ? (
+          <div className="flex flex-col gap-4" aria-busy="true">
+            <Skeleton className="h-10 w-full sm:max-w-sm" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        ) : count === 0 ? (
+          <div className="rounded-lg border border-border bg-surface">
+            <EmptyState
+              icon={BookOpenText}
+              title={t("typeEmptyTitle")}
+              description={t("typeEmptyBody", { type: type ? typeName(type) : code })}
+              action={addAction}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="flex flex-col gap-1.5 sm:w-80">
+                  <Label htmlFor={searchId}>{t("searchLabel")}</Label>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+                    <Input
+                      id={searchId}
+                      type="search"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder={t("searchPlaceholder")}
+                      className="ps-9"
+                    />
+                  </div>
+                </div>
+                {typePubs.length > 0 ? (
+                  <div className="flex flex-col gap-1.5 sm:w-64">
+                    <Label htmlFor={filterId}>{t("filterLabel")}</Label>
+                    <Select<CvFilter>
+                      id={filterId}
+                      value={filter}
+                      onValueChange={setFilter}
+                      options={[
+                        { value: "all", label: t("filterAll") },
+                        { value: "retracted", label: `${t("filterRetracted")} (${retracted})` },
+                      ]}
+                    />
+                  </div>
+                ) : null}
+              </div>
+              <p className="text-sm text-muted" aria-live="polite">
+                {t("typeSummary", { shown: shownPubs.length + shownRecs.length, count })}
+              </p>
+            </div>
+            {filter === "retracted" && retracted === 0 ? (
+              <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted">{t("noRetracted")}</p>
+            ) : shownPubs.length + shownRecs.length === 0 ? (
+              <p className="rounded-lg border border-border bg-surface px-4 py-6 text-sm text-muted">{t("noMatches")}</p>
+            ) : (
+              <Card>
+                <ul className="flex flex-col divide-y divide-border">
+                  {shownPubs.map((p) => (
+                    <PublicationCard key={p.id} pub={p} personId={personId} allPublications={allPubs} actions={pubActions(p)} />
+                  ))}
+                  {shownRecs.map((r) => (
+                    <RecordCard key={r.id} record={r} personId={personId} actions={recActions(r)} />
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {onBehalf ? <OnBehalfBanner personId={personId} name={personName} /> : null}
+      {typeCode ? renderType(typeCode) : renderOverview()}
+
 
       <ConfirmDialog
         open={!!removing}
@@ -304,16 +481,6 @@ function CvBody({
           else await recordsApi.remove(personId, removing.item.id);
           toast.success(shared ? t("unlinked") : t("removed"));
           await refresh();
-        }}
-      />
-
-      <ChooserDialog
-        choosing={choosing}
-        onClose={() => setChoosing(null)}
-        onChoose={(type) => {
-          const alias = choosing?.alias;
-          setChoosing(null);
-          setEditor({ mode: "create", type, preset: alias?.preset, openSection: alias?.openSection });
         }}
       />
 
@@ -346,9 +513,8 @@ function AddMenu({
   const groupLabel = useGroupLabel();
   const all = groups.flatMap((g) => g.entries);
   if (all.length === 0) return null;
-  const label = (e: MenuEntry) =>
-    e.kind === "type" ? resolveText(e.type.name, locale) || e.type.code : resolveText(e.alias.name, locale) || e.alias.category;
-  if (compact && all.length === 1 && all[0].kind === "type") {
+  const label = (e: MenuEntry) => resolveText(e.type.name, locale) || e.type.code;
+  if (compact && all.length === 1) {
     return (
       <Button variant="secondary" size="sm" onClick={() => onPick(all[0])}>
         <Plus aria-hidden="true" />
@@ -370,72 +536,13 @@ function AddMenu({
             {!compact ? <p className="px-2.5 pt-2 pb-1 text-xs font-semibold text-muted uppercase">{groupLabel(g.group)}</p> : null}
             {g.entries.map((entry) => (
               <DropdownMenuItem key={entry.key} onSelect={() => onPick(entry)}>
-                {entry.kind === "alias" ? (
-                  <span className="flex flex-col">
-                    <span>{label(entry)}</span>
-                    <span className="text-xs text-muted">
-                      {t("aliasHint", { type: resolveText(entry.owner.name, locale) || entry.owner.code })}
-                    </span>
-                  </span>
-                ) : (
-                  label(entry)
-                )}
+                {label(entry)}
               </DropdownMenuItem>
             ))}
           </div>
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-/** Legacy shortcut with a chooser (e.g. "Intellectual property"): which record type to open. */
-function ChooserDialog({
-  choosing,
-  onClose,
-  onChoose,
-}: {
-  choosing: { alias: LegacyAlias; choices: RecordTypeView[] } | null;
-  onClose: () => void;
-  onChoose: (type: RecordTypeView) => void;
-}) {
-  const t = useTranslations("cv");
-  const locale = useLocale();
-  const id = useId();
-  const [code, setCode] = useState<string | undefined>(undefined);
-  const name = choosing ? resolveText(choosing.alias.name, locale) || choosing.alias.category : "";
-  const chosen = choosing?.choices.find((c) => c.code === code);
-  return (
-    <ConfirmDialog
-      open={!!choosing}
-      onOpenChange={(o) => {
-        if (!o) {
-          setCode(undefined);
-          onClose();
-        }
-      }}
-      title={t("chooserTitle", { name })}
-      description={t("chooserDescription")}
-      confirmLabel={t("chooserConfirm")}
-      confirmDisabled={!chosen}
-      onConfirm={async () => {
-        if (chosen) onChoose(chosen);
-        setCode(undefined);
-      }}
-    >
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={id} required>
-          {t("chooserLabel")}
-        </Label>
-        <Select<string>
-          id={id}
-          value={code}
-          onValueChange={setCode}
-          placeholder={t("chooserLabel")}
-          options={(choosing?.choices ?? []).map((c) => ({ value: c.code, label: resolveText(c.name, locale) || c.code }))}
-        />
-      </div>
-    </ConfirmDialog>
   );
 }
 

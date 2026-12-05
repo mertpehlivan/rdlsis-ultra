@@ -3,11 +3,13 @@
 import { ArrowDown, ArrowUp, Mail, Trash2, UserPlus, UserRound, UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useContext, useId, useState } from "react";
+import { AcademicAvatar } from "@/components/public/academic-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { peopleApi } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
 import { isValidOrcid, normalizeOrcid } from "../rules";
 import { DynamicFormContext } from "../context";
@@ -20,6 +22,31 @@ export interface Contributor {
   orcid?: string | null;
   role?: string | null;
   corresponding?: boolean;
+}
+
+/** Same label row on both columns, so the name and ORCID inputs line up. */
+const fieldLabel = "text-xs leading-4 font-medium text-muted";
+
+/**
+ * Photo of an institution member (falls back to the academic placeholder when there is none or it may not be
+ * shown); external authors always get the muted placeholder.
+ */
+function ContributorAvatar({ personId }: { personId?: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!personId || failed === personId) {
+    return <AcademicAvatar className="size-10" muted={!personId} />;
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- API-served avatar behind the session cookie
+    <img
+      src={peopleApi.avatarUrl(personId)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(personId)}
+      className="size-10 shrink-0 rounded-full border border-border bg-accent-soft object-cover"
+    />
+  );
 }
 
 /**
@@ -59,27 +86,23 @@ export function ContributorsField({ value, onChange, errors, disabled, label, co
               <li
                 key={`${i}-${c.personId ?? c.name}`}
                 className={cn(
-                  "flex flex-col gap-3 rounded-md border bg-surface p-3 sm:flex-row sm:items-start",
+                  "flex flex-col gap-3 rounded-md border bg-surface p-3 sm:flex-row sm:items-start sm:gap-2",
                   isOwner ? "border-accent/40" : "border-border",
                 )}
               >
-                <span
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold tabular-nums"
-                  aria-label={t("authorPosition", { position: i + 1 })}
-                >
-                  {i + 1}
-                </span>
                 <div className="grid min-w-0 flex-1 gap-3 md:grid-cols-[minmax(0,1fr)_14rem]">
                   <div className="flex flex-col gap-1">
-                    <Label htmlFor={`${id}-${i}-name`} className="sr-only">
-                      {t("contributorName", { position: i + 1 })}
+                    <Label htmlFor={`${id}-${i}-name`} className={fieldLabel}>
+                      {t("contributorNameLabel")}
                     </Label>
                     <div className="flex items-center gap-2">
-                      {internal ? (
-                        <UserRound className="size-4 shrink-0 text-accent" aria-hidden="true" />
-                      ) : (
-                        <UsersRound className="size-4 shrink-0 text-muted" aria-hidden="true" />
-                      )}
+                      <span
+                        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold tabular-nums"
+                        aria-label={t("authorPosition", { position: i + 1 })}
+                      >
+                        {i + 1}
+                      </span>
+                      <ContributorAvatar personId={c.personId} />
                       <Input
                         id={`${id}-${i}-name`}
                         value={c.name}
@@ -89,14 +112,14 @@ export function ContributorsField({ value, onChange, errors, disabled, label, co
                         onChange={(e) => update(i, { name: e.target.value })}
                       />
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 ps-6">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 ps-[5.25rem]">
                       <Badge variant={internal ? "accent" : "outline"}>{internal ? t("colleague") : t("external")}</Badge>
                       {isOwner ? <Badge variant="success">{t("thisPerson")}</Badge> : null}
                     </div>
                     <InlineError>{nameError}</InlineError>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <Label htmlFor={`${id}-${i}-orcid`} className="text-xs text-muted">
+                    <Label htmlFor={`${id}-${i}-orcid`} className={fieldLabel}>
                       {t("orcidOptional")}
                     </Label>
                     <Input
@@ -106,7 +129,7 @@ export function ContributorsField({ value, onChange, errors, disabled, label, co
                       spellCheck={false}
                       placeholder="0000-0000-0000-0000"
                       aria-invalid={orcidError || orcidLive ? true : undefined}
-                      className="h-9 font-mono text-xs"
+                      className="font-mono text-sm"
                       onChange={(e) => update(i, { orcid: e.target.value })}
                       onBlur={() => c.orcid && update(i, { orcid: normalizeOrcid(c.orcid) })}
                     />
@@ -125,7 +148,7 @@ export function ContributorsField({ value, onChange, errors, disabled, label, co
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-1 self-end sm:self-start">
+                <div className="flex shrink-0 gap-1 self-end sm:mt-6 sm:self-start">
                   <Button
                     variant="ghost"
                     size="icon-sm"

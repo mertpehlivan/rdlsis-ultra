@@ -83,7 +83,7 @@ final class Dashboards {
                     "manual entry forms for indicators Ultra cannot compute (budget shares, TGB) are not implemented"),
             d("P17", "Veri kalitesi", "Data quality", "Məlumat keyfiyyəti", Set.of(Permission.STATS_CLASS_S1),
                     List.of("dq.identifierCoverage", "dq.unknownYear", "dq.pendingInbox", "dq.duplicateSuspects",
-                            "dq.unmatchedAffiliation", "dq.removedAtSource", "dq.retracted", "dq.staleProfiles",
+                            "dq.unmatchedAffiliation", "dq.removedAtSource", "dq.retracted", "dq.manualSourceData", "dq.staleProfiles",
                             "dq.mawReconciliation"), List.of(), "the weighted data-quality score is not implemented"),
             d("P18", "Performans dağılımı (anonim)", "Performance distribution (anonymous)", "Performans bölgüsü (anonim)",
                     Set.of(), List.of(), List.of("newtonDistribution"), null),

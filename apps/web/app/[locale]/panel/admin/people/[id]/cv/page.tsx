@@ -17,7 +17,13 @@ export default async function PersonCvPage({ params }: { params: Promise<{ local
     <>
       <PageHeader eyebrow={name ?? undefined} title={t("onBehalfPageTitle")} description={t("onBehalfPageDescription")} />
       {allowed && name ? (
-        <ResearcherCv personId={id} personName={name} onBehalf={me.personId !== id} inboxHref={`/panel/admin/people/${id}/cv/inbox`} />
+        <ResearcherCv
+          personId={id}
+          personName={name}
+          onBehalf={me.personId !== id}
+          inboxHref={`/panel/admin/people/${id}/cv/inbox`}
+          cvHref={`/panel/admin/people/${id}/cv`}
+        />
       ) : (
         <NoAccess />
       )}

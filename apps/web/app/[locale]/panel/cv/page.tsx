@@ -22,7 +22,13 @@ export default async function CvPage({ params }: { params: Promise<{ locale: App
     <>
       <PageHeader title={t("title")} description={t("description")} />
       <NextIntlClientProvider messages={pickMessages(messages, [...BASE_CLIENT_NAMESPACES, ...RESEARCH_NAMESPACES])}>
-        <ResearcherCv personId={me.personId} personName={me.displayName} inboxHref="/panel/cv/inbox" joinRequestsHref="/panel/cv/join-requests" />
+        <ResearcherCv
+          personId={me.personId}
+          personName={me.displayName}
+          inboxHref="/panel/cv/inbox"
+          joinRequestsHref="/panel/cv/join-requests"
+          cvHref="/panel/cv"
+        />
       </NextIntlClientProvider>
     </>
   );

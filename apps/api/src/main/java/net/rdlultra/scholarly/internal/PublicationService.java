@@ -663,13 +663,13 @@ class PublicationService implements ExtraDataStore {
         p.searchText = Slugs.fold(b.toString());
     }
 
-    private void requireActFor(UUID personId) {
+    void requireActFor(UUID personId) {
         if (!peopleAuth.canActFor(personId)) {
             throw new DomainException.Forbidden("forbidden", "Not allowed to act for this person");
         }
     }
 
-    private void requireContributor(Publication p, UUID personId) {
+    void requireContributor(Publication p, UUID personId) {
         boolean linked = contributors.findByPublication(p.getId()).stream().anyMatch(c -> personId.equals(c.personId));
         if (!linked) {
             throw new DomainException.Forbidden("not_a_contributor", "The person is not a contributor of this work");

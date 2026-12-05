@@ -26,7 +26,7 @@ class PeopleLookupController {
         this.peopleAccess = peopleAccess;
     }
 
-    record PersonOption(UUID id, String displayName, String slug, UUID unitId, String unitName) {
+    record PersonOption(UUID id, String displayName, String slug, UUID unitId, String unitName, String photoVersion) {
     }
 
     @GetMapping("/api/v1/people/lookup")
@@ -37,29 +37,26 @@ class PeopleLookupController {
             return List.of();
         }
         String loc = locale.matches("tr|en|az") ? locale : "tr";
-        PeopleAccess.LookupScope scope = peopleAccess.lookupScope();
-        java.util.UUID me = net.rdlultra.shared.security.CurrentUser.get()
-                .map(net.rdlultra.shared.security.UltraPrincipal::personId).orElse(null);
-        String units = "{" + String.join(",", scope.units().stream().map(java.util.UUID::toString).toList()) + "}";
+        java.util.List<Object> args = new java.util.ArrayList<>();
+        args.add(loc);
+        args.add("%" + Slugs.likeEscape(folded) + "%");
+        args.addAll(ColleagueVisibility.args(peopleAccess.lookupScope()));
+        args.add(Math.min(Math.max(limit, 1), 50));
         return jdbc.query("""
                 select p.id, p.given_name || ' ' || p.family_name as name, p.slug, a.unit_id,
-                       coalesce(u.name ->> ?, u.name ->> 'tr', u.name ->> 'en') as unit_name
+                       coalesce(u.name ->> ?, u.name ->> 'tr', u.name ->> 'en') as unit_name,
+                       left(f.sha256, 12) as photo_version
                 from person p
                 left join lateral (select unit_id from affiliation af where af.person_id = p.id and af.deleted_at is null
                                    and (af.end_date is null or af.end_date >= current_date)
                                    order by af.is_primary desc, af.start_date limit 1) a on true
                 left join org_unit u on u.id = a.unit_id
-                where p.deleted_at is null and p.status = 'ACTIVE' and p.search_text like ? escape '\\'
-                  and (? or p.public_profile or p.id = ?
-                       or exists (select 1 from affiliation x where x.person_id = p.id and x.deleted_at is null
-                                  and (x.end_date is null or x.end_date >= current_date)
-                                  and (x.unit_id = any (cast(? as uuid[])) or x.unit_id in (
-                                       select y.unit_id from affiliation y where y.person_id = ? and y.deleted_at is null
-                                         and (y.end_date is null or y.end_date >= current_date)))))
+                left join person_photo f on f.person_id = p.id
+                where p.search_text like ? escape '\\' and """ + ColleagueVisibility.PREDICATE + """
+
                 order by p.family_name, p.given_name limit ?""",
                 (rs, i) -> new PersonOption((UUID) rs.getObject("id"), rs.getString("name"), rs.getString("slug"),
-                        (UUID) rs.getObject("unit_id"), rs.getString("unit_name")),
-                loc, "%" + net.rdlultra.shared.text.Slugs.likeEscape(folded) + "%", scope.all(), me, units, me,
-                Math.min(Math.max(limit, 1), 50));
+                        (UUID) rs.getObject("unit_id"), rs.getString("unit_name"), rs.getString("photo_version")),
+                args.toArray());
     }
 }

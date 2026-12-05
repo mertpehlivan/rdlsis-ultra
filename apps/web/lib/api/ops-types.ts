@@ -105,6 +105,8 @@ export interface PersonCv {
   languageSkills: LanguageSkill[];
   researchAreas?: ResearchArea[];
   visibility?: PersonVisibility;
+  /** Content version of the profile photo (first 12 hex digits of its SHA-256); null without a photo. */
+  photoVersion?: string | null;
 }
 
 /* ---------- support ---------- */

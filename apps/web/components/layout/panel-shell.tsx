@@ -44,6 +44,7 @@ import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useReturnFocus } from "@/components/ui/return-focus";
+import { CvNavTree } from "@/features/cv/cv-nav-tree";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { NavIcon, NavSection } from "@/lib/permissions";
@@ -98,7 +99,7 @@ function isActive(pathname: string, href: string) {
 
 export interface PanelShellProps {
   nav: NavSection[];
-  user: { displayName: string; email: string };
+  user: { displayName: string; email: string; personId?: string | null };
   brand: { name: string; tagline: string; monogram: string; logoUrl: string | null };
   banner?: ReactNode;
   children: ReactNode;
@@ -130,6 +131,7 @@ function SideNav({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () => vo
                     <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted")} aria-hidden="true" />
                     {t(item.labelKey)}
                   </Link>
+                  {item.recordTypes ? <CvNavTree cvHref={item.href} onNavigate={onNavigate} /> : null}
                 </li>
               );
             })}

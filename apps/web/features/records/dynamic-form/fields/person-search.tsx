@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useState } from "react";
+import { AcademicAvatar } from "@/components/public/academic-avatar";
 import { Combobox } from "@/components/ui/combobox";
 import { peopleApi } from "@/lib/api/endpoints";
 import type { PersonOption } from "@/lib/api/types";
@@ -46,6 +47,16 @@ export function PersonSearch({ value, selectedLabel, onSelect, exclude, ...rest 
         value: p.id,
         label: p.displayName,
         description: p.unitName ?? undefined,
+        media: p.photoVersion ? (
+          // eslint-disable-next-line @next/next/no-img-element -- API-served avatar behind the session cookie
+          <img
+            src={`${peopleApi.avatarUrl(p.id)}?v=${encodeURIComponent(p.photoVersion)}`}
+            alt=""
+            className="size-8 shrink-0 rounded-full border border-border object-cover"
+          />
+        ) : (
+          <AcademicAvatar className="size-8" />
+        ),
         disabled: exclude?.includes(p.id),
       }))}
       onChange={(id) => onSelect(id ? (people.find((p) => p.id === id) ?? null) : null)}

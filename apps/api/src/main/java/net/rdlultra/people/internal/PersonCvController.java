@@ -92,8 +92,9 @@ class PersonCvController {
         }
     }
 
+    /** {@code photoVersion}: first 12 hex digits of the current photo's SHA-256, null without a photo. */
     record CvView(UUID personId, ContactView contact, List<EmploymentView> employment, List<LanguageView> languageSkills,
-                  List<ResearchAreaView> researchAreas, VisibilityView visibility) {
+                  List<ResearchAreaView> researchAreas, VisibilityView visibility, String photoVersion) {
     }
 
     record ContactInput(@Size(max = 50) String phone, @Size(max = 200) String office,
@@ -234,6 +235,7 @@ class PersonCvController {
         return new CvView(personId, ContactView.of(p),
                 service.employmentOf(personId).stream().map(EmploymentView::of).toList(),
                 service.languagesOf(personId).stream().map(LanguageView::of).toList(),
-                service.researchAreasOf(personId).stream().map(ResearchAreaView::of).toList(), VisibilityView.of(p));
+                service.researchAreasOf(personId).stream().map(ResearchAreaView::of).toList(), VisibilityView.of(p),
+                p.getPhotoObjectKey() == null ? null : p.getPhotoObjectKey().substring(0, Math.min(12, p.getPhotoObjectKey().length())));
     }
 }

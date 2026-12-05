@@ -42,7 +42,7 @@ export default async function PanelLayout({
     <NextIntlClientProvider messages={pickMessages(messages, [...BASE_CLIENT_NAMESPACES, "panel", "notifications"])}>
       <PanelShell
         nav={navFor(me)}
-        user={{ displayName: me.displayName, email: me.email }}
+        user={{ displayName: me.displayName, email: me.email, personId: me.personId }}
         brand={{
           name,
           tagline: tc("systemName"),

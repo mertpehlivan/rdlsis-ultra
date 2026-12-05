@@ -174,6 +174,10 @@ class PublicationController {
 
     @ExceptionHandler(PublicationService.DuplicatePublication.class)
     ProblemDetail duplicate(PublicationService.DuplicatePublication e) {
+        return duplicateProblem(e);
+    }
+
+    static ProblemDetail duplicateProblem(PublicationService.DuplicatePublication e) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
         pd.setTitle("duplicate_publication");
         pd.setProperty("code", "duplicate_publication");

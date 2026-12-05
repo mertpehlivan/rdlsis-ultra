@@ -35,6 +35,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { requireUser } from "@/lib/auth";
 import { ADMIN_SECTIONS, navFor, type NavIcon } from "@/lib/permissions";
+import { ResearcherOverview } from "@/features/dashboard/researcher-overview";
 
 const ADMIN_ICONS: Partial<Record<NavIcon, LucideIcon>> = {
   institution: Building2,
@@ -75,7 +76,11 @@ export default async function PanelHome({ params }: { params: Promise<{ locale: 
 
   return (
     <>
-      <PageHeader title={t("welcome", { name: me.displayName })} description={t("overviewDescription")} />
+      <PageHeader
+        title={t("welcome", { name: me.displayName })}
+        description={me.personId ? t("overviewDescriptionResearcher") : t("overviewDescription")}
+      />
+      {me.personId ? <ResearcherOverview personId={me.personId} name={me.displayName} mfaEnabled={me.mfaEnabled} /> : null}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardHeader>
@@ -125,17 +130,19 @@ export default async function PanelHome({ params }: { params: Promise<{ locale: 
           </Card>
         ) : null}
       </div>
-      <Callout
-        variant="accent"
-        title={t("cvCardTitle")}
-        action={
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/panel/cv">{t("cvCardAction")}</Link>
-          </Button>
-        }
-      >
-        {me.personId ? t("cvCardBody") : t("cvCardNoPerson")}
-      </Callout>
+      {me.personId ? null : (
+        <Callout
+          variant="accent"
+          title={t("cvCardTitle")}
+          action={
+            <Button asChild variant="secondary" size="sm">
+              <Link href="/panel/cv">{t("cvCardAction")}</Link>
+            </Button>
+          }
+        >
+          {t("cvCardNoPerson")}
+        </Callout>
+      )}
     </>
   );
 }

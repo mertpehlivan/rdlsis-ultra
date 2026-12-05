@@ -59,7 +59,7 @@
     "audit": "Audit jurnalı",
     "masterData": "Əsas məlumatlar",
     "integrations": "İnteqrasiyalar",
-    "cv": "Mənim CV-m",
+    "cv": "Akademik CV",
     "inbox": "Daxil olanlar",
     "units": "Təşkilati struktur",
     "people": "Şəxslər",
@@ -89,7 +89,8 @@
     "systemMaintenance": "Texniki xidmət rejimi",
     "systemDiagnostics": "Diaqnostika",
     "systemJobs": "Tapşırıqlar mərkəzi",
-    "systemApprovals": "Təsdiqlər"
+    "systemApprovals": "Təsdiqlər",
+    "cvRecordTypes": "CV qeyd növləri"
   },
   "meta": {
     "homeDescription": "{institution} üzrə tədqiqatçılar, nəşrlər və akademik struktur bölmələr üçün təşkilati tədqiqat informasiya sistemi.",
@@ -305,7 +306,27 @@
     "invalid_settings": "Parametrlər yanlışdır; işarələnmiş sahələri düzəldin.",
     "pack_kind_invalid": "Bu fayl parametrlər paketi deyil.",
     "ror_unreachable": "ROR xidmətinə qoşulmaq mümkün olmadı. Təşkilat məlumatlarını əl ilə daxil edə bilərsiniz.",
-    "first_backup_started": "İlk ehtiyat nüsxə artıq başladılıb."
+    "first_backup_started": "İlk ehtiyat nüsxə artıq başladılıb.",
+    "logo_empty": "Seçilmiş fayl boşdur.",
+    "logo_too_large": "Loqo faylı ən çoxu 512 KB ola bilər.",
+    "logo_unsupported_type": "Loqo PNG, JPEG, WebP və ya SVG formatında olmalıdır.",
+    "logo_svg_active_content": "SVG faylında skript, hadisə emalçısı və ya xarici keçid var; təhlükəsizlik səbəbindən qəbul edilmədi. Sadə SVG və ya PNG yükləyin.",
+    "photo_empty": "Seçilmiş fayl boşdur.",
+    "photo_too_large": "Foto 1 MB-ı keçməməlidir.",
+    "photo_unsupported_type": "Foto PNG, JPEG və ya WebP formatında olmalıdır.",
+    "invalid_wos_ut": "Web of Science identifikatoru (UT) yanlışdır; 15 simvollu identifikatoru \"WOS:\" prefiksi ilə və ya onsuz daxil edin.",
+    "invalid_scopus_eid": "Scopus EID yanlışdır; \"2-s2.0-\" ilə başlayan formatda daxil edin.",
+    "invalid_pmid": "PubMed identifikatoru (PMID) yalnız rəqəmlərdən ibarət olmalıdır.",
+    "invalid_openalex_id": "OpenAlex identifikatoru yanlışdır; \"W\" ilə başlayan formatda daxil edin.",
+    "invalid_citations": "İstinad sayı 0 və 10 000 000 arasında tam ədəd olmalıdır.",
+    "invalid_quartile": "Kvartil Q1, Q2, Q3 və ya Q4 olmalıdır.",
+    "invalid_metric_year": "Göstərici ili 1900 və 2100 arasında olmalıdır.",
+    "invalid_journal_metric": "Jurnal göstəricisinin dəyəri sıfır və ya müsbət ədəd olmalıdır.",
+    "invalid_fwci": "FWCI sıfır və ya müsbət ədəd olmalıdır.",
+    "invalid_citation_percentile": "İstinad faizli dilimi 0 və 100 arasında olmalıdır.",
+    "invalid_author_count": "Müəlliflərin sayı 1 və 100 000 arasında olmalıdır.",
+    "invalid_country": "Ölkə kodu tanınmadı.",
+    "unknown_index": "İndeks siyahıda müəyyən edilməyib."
   },
   "validation": {
     "required": "Bu sahə məcburidir.",
@@ -586,6 +607,7 @@
   "panel": {
     "welcome": "Xoş gəlmisiniz, {name}",
     "overviewDescription": "Hesabınız haqqında xülasə və səlahiyyətiniz olan bölmələrə qısa keçidlər.",
+    "overviewDescriptionResearcher": "Akademik CV-nizin xülasəsi, sizi gözləyən işlər və son işləriniz.",
     "quickLinks": "Qısa keçidlər",
     "profileCardTitle": "Hesabın vəziyyəti",
     "mfaStatus": "İki mərhələli autentifikasiya",
@@ -596,10 +618,39 @@
     "mfaBannerBody": "Rolunuz imtiyazlı icazələri əhatə edir. İdarəetmə bölmələrindən istifadə etmək üçün iki mərhələli autentifikasiyanı quraşdırın.",
     "mfaBannerAction": "İndi quraşdır",
     "cvCardTitle": "Elmi CV",
-    "cvCardBody": "Nəşrlərinizi, layihələrinizi və digər elmi fəaliyyətinizi CV-dən idarə edin; mənbələrdən gələn yeni nəşrlər daxil olanlar bölməsində təsdiqinizi gözləyir.",
     "cvCardNoPerson": "Hesabınız hələ şəxs qeydinə bağlanmayıb. CV üçün təşkilatınızın sistem administratoruna müraciət edin.",
     "cvCardAction": "CV-yə keç",
-    "mfaBannerBodyPolicy": "Təşkilatın siyasətinə görə bütün hesablar üçün iki mərhələli autentifikasiya məcburidir. Davam etmək üçün quraşdırmanı tamamlayın."
+    "mfaBannerBodyPolicy": "Təşkilatın siyasətinə görə bütün hesablar üçün iki mərhələli autentifikasiya məcburidir. Davam etmək üçün quraşdırmanı tamamlayın.",
+    "researcher": {
+      "eyebrow": "Tədqiqatçı profili",
+      "completeness": "Profilin tamamlanma dərəcəsi",
+      "addRecord": "Qeyd əlavə et",
+      "myStats": "Statistikalarım",
+      "publications": "Nəşrlər",
+      "otherRecords": "Digər qeydlər",
+      "inbox": "Gələnlər qutusu",
+      "inboxHint": "Mənbələrdən gələn, təsdiqinizi gözləyən nəşrlər",
+      "joinRequests": "Qoşulma sorğuları",
+      "joinRequestsHint": "Qeydlərinizə əlavə olunmaq istəyən həmmüəlliflər",
+      "recentTitle": "Son yenilənən qeydlər",
+      "recentDescription": "Ən son əlavə etdiyiniz və ya redaktə etdiyiniz işlər.",
+      "allRecords": "Hamısı",
+      "recentEmpty": "Hələ qeyd əlavə etməmisiniz. İlk nəşrinizi və ya layihənizi əlavə etməklə başlayın.",
+      "checklistTitle": "Profilinizi doldurun",
+      "checklistDescription": "{total} addımdan {done} tamamlanıb.",
+      "checkDone": "(tamamlanıb)",
+      "checkOpen": "(ediləcək)",
+      "check": {
+        "photo": "Profil şəkli əlavə edin",
+        "researchAreas": "Tədqiqat sahələrinizi göstərin",
+        "employment": "İş tarixçənizi daxil edin",
+        "works": "İlk akademik qeydinizi əlavə edin",
+        "publicProfile": "İctimai profilinizi dərc edin",
+        "mfa": "İki mərhələli doğrulamanı aktivləşdirin"
+      },
+      "distributionTitle": "Qeydlərinizin bölmələr üzrə paylanması",
+      "distributionDescription": "CV-nizdəki qeydlərin bölmələr üzrə sayı."
+    }
   },
   "account": {
     "title": "Hesabım",
@@ -662,7 +713,21 @@
     "title": "Təşkilat parametrləri",
     "description": "Təşkilatın əsas məlumatları, dilləri və görünüşü. Dəyişikliklər audit jurnalına yazılır.",
     "saved": "Təşkilat parametrləri yadda saxlanıldı.",
-    "unsaved": "Yadda saxlanılmamış dəyişikliklər var."
+    "unsaved": "Yadda saxlanılmamış dəyişikliklər var.",
+    "logo": {
+      "title": "Loqo",
+      "description": "Portalın və panelin yuxarı hissəsində, giriş səhifəsində və paylaşım önbaxışlarında göstərilir. Kvadrat və ya üfüqi, şəffaf fonlu fayl tövsiyə olunur.",
+      "current": "Cari loqo",
+      "none": "Loqo yüklənməyib; qurumun qısa adından yaradılan nişan göstərilir.",
+      "fileLabel": "Loqo faylı",
+      "hint": "PNG, JPEG, WebP və ya SVG; ən çoxu 512 KB.",
+      "upload": "Yüklə",
+      "remove": "Loqonu sil",
+      "removeTitle": "Loqo silinsin?",
+      "removeDescription": "Loqo silinir və yerinə qurumun qısa adından yaradılan nişan göstərilir. Əməliyyat audit jurnalına yazılır.",
+      "uploaded": "Loqo yeniləndi.",
+      "removed": "Loqo silindi."
+    }
   },
   "users": {
     "title": "İstifadəçilər",
@@ -1056,7 +1121,7 @@
     "restrictedBadge": "məhdud siyahı"
   },
   "cv": {
-    "title": "Mənim CV-m",
+    "title": "Akademik CV",
     "description": "Nəşrləriniz, layihələriniz və digər elmi fəaliyyətiniz. Qeydlər təşkilatın forma təriflərinə uyğun daxil edilir; açıq profildə görünməsini özünüz müəyyən edirsiniz.",
     "noPersonTitle": "Hesabınız şəxs qeydinə bağlı deyil",
     "noPersonBody": "CV və daxil olanlar bölməsi təşkilatın şəxs qeydinə bağlı hesablar üçündür. Hesabınızın şəxs qeydinə bağlanması üçün sistem administratorunuza müraciət edin.",
@@ -1065,7 +1130,6 @@
     "openInbox": "Daxil olanlar",
     "noTypesTitle": "İstifadə üçün qeyd növü yoxdur",
     "noTypesBody": "Təşkilatınızda hələ dərc olunmuş forma yoxdur. Formaları idarə etmək səlahiyyəti olan administratora müraciət edin.",
-    "groupEmpty": "{group} başlığı altında hələ qeyd yoxdur.",
     "addOne": "{type} əlavə et",
     "add": "Əlavə et",
     "addRecord": "Qeyd əlavə et",
@@ -1136,15 +1200,10 @@
     "onBehalfTitle": "{name} adından redaktə edirsiniz.",
     "onBehalfBody": "Etdiyiniz hər dəyişiklik sizin adınızla və şəxsin adından edildiyi göstərilməklə audit jurnalına yazılır.",
     "backToPerson": "Şəxs qeydinə qayıt",
-    "onBehalfPageTitle": "CV (adından redaktə)",
+    "onBehalfPageTitle": "Akademik CV (adından redaktə)",
     "onBehalfPageDescription": "Tədqiqatçının qeydlərini onun adından redaktə edin; dəyişikliklər audit jurnalına yazılır.",
     "profileSectionTitle": "İş təcrübəsi, dil biliyi və əlaqə",
     "profileSectionDescription": "Təşkilatdan kənar iş təcrübəniz, dil biliyiniz və əlaqə məlumatlarınız CV-nizin tərkib hissəsidir.",
-    "chooserTitle": "{name}: qeyd növünü seçin",
-    "chooserDescription": "Bu kateqoriya aşağıdakı qeyd növlərindən biri kimi qeydə alınır. Uyğun olanı seçin.",
-    "chooserLabel": "Qeyd növü",
-    "chooserConfirm": "Davam et",
-    "aliasHint": "Köhnə adı: {type} formasını açır",
     "filterLabel": "Göstəriləcək qeydlər",
     "filterAll": "Bütün qeydlər",
     "filterRetracted": "Yalnız geri çağırılmış nəşrlər",
@@ -1155,7 +1214,36 @@
     "claimPending": "Sorğunuz göndərildi; qeydin təsdiqlənmiş müəllifləri qərar verəcək. Sorğunu Qoşulma sorğuları səhifəsində izləyə bilərsiniz.",
     "claimedMatched": "{basis, select, orcid {ORCID iD-niz müəllif siyahısı ilə uyğun gəldiyi üçün mövcud qeydə əlavə edildiniz.} other {Adınız müəllif siyahısındakı adla uyğun gəldiyi üçün mövcud qeydə əlavə edildiniz.}}",
     "joinPositionHint": "Müəllif siyahısındakı sıranızı bilirsinizsə, daxil edin; boş saxlasanız, təsdiq zamanı siyahının sonuna əlavə ediləcəksiniz.",
-    "joinRequests": "Qoşulma sorğuları"
+    "joinRequests": "Qoşulma sorğuları",
+    "overviewHint": "Qeyd növünü açmaq üçün soldakı menyudan və ya aşağıdakı siyahıdan seçin; hər növ öz səhifəsində siyahılanır.",
+    "typeNotFoundTitle": "Qeyd növü tapılmadı",
+    "typeNotFoundBody": "Bu qeyd növü qurumunuzda müəyyən edilməyib və ya istifadədən çıxarılıb.",
+    "backToCv": "CV-yə qayıt",
+    "typeEmptyTitle": "Hələ qeyd yoxdur",
+    "typeEmptyBody": "{type} növündə hələ qeydiniz yoxdur. İlk qeydi əlavə etmək üçün \"Qeyd əlavə et\" düyməsindən istifadə edin.",
+    "searchLabel": "Qeydlərdə axtar",
+    "searchPlaceholder": "Başlığa görə axtar",
+    "typeSummary": "{count, plural, =0 {Qeyd yoxdur.} other {{shown} / # qeyd göstərilir.}}",
+    "noMatches": "Axtarışınıza uyğun qeyd yoxdur.",
+    "photo": {
+      "title": "Profil fotosu",
+      "description": "Profiliniz hamıya açıqdırsa, fotonuz profil səhifənizdə və tədqiqatçılar siyahısında görünür.",
+      "alt": "{name} profil fotosu",
+      "choose": "Foto seç",
+      "change": "Fotonu dəyiş",
+      "save": "Fotonu yadda saxla",
+      "cancel": "İmtina et",
+      "remove": "Fotonu sil",
+      "removeTitle": "Profil fotosu silinsin?",
+      "removeDescription": "Foto silinir; yerinə adınızın baş hərfləri göstərilir.",
+      "hint": "JPEG, PNG və ya WebP. Foto kvadrat şəklində kəsilir və 512 × 512 pikselə kiçildilir.",
+      "preview": "Önbaxış: kəsilmiş fotonu yoxlayıb yadda saxlayın.",
+      "uploaded": "Profil fotosu yeniləndi.",
+      "removed": "Profil fotosu silindi.",
+      "tooLarge": "Fayl çox böyükdür (ən çox 20 MB).",
+      "unreadable": "Bu fayl şəkil kimi oxuna bilmədi. JPEG, PNG və ya WebP foto seçin."
+    },
+    "sourceDataFailed": "Qeyd saxlanıldı, lakin mənbə məlumatları saxlanıla bilmədi: {reason}"
   },
   "inbox": {
     "title": "Daxil olanlar",
@@ -1326,6 +1414,7 @@
     "tagsPlaceholder": "Açar sözü yazıb Enter düyməsini basın",
     "authorPosition": "{position}-ci yer",
     "contributorName": "{position}-ci şəxsin adı",
+    "contributorNameLabel": "Ad, soyad",
     "contributorNamePlaceholder": "Soyadı, adı",
     "colleague": "Təşkilatdan",
     "external": "Kənardan",
@@ -1412,7 +1501,8 @@
     "g14": "Sualtı həyat",
     "g15": "Qurudakı həyat",
     "g16": "Sülh, ədalət və güclü institutlar",
-    "g17": "Məqsədlər üçün tərəfdaşlıq"
+    "g17": "Məqsədlər üçün tərəfdaşlıq",
+    "iconSet": "en"
   },
   "forms": {
     "title": "Formaların idarə edilməsi",
@@ -5988,7 +6078,7 @@
         "urlInvalid": "https:// ilə başlayan düzgün ünvan daxil edin.",
         "portInvalid": "1 ilə 65535 arasında ədəd daxil edin.",
         "emailInvalid": "Düzgün e-poçt ünvanı daxil edin.",
-        "fromInvalid": "Düzgün ünvan daxil edin, məsələn, noreply@example.edu.az və ya RDL Ultra <noreply@example.edu.az>.",
+        "fromInvalid": "Düzgün ünvan daxil edin, məsələn, noreply@example.edu.az və ya RDL Ultra '<noreply@example.edu.az>'.",
         "sessionInvalid": "15 ilə 1440 arasında tam ədəd daxil edin.",
         "secretStored": "Saxlanılmış dəyər var. Boş qalarsa, qorunur; dəyişmək üçün yeni dəyəri yazın.",
         "secretNotStored": "Saxlanılmış dəyər yoxdur.",
@@ -6008,7 +6098,7 @@
           "password": "Şifrə",
           "removePassword": "Saxlanılmış şifrəni sil",
           "from": "Göndərənin ünvanı",
-          "fromHint": "Məsələn, RDL Ultra <noreply@example.edu.az>",
+          "fromHint": "Məsələn, RDL Ultra '<noreply@example.edu.az>'",
           "testTo": "Sınaq məktubunun alıcısı",
           "testHint": "Sınaq formadakı (hələ yadda saxlanılmamış ola bilən) dəyərlərlə aparılır; şifrə sahəsi boşdursa, saxlanılmış şifrə istifadə edilir.",
           "test": "Sınaq məktubu göndər",
@@ -6917,7 +7007,7 @@
         "smtpMissing": "Anlıq görüntüdə SMTP parametri tapılmadı və ya onun oxunması seçilmədi.",
         "smtpFrom": "Göndərən ünvanı (istəyə bağlı)",
         "smtpFromHint": "rdl-sis ayrıca göndərən ünvanı saxlamırdı. Boş qalarsa, e-poçt formatında olan rdl-sis istifadəçi adı, o da olmazsa mövcud göndərən ünvanı istifadə olunur.",
-        "smtpFromInvalid": "Düzgün e-poçt ünvanı daxil edin (məs. Tədqiqat Ofisi <rdl@qurum.edu.az>).",
+        "smtpFromInvalid": "Düzgün e-poçt ünvanı daxil edin (məs. Tədqiqat Ofisi '<rdl@qurum.edu.az>').",
         "mawLegend": "MAW bağlantısı (istəyə bağlı)",
         "mawHint": "rdl-sis MAW açarını saxlamır; Ultra-nın MAW-a qoşulması üçün ünvanı və API açarını burada daxil edə bilərsiniz.",
         "mawUrl": "MAW ünvanı",
@@ -7151,6 +7241,72 @@
         "consequenceKeep": "Ultra-ya köçürülmüş məlumatlar və hesabatlar qorunur; audit jurnalı dəyişmir.",
         "consequenceNoData": "Ultra-ya hələ məlumat köçürülməyibsə, heç bir qeyd dəyişmir."
       }
+    }
+  },
+  "sourceData": {
+    "title": "Mənbə məlumatları",
+    "fromMaw": "MAW-dan gəldi",
+    "correctedCount": "{count, plural, other {# dəyər əl ilə daxil edilib}}",
+    "descriptionMaw": "İdentifikatorlar, istinad sayları, kvartillər və digər bibliometrik göstəricilər MAW vasitəsilə biblioqrafik məlumat bazalarından alınıb. Səhv və ya çatışmayan dəyəri düzəldə bilərsiniz; düzəldilmiş dəyərlər sonrakı sinxronlaşdırmalarda qorunur.",
+    "descriptionManual": "Bu əsər üçün mənbə məlumatları hələ gəlməyib. İdentifikatorları, istinad saylarını, kvartilləri və digər bibliometrik göstəriciləri əl ilə daxil edə bilərsiniz.",
+    "statsNote": "Əl ilə daxil edilmiş dəyərlər təşkilat statistikasında və rəsmi göstəricilərdə istifadə olunur, məlumat keyfiyyəti hesabatında isə \"əl ilə daxil edilib\" kimi işarələnir.",
+    "identifiers": "İdentifikatorlar",
+    "id": {
+      "wos": "Web of Science (UT) identifikatoru",
+      "scopus": "Scopus (EID) identifikatoru",
+      "pmid": "PubMed (PMID) identifikatoru",
+      "openalex": "OpenAlex identifikatoru"
+    },
+    "idPlaceholder": {
+      "wos": "məs. WOS:000123456789012",
+      "scopus": "məs. 2-s2.0-85000000000",
+      "pmid": "məs. 12345678",
+      "openalex": "məs. W4300000000"
+    },
+    "citations": "İstinad sayları",
+    "citationsHint": "Hər mənbənin bildirdiyi istinad sayı. Boş buraxılan mənbə nəzərə alınmır.",
+    "citationSource": {
+      "WOS": "Web of Science bazası",
+      "SCOPUS": "Scopus bazası",
+      "TRDIZIN": "TR Dizin bazası",
+      "OPENALEX": "OpenAlex bazası",
+      "SCHOLAR": "Google Akademiya"
+    },
+    "wosCore": "Əsas kolleksiya",
+    "wosAll": "Bütün məlumat bazaları",
+    "quartiles": "Jurnal kvartilləri",
+    "quartilesHint": "Jurnalın hər reytinq mənbəsindəki kvartili, müvafiq il və göstərici dəyəri.",
+    "quartileSource": {
+      "JCR": "JCR reytinqi (Web of Science)",
+      "SJR": "SJR reytinqi (Scimago)",
+      "SCOPUS_CITESCORE": "Scopus CiteScore reytinqi",
+      "TRDIZIN": "TR Dizin reytinqi"
+    },
+    "quartile": "Kvartil",
+    "metricYear": "İl",
+    "metricValue": "Göstərici dəyəri",
+    "indexes": "İndeksləndiyi bazalar",
+    "indexesHint": "Mənbələrin bildirdiyi indeks qeydləri.",
+    "indexesLabel": "İndeks",
+    "formIndexes": "Qeyd formasında bəyan edilmiş indekslər (formada redaktə olunur): {list}",
+    "other": "Digər göstəricilər",
+    "fwci": "Sahə üzrə çəkili istinad təsiri (FWCI)",
+    "percentile": "İstinad faizli dilimi (%)",
+    "authorCount": "Müəlliflərin sayı",
+    "countries": "Müəlliflərin ölkələri",
+    "revertPending": "Yadda saxlandıqda mənbə dəyərinə qaytarılacaq.",
+    "sourceValue": "Mənbə dəyəri: {value}",
+    "noSourceValue": "Mənbədə dəyər yoxdur.",
+    "revert": "Mənbə dəyərinə qaytar",
+    "removeValue": "{value} dəyərini sil",
+    "addValue": "Əlavə et",
+    "errors": {
+      "invalidId": "İdentifikatorun formatı yanlışdır.",
+      "invalidCount": "0 və 10 000 000 arasında tam ədəd daxil edin.",
+      "invalidYear": "1900 və 2100 arasında il daxil edin.",
+      "invalidNumber": "Sıfır və ya müsbət ədəd daxil edin.",
+      "invalidPercent": "0 və 100 arasında dəyər daxil edin.",
+      "invalidAuthorCount": "1 və 100 000 arasında tam ədəd daxil edin."
     }
   }
 }

@@ -43,10 +43,13 @@ class PublicationIngestService implements PublicationIngest {
     private final AuditLog audit;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final PublicationSourceDataService sourceData;
 
     PublicationIngestService(PublicationRepository publications, PublicationIdentifierRepository identifiers,
                              PublicationContributorRepository contributors, PersonDirectory people, JdbcTemplate jdbc,
-                             AuditLog audit, ApplicationEventPublisher events, Clock clock) {
+                             AuditLog audit, ApplicationEventPublisher events, Clock clock,
+                             PublicationSourceDataService sourceData) {
+        this.sourceData = sourceData;
         this.publications = publications;
         this.identifiers = identifiers;
         this.contributors = contributors;
@@ -104,8 +107,9 @@ class PublicationIngestService implements PublicationIngest {
         if (s.keywords() != null && !s.keywords().isEmpty()) {
             set(prov, kept, "keywords", List.of(p.keywords), s.keywords(), v -> p.keywords = v.toArray(String[]::new));
         }
-        if (s.sdgs() != null) {
-            p.sdgs = s.sdgs().stream().map(Integer::shortValue).toArray(Short[]::new);
+        if (s.sdgs() != null) { // the SDG field is editable in the form: a correction wins like any core field
+            set(prov, kept, "sdgs", p.sdgs == null ? List.of() : java.util.Arrays.stream(p.sdgs).map(Short::intValue).toList(),
+                    s.sdgs(), v -> p.sdgs = v.stream().map(Integer::shortValue).toArray(Short[]::new));
         }
         // retracted = MAW report OR the researcher's manual flag (form field "retracted" in extra)
         p.retracted = s.retracted() || Boolean.TRUE.equals(Json.read(p.extra == null ? "{}" : p.extra, Map.class).get("retracted"));
@@ -122,19 +126,32 @@ class PublicationIngestService implements PublicationIngest {
             p.title = Json.write(Map.of("lang", "und", "und", "—"));
         }
         publications.saveAndFlush(p);
-        jdbc.update("update publication set fwci = ?, citation_percentile = ?, author_count = coalesce(?, author_count), "
-                        + "countries = coalesce(?::text[], countries) where id = ?",
-                s.fwci(), s.citationPercentile(), s.authorCount(),
-                s.countries() == null ? null : "{" + String.join(",", s.countries()) + "}", p.getId());
+        // source values corrected in the source-data editor are kept (PublicationSourceDataService)
+        if (!PublicationSourceDataService.isManual(prov, "fwci")) {
+            jdbc.update("update publication set fwci = ? where id = ?", s.fwci(), p.getId());
+        }
+        if (!PublicationSourceDataService.isManual(prov, "citation_percentile")) {
+            jdbc.update("update publication set citation_percentile = ? where id = ?", s.citationPercentile(), p.getId());
+        }
+        if (!PublicationSourceDataService.isManual(prov, "author_count")) {
+            jdbc.update("update publication set author_count = coalesce(?, author_count) where id = ?", s.authorCount(), p.getId());
+        }
+        if (!PublicationSourceDataService.isManual(prov, "countries")) {
+            jdbc.update("update publication set countries = coalesce(?::text[], countries) where id = ?",
+                    s.countries() == null ? null : "{" + String.join(",", s.countries()) + "}", p.getId());
+        }
 
         identifier(p, "doi", s.doi());
-        identifier(p, "wos", s.wosUt());
-        identifier(p, "scopus", s.scopusEid());
-        identifier(p, "pmid", s.pmid());
-        identifier(p, "openalex", s.openalexId());
+        for (String[] kv : new String[][]{{"wos", s.wosUt()}, {"scopus", s.scopusEid()}, {"pmid", s.pmid()},
+                {"openalex", s.openalexId()}}) {
+            if (!PublicationSourceDataService.isManual(prov, "id." + kv[0])) {
+                identifier(p, kv[0], kv[1]);
+            }
+        }
+        sourceData.saveSnapshot(p.getId(), PublicationSourceDataService.fromMaw(s));
 
         boolean ownerLinked = contributors(p, s.authors(), ownerPersonId, isManual(prov.get("contributors")));
-        metrics(p.getId(), s);
+        metrics(p.getId(), s, prov);
         refreshSearch(p);
         audit.record(AuditEntry.of(created ? "publication.import" : "publication.sync", "Publication", p.getId())
                 .withSubject(ownerPersonId)
@@ -275,12 +292,27 @@ class PublicationIngestService implements PublicationIngest {
         return false;
     }
 
-    private void metrics(UUID pubId, SourcePublication s) {
+    /**
+     * Citation counts, yearly series, quartiles and index rows from MAW. Values corrected by hand (provenance keys
+     * {@code citations.X}, {@code quartile.X}, {@code indexes}) are kept; the yearly series always follow MAW.
+     */
+    private void metrics(UUID pubId, SourcePublication s, Map<String, String> prov) {
         Timestamp now = Timestamp.from(Instant.now(clock));
-        jdbc.update("delete from publication_source_metric where publication_id = ?", pubId);
+        Set<String> keptCitations = new java.util.HashSet<>();
+        PublicationSourceDataService.CITATION_SOURCES.stream()
+                .filter(src -> PublicationSourceDataService.isManual(prov, "citations." + src)).forEach(keptCitations::add);
+        Set<String> keptQuartiles = new java.util.HashSet<>();
+        PublicationSourceDataService.QUARTILE_SOURCES.stream()
+                .filter(src -> PublicationSourceDataService.isManual(prov, "quartile." + src)).forEach(keptQuartiles::add);
+        boolean keptIndexes = PublicationSourceDataService.isManual(prov, "indexes");
+        jdbc.update("delete from publication_source_metric where publication_id = ? and source <> all (cast(? as varchar[]))",
+                pubId, "{" + String.join(",", keptCitations) + "}");
         jdbc.update("delete from publication_citation_year where publication_id = ?", pubId);
-        jdbc.update("delete from publication_quartile where publication_id = ?", pubId);
-        jdbc.update("delete from publication_index where publication_id = ? and source = 'MAW'", pubId); // manual claims survive
+        jdbc.update("delete from publication_quartile where publication_id = ? and source <> all (cast(? as varchar[]))",
+                pubId, "{" + String.join(",", keptQuartiles) + "}");
+        if (!keptIndexes) {
+            jdbc.update("delete from publication_index where publication_id = ? and source in ('MAW', 'EDITED')", pubId); // form claims survive
+        }
         if (s.metrics() != null) {
             Map<String, SourceMetric> best = new LinkedHashMap<>();
             for (SourceMetric m : s.metrics()) {
@@ -288,20 +320,26 @@ class PublicationIngestService implements PublicationIngest {
                 best.merge(m.source(), m, (a, b) -> nz(b.citations()) > nz(a.citations()) ? b : a);
             }
             for (SourceMetric m : best.values()) {
-                jdbc.update("""
-                        insert into publication_source_metric (publication_id, source, external_id, citations, citations_alt,
-                          active, last_seen_at, updated_at) values (?,?,?,?,?,?,?,?)""",
-                        pubId, m.source(), m.externalId(), m.citations(), m.citationsAlt(), m.active(),
-                        m.lastSeenAt() == null ? null : Timestamp.from(m.lastSeenAt()), now);
                 if (YEARLY_SOURCES.contains(m.source()) && m.citationsByYear() != null) {
                     m.citationsByYear().forEach((year, n) -> jdbc.update(
                             "insert into publication_citation_year (publication_id, source, year, citations) values (?,?,?,?)",
                             pubId, m.source(), year.shortValue(), n));
                 }
+                if (keptCitations.contains(m.source())) {
+                    continue;
+                }
+                jdbc.update("""
+                        insert into publication_source_metric (publication_id, source, external_id, citations, citations_alt,
+                          active, last_seen_at, updated_at) values (?,?,?,?,?,?,?,?)""",
+                        pubId, m.source(), m.externalId(), m.citations(), m.citationsAlt(), m.active(),
+                        m.lastSeenAt() == null ? null : Timestamp.from(m.lastSeenAt()), now);
             }
         }
         if (s.quartiles() != null) {
             for (SourceQuartile q : s.quartiles()) {
+                if (keptQuartiles.contains(q.source())) {
+                    continue;
+                }
                 jdbc.update("""
                         insert into publication_quartile (publication_id, source, best_quartile, metric_year, pub_year,
                           proxy_year, value) values (?,?,?,?,?,?,?)""",
@@ -309,7 +347,7 @@ class PublicationIngestService implements PublicationIngest {
                         q.pubYear() == null ? null : q.pubYear().shortValue(), q.proxyYear(), q.value());
             }
         }
-        if (s.indexCodes() != null) {
+        if (s.indexCodes() != null && !keptIndexes) {
             s.indexCodes().stream().distinct().forEach(code -> jdbc.update(
                     "insert into publication_index (publication_id, index_code, source) values (?,?,'MAW') on conflict do nothing",
                     pubId, code));
