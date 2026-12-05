@@ -1,0 +1,24 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Title}} · RDL Ultra fleet board</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">RDL Ultra · fleet board</a>
+  <span class="tag">view only (K28)</span>
+  {{if .CSRF}}<form class="logout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button type="submit">Sign out</button></form>{{end}}
+</header>
+<main>
+{{end}}
+
+{{define "foot"}}
+</main>
+<footer class="foot">Heartbeats carry no personal data: schema <code>rdlultra.heartbeat/v1</code>. This board cannot act on any installation.</footer>
+</body>
+</html>
+{{end}}

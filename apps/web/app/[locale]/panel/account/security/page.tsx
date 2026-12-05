@@ -30,9 +30,11 @@ export default async function SecurityPage({
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      {me.mfaSetupRequired && required ? <Callout variant="warning">{t("requiredNotice")}</Callout> : null}
+      {me.mfaSetupRequired && required ? (
+        <Callout variant="warning">{me.mfaTokenRequired === false ? t("requiredNoticePolicy") : t("requiredNotice")}</Callout>
+      ) : null}
       <NextIntlClientProvider messages={pickMessages(messages, [...BASE_CLIENT_NAMESPACES, "security"])}>
-        <MfaSetup enabled={me.mfaEnabled} tokenRequired={me.mfaSetupRequired} />
+        <MfaSetup enabled={me.mfaEnabled} tokenRequired={me.mfaTokenRequired ?? me.mfaSetupRequired} />
       </NextIntlClientProvider>
     </>
   );

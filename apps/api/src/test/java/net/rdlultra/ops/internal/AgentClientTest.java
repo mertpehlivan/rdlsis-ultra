@@ -55,7 +55,7 @@ class AgentClientTest {
     }
 
     AgentClient client() {
-        return new AgentClient("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/", KEY_B64, Duration.ofSeconds(2),
+        return AgentClient.of("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/", KEY_B64, Duration.ofSeconds(2),
                 Duration.ofSeconds(5), 2, Clock.systemUTC());
     }
 
@@ -152,7 +152,7 @@ class AgentClientTest {
 
     @Test
     void wrongKeyBecomesAgentAuthFailed() {
-        AgentClient wrong = new AgentClient("http://127.0.0.1:" + server.getAddress().getPort(),
+        AgentClient wrong = AgentClient.of("http://127.0.0.1:" + server.getAddress().getPort(),
                 Base64.getEncoder().encodeToString(new byte[32]), Duration.ofSeconds(2), Duration.ofSeconds(5), 0,
                 Clock.systemUTC());
         assertThatThrownBy(() -> wrong.get("/v1/status", Map.of())).isInstanceOfSatisfying(AgentException.class, e -> {
@@ -165,19 +165,19 @@ class AgentClientTest {
     void unreachableAndNotConfigured() {
         int port = server.getAddress().getPort();
         server.stop(0);
-        AgentClient c = new AgentClient("http://127.0.0.1:" + port, KEY_B64, Duration.ofMillis(500), Duration.ofSeconds(2), 1,
+        AgentClient c = AgentClient.of("http://127.0.0.1:" + port, KEY_B64, Duration.ofMillis(500), Duration.ofSeconds(2), 1,
                 Clock.systemUTC());
         assertThatThrownBy(() -> c.get("/v1/status", Map.of())).isInstanceOfSatisfying(AgentException.class,
                 e -> assertThat(e.apiCode()).isEqualTo("agent_unreachable"));
 
-        AgentClient none = new AgentClient("", KEY_B64, Duration.ofSeconds(1), Duration.ofSeconds(1), 0, Clock.systemUTC());
+        AgentClient none = AgentClient.of("", KEY_B64, Duration.ofSeconds(1), Duration.ofSeconds(1), 0, Clock.systemUTC());
         assertThat(none.configured()).isFalse();
         assertThat(none.configurationProblem()).isEqualTo("base_url_missing");
         assertThatThrownBy(() -> none.get("/v1/status", Map.of())).isInstanceOfSatisfying(AgentException.class,
                 e -> assertThat(e.apiCode()).isEqualTo("agent_not_configured"));
-        assertThat(new AgentClient("http://ultra-agent:7701", "", Duration.ofSeconds(1), Duration.ofSeconds(1), 0,
+        assertThat(AgentClient.of("http://ultra-agent:7701", "", Duration.ofSeconds(1), Duration.ofSeconds(1), 0,
                 Clock.systemUTC()).configurationProblem()).isEqualTo("key_missing");
-        assertThat(new AgentClient("http://ultra-agent:7701", "c2hvcnQ=", Duration.ofSeconds(1), Duration.ofSeconds(1), 0,
+        assertThat(AgentClient.of("http://ultra-agent:7701", "c2hvcnQ=", Duration.ofSeconds(1), Duration.ofSeconds(1), 0,
                 Clock.systemUTC()).configurationProblem()).isEqualTo("key_invalid");
         assertThat(AgentClient.normalise("http://ultra-agent:7701/v1/")).isEqualTo("http://ultra-agent:7701");
     }

@@ -228,6 +228,37 @@ type Verifier struct {
 	Nonces    *NonceCache
 	Now       func() time.Time
 	NotBefore time.Time // requests signed before this instant (agent start) are rejected
+	Usage     *KeyUsage // optional: records which key ids authenticate requests (agent key rotation, O6)
+}
+
+// KeyUsage records when each key id last authenticated a request. The agent key rotation (secret.rotate
+// {secret: "agent"}) uses it to see that the API has switched to the new key before the old one is revoked.
+type KeyUsage struct {
+	mu   sync.Mutex
+	last map[string]time.Time
+}
+
+// Seen records a successful authentication with key id kid.
+func (u *KeyUsage) Seen(kid string, at time.Time) {
+	if u == nil {
+		return
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.last == nil {
+		u.last = map[string]time.Time{}
+	}
+	u.last[kid] = at
+}
+
+// LastSeen returns when kid last authenticated a request (zero if never since the agent started).
+func (u *KeyUsage) LastSeen(kid string) time.Time {
+	if u == nil {
+		return time.Time{}
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	return u.last[kid]
 }
 
 type ctxKey struct{}
@@ -303,6 +334,7 @@ func (v *Verifier) Verify(r *http.Request) (Identity, *problem.Problem) {
 	case errors.Is(err, ErrCacheFull):
 		return Identity{}, problem.New(http.StatusServiceUnavailable, "nonce_cache_full", "Too many requests", "retry later")
 	}
+	v.Usage.Seen(kid, now)
 	return Identity{KeyID: kid, Nonce: nonce}, nil
 }
 

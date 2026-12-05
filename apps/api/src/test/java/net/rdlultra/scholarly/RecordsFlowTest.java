@@ -158,7 +158,7 @@ class RecordsFlowTest {
         return (String) json(admin.post("/api/v1/admin/people", Map.of(
                 "person", Map.of("givenName", given, "familyName", family),
                 "unitId", unit, "staffPosition", "core:associate_professor",
-                "startDate", LocalDate.now().minusYears(1).toString())).andExpect(status().isCreated())).get("id");
+                "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(1).toString())).andExpect(status().isCreated())).get("id");
     }
 
     private TestClient activate(TestClient admin, String personId, String email) throws Exception {

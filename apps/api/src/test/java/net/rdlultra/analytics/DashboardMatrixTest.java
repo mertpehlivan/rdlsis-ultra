@@ -100,7 +100,7 @@ class DashboardMatrixTest {
             Map<String, Object> a = new HashMap<>();
             a.put("userId", user.toString());
             a.put("roleCode", role);
-            a.put("validFrom", LocalDate.now().minusDays(1).toString());
+            a.put("validFrom", LocalDate.now(java.time.ZoneOffset.UTC).minusDays(1).toString());
             a.put("reason", "matrix test");
             admin.post("/api/v1/admin/access/assignments", a).andExpect(status().isCreated());
             c.enableMfa(); // L11: the named level needs an MFA-verified session

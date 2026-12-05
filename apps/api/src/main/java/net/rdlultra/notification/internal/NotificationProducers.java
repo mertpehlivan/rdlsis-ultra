@@ -208,7 +208,81 @@ class NotificationProducers {
         }
     }
 
-    /** Job finished / failed: the requester and, for four-eyes jobs, the approver. */
+    /** The daily check found an installable release (O5): every operator, once per version. */
+    @ApplicationModuleListener
+    void on(OpsEvents.UpdateAvailable e) {
+        for (UUID operator : access.usersWith(Permission.PLATFORM_OPS_MANAGE)) {
+            notifications.notifyUser(operator, NotificationType.OPS_UPDATE_AVAILABLE,
+                    Map.of("title", e.version(), "version", e.version(), "patch", e.patch()),
+                    "/panel/admin/system/updates", "ops-update:" + e.version(), NotificationService.Mode.ONCE);
+        }
+    }
+
+    /** A served certificate crossed an expiry threshold (30/14/7/1 days): every operator, once per certificate and threshold. */
+    @ApplicationModuleListener
+    void on(OpsEvents.CertExpiring e) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("title", e.domain());
+        payload.put("domain", e.domain());
+        payload.put("count", e.daysLeft());
+        payload.put("daysLeft", e.daysLeft());
+        payload.put("threshold", e.threshold());
+        payload.put("notAfter", e.notAfter().toString());
+        payload.put("sha256", e.sha256());
+        for (UUID operator : access.usersWith(Permission.PLATFORM_OPS_MANAGE)) {
+            notifications.notifyUser(operator, NotificationType.OPS_CERT_EXPIRING, payload, "/panel/admin/system/certificates",
+                    "ops-cert:" + e.sha256() + ":" + e.threshold(), NotificationService.Mode.ONCE);
+        }
+    }
+
+    /** The ACME renewal looks stuck: every operator, once per certificate (a renewed certificate has a new key). */
+    @ApplicationModuleListener
+    void on(OpsEvents.CertRenewalStuck e) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("title", e.domain());
+        payload.put("domain", e.domain());
+        payload.put("daysLeft", e.daysLeft());
+        payload.put("notAfter", e.notAfter() == null ? null : e.notAfter().toString());
+        payload.put("detail", e.detail());
+        for (UUID operator : access.usersWith(Permission.PLATFORM_OPS_MANAGE)) {
+            notifications.notifyUser(operator, NotificationType.OPS_CERT_RENEWAL_STUCK, payload, "/panel/admin/system/certificates",
+                    "ops-cert-stuck:" + e.domain() + ":" + e.key(), NotificationService.Mode.ONCE);
+        }
+    }
+
+    /** New hardening failures (O7 daily audit): every operator, once per audit run. */
+    @ApplicationModuleListener
+    void on(OpsEvents.HardeningFailed e) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("title", String.join(", ", e.checkIds()));
+        payload.put("count", e.checkIds().size());
+        payload.put("checks", e.checkIds());
+        for (UUID operator : access.usersWith(Permission.PLATFORM_OPS_MANAGE)) {
+            notifications.notifyUser(operator, NotificationType.OPS_HARDENING_FAILED, payload, "/panel/admin/system/hardening",
+                    "ops-hardening:" + e.runId(), NotificationService.Mode.ONCE);
+        }
+    }
+
+    /** Break-glass action on the host (O7): every other operator, once per action; the target is not told here. */
+    @ApplicationModuleListener
+    void on(OpsEvents.BreakGlass e) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("title", e.kind());
+        payload.put("kind", e.kind());
+        payload.put("occurredAt", e.occurredAt().toString());
+        for (UUID operator : access.usersWith(Permission.PLATFORM_OPS_MANAGE)) {
+            if (operator.equals(e.targetUserId())) {
+                continue;
+            }
+            notifications.notifyUser(operator, NotificationType.OPS_BREAK_GLASS, payload, "/panel/admin/system/hardening",
+                    "ops-break-glass:" + e.id(), NotificationService.Mode.ONCE);
+        }
+    }
+
+    /**
+     * Job finished / failed: the requester and, for four-eyes jobs, the approver; for updates and rollbacks every
+     * operator (a failed update carries its diagnostic bundle on the job page).
+     */
     @ApplicationModuleListener
     void on(OpsEvents.JobFinished e) {
         Map<String, Object> payload = new LinkedHashMap<>();
@@ -221,7 +295,22 @@ class NotificationProducers {
         }
         NotificationType type = e.success() ? NotificationType.OPS_JOB_DONE : NotificationType.OPS_JOB_FAILED;
         java.util.Set<UUID> to = new java.util.LinkedHashSet<>();
-        to.add(e.requestedBy());
+        // updates and rollbacks (O5) change the whole installation: every operator learns the outcome
+        boolean update = e.operation() != null && e.operation().startsWith("update.");
+        if (e.requestedBy() == null && !update) {
+            // system job (scheduled drill / offsite copy, O4): only failures, to every operator
+            if (e.success()) {
+                return;
+            }
+            to.addAll(access.usersWith(Permission.PLATFORM_OPS_MANAGE));
+        } else {
+            if (e.requestedBy() != null) {
+                to.add(e.requestedBy());
+            }
+            if (update) {
+                to.addAll(access.usersWith(Permission.PLATFORM_OPS_MANAGE));
+            }
+        }
         if (e.approvedBy() != null) {
             to.add(e.approvedBy());
         }

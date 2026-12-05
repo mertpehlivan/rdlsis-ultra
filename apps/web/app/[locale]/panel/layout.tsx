@@ -49,7 +49,7 @@ export default async function PanelLayout({
           monogram: (inst?.shortName || name).trim().slice(0, 2).toLocaleUpperCase(),
           logoUrl: inst?.logoUrl ?? null,
         }}
-        banner={me.mfaSetupRequired ? <MfaBanner /> : null}
+        banner={me.mfaSetupRequired ? <MfaBanner policy={me.mfaTokenRequired === false} /> : null}
       >
         {children}
       </PanelShell>

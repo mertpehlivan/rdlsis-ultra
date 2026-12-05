@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -61,6 +62,7 @@ func (s *Server) Handler() http.Handler {
 	authed.HandleFunc("GET /v1/services", s.services)
 	authed.HandleFunc("GET /v1/services/{name}/logs", s.serviceLogs)
 	authed.HandleFunc("GET /v1/backups", s.backups)
+	authed.HandleFunc("GET /v1/backups/{id}/archive", s.backupArchive)
 	authed.HandleFunc("GET /v1/heartbeat/preview", s.heartbeat)
 	authed.HandleFunc("POST /v1/jobs", s.submit)
 	authed.HandleFunc("GET /v1/jobs", s.listJobs)
@@ -71,9 +73,19 @@ func (s *Server) Handler() http.Handler {
 	authed.HandleFunc("GET /v1/lock", s.getLock)
 	authed.HandleFunc("POST /v1/lock/break", s.breakLock)
 	// later phases: closed list, answered with 501 + phase
-	authed.HandleFunc("GET /v1/updates", s.notImplemented("update.check"))
-	authed.HandleFunc("POST /v1/config/render", s.notImplemented("config.render"))
-	authed.HandleFunc("GET /v1/certs", s.notImplemented("cert.status"))
+	authed.HandleFunc("GET /v1/updates", s.updates)
+	authed.HandleFunc("GET /v1/config", s.configCurrent)
+	authed.HandleFunc("POST /v1/config/render", s.configRender)
+	authed.HandleFunc("GET /v1/certs", s.certStatus)
+	authed.HandleFunc("POST /v1/certs/upload", s.certUpload)
+	authed.HandleFunc("GET /v1/secrets", s.secretStatus)
+	authed.HandleFunc("POST /v1/secrets/kek/report", s.kekReport)
+	authed.HandleFunc("GET /v1/hardening", s.hardening)
+	authed.HandleFunc("GET /v1/migration", s.migration)
+	authed.HandleFunc("POST /v1/import/uploads", s.importUploadStart)
+	authed.HandleFunc("PUT /v1/import/uploads/{session}", s.importUploadChunk)
+	authed.HandleFunc("POST /v1/import/uploads/{session}/complete", s.importUploadComplete)
+	authed.HandleFunc("DELETE /v1/import/uploads/{session}", s.importUploadDelete)
 	authed.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		problem.Write(w, problem.NotFound("no such endpoint"))
 	})
@@ -130,6 +142,196 @@ func (s *Server) notImplemented(op string) http.HandlerFunc {
 	}
 }
 
+// updates answers update.check (O5): ?refresh=1 fetches the channel manifest first (bounded), &channel=stable|lts,
+// &version=X.Y.Z also fetches that release's manifest.
+func (s *Server) updates(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	ctx, cancel := context.WithTimeout(r.Context(), 100*time.Second)
+	defer cancel()
+	res, err := s.Ops.CheckUpdates(ctx, q.Get("refresh") == "1", q.Get("channel"), q.Get("version"))
+	if err != nil {
+		var ce *jobs.CodedError
+		if errors.As(err, &ce) {
+			switch ce.Code {
+			case "invalid_params":
+				problem.Write(w, problem.BadRequest("invalid_params", ce.Err.Error()))
+			default:
+				problem.Write(w, problem.New(http.StatusServiceUnavailable, ce.Code, "Update check unavailable", ce.Err.Error()))
+			}
+			return
+		}
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+// configCurrent answers config.current (§5.5): the installed settings document and the hash of the managed files.
+func (s *Server) configCurrent(w http.ResponseWriter, r *http.Request) {
+	c, err := s.Ops.ConfigCurrent()
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, c)
+}
+
+// configRender answers config.render (§5.5): render + validate a settings document, nothing written (≤ 30 s).
+func (s *Server) configRender(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256<<10))
+	if err != nil {
+		problem.Write(w, problem.BadRequest("invalid_params", "body larger than 256 KiB or unreadable"))
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	res, err := s.Ops.RenderConfig(ctx, body)
+	if err != nil {
+		var ce *jobs.CodedError
+		if errors.As(err, &ce) && ce.Code == "invalid_params" {
+			problem.Write(w, problem.BadRequest("invalid_params", ce.Err.Error()))
+			return
+		}
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+// certStatus answers cert.status (O6, §5.6): the certificates the site serves, probed now.
+func (s *Server) certStatus(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
+	defer cancel()
+	res, err := s.Ops.CertStatusNow(ctx)
+	if err != nil {
+		problem.Write(w, problem.New(http.StatusServiceUnavailable, "cert_status_unavailable", "Certificate status unavailable", err.Error()))
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+// certUpload answers cert.upload (O6, §5.6): validates a certificate chain + private key and stores it on the host.
+// The response never contains the key; invalid input is a 200 with ok=false and the problem list.
+func (s *Server) certUpload(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 256<<10))
+	if err != nil {
+		problem.Write(w, problem.BadRequest("invalid_params", "body larger than 256 KiB or unreadable"))
+		return
+	}
+	res, err := s.Ops.UploadCert(body)
+	if err != nil {
+		var ce *jobs.CodedError
+		if errors.As(err, &ce) && ce.Code == "invalid_params" {
+			problem.Write(w, problem.BadRequest("invalid_params", ce.Err.Error()))
+			return
+		}
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+// secretStatus answers secret.status (O6, §5.7): key ids, KEK history and running rotations — never a value.
+// hardening answers hardening.latest (O7): the last audit result, {"result": null} before the first audit.
+func (s *Server) hardening(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"result": s.Ops.LatestHardening(), "leftovers": s.Ops.Leftovers()})
+}
+
+// migration answers migration.status (O7): packages on the host and the import record of a restored installation.
+func (s *Server) migration(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.Ops.MigrationStatus())
+}
+
+func (s *Server) secretStatus(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.Ops.SecretStatus())
+}
+
+// kekReport takes the API's progress report for a running KEK rotation (§5.7).
+func (s *Server) kekReport(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<10))
+	if err != nil {
+		problem.Write(w, problem.BadRequest("invalid_params", "body larger than 64 KiB or unreadable"))
+		return
+	}
+	if err := s.Ops.KekReport(body); err != nil {
+		var ce *jobs.CodedError
+		if errors.As(err, &ce) {
+			switch ce.Code {
+			case "invalid_params":
+				problem.Write(w, problem.BadRequest("invalid_params", ce.Err.Error()))
+			case "not_found":
+				problem.Write(w, problem.New(http.StatusNotFound, "not_found", "No running KEK rotation", ce.Err.Error()))
+			default:
+				problem.Write(w, problem.New(http.StatusConflict, ce.Code, "Report does not match the rotation", ce.Err.Error()))
+			}
+			return
+		}
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"accepted": true})
+}
+
+// importUploadStart begins the chunked upload of an rdl-sis dump (import.upload, O9).
+func (s *Server) importUploadStart(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64<<10))
+	if err != nil {
+		problem.Write(w, problem.BadRequest("invalid_params", "body larger than 64 KiB or unreadable"))
+		return
+	}
+	res, err := s.Ops.UploadStart(body)
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusCreated, res)
+}
+
+// importUploadChunk appends one chunk (raw bytes, ≤ ops.UploadChunkMax) at ?offset=N.
+func (s *Server) importUploadChunk(w http.ResponseWriter, r *http.Request) {
+	offset, err := strconv.ParseInt(r.URL.Query().Get("offset"), 10, 64)
+	if err != nil || offset < 0 {
+		problem.Write(w, problem.BadRequest("invalid_params", "offset must be a non-negative integer"))
+		return
+	}
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, ops.UploadChunkMax))
+	if err != nil {
+		problem.Write(w, problem.New(http.StatusRequestEntityTooLarge, "chunk_too_large", "Chunk too large",
+			fmt.Sprintf("a chunk carries at most %d bytes", ops.UploadChunkMax)))
+		return
+	}
+	received, err := s.Ops.UploadChunk(r.PathValue("session"), offset, body)
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"received": received})
+}
+
+// importUploadComplete verifies size and checksum and stores the dump for import.source.
+func (s *Server) importUploadComplete(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
+	if err != nil {
+		problem.Write(w, problem.BadRequest("invalid_params", "body larger than 4 KiB or unreadable"))
+		return
+	}
+	res, err := s.Ops.UploadComplete(r.PathValue("session"), body)
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+// importUploadDelete drops a partial or completed upload.
+func (s *Server) importUploadDelete(w http.ResponseWriter, r *http.Request) {
+	if err := s.Ops.UploadDelete(r.PathValue("session")); err != nil {
+		writeErr(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"deleted": true})
+}
+
 func (s *Server) catalog(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"operations": s.Engine.Catalog()})
 }
@@ -158,6 +360,27 @@ func (s *Server) backups(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, bl)
+}
+
+// backupArchive streams one verified, encrypted backup (backup.download): no other file of the backup disk.
+func (s *Server) backupArchive(w http.ResponseWriter, r *http.Request) {
+	a, err := s.Ops.PrepareBackupArchive(r.PathValue("id"))
+	if err != nil {
+		writeErr(w, err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/x-tar")
+	w.Header().Set("Content-Length", strconv.FormatInt(a.Size, 10))
+	w.Header().Set("Content-Disposition", `attachment; filename="`+a.ArchiveName()+`"`)
+	w.Header().Set("X-Ultra-Backup-Id", a.ID)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
+	if r.Method == http.MethodHead {
+		return
+	}
+	if _, err := a.WriteTo(w); err != nil {
+		slog.Warn("backup archive stream aborted", "backup", a.ID, "err", err)
+	}
 }
 
 func (s *Server) heartbeat(w http.ResponseWriter, r *http.Request) {
@@ -543,7 +766,11 @@ func (s *Server) artifact(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, err)
 		return
 	}
-	w.Header().Set("Content-Type", "application/zip")
+	ct := "application/zip"
+	if strings.HasSuffix(j.Artifact.Name, ".ultra") {
+		ct = "application/octet-stream" // migration package (O7): a tar, see agent-protocol §5.9
+	}
+	w.Header().Set("Content-Type", ct)
 	w.Header().Set("Content-Disposition", `attachment; filename="`+j.Artifact.Name+`"`)
 	w.Header().Set("X-Ultra-Artifact-Sha256", j.Artifact.SHA256)
 	w.Header().Set("Cache-Control", "no-store")

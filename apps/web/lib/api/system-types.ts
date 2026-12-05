@@ -57,6 +57,8 @@ export const OPS_OPERATIONS = [
   "backup.list",
   "backup.verify",
   "backup.restore",
+  "backup.offsite",
+  "backup.download",
   "update.check",
   "update.run",
   "update.rollback",
@@ -67,6 +69,19 @@ export const OPS_OPERATIONS = [
   "secret.rotate",
   "diag.bundle",
   "heartbeat.preview",
+  // hardening, break-glass MFA reset, migration package (O7)
+  "hardening.audit",
+  "hardening.latest",
+  "admin.reset_mfa",
+  "migration.export",
+  "migration.import",
+  "migration.status",
+  // rdl-sis import (O9)
+  "import.source",
+  "import.plan",
+  "import.migrate",
+  "import.cleanup",
+  "import.upload",
 ] as const;
 export type OpsOperationType = (typeof OPS_OPERATIONS)[number];
 
@@ -78,12 +93,19 @@ export const JOB_TYPES = [
   "backup.run",
   "backup.verify",
   "backup.restore",
+  "backup.offsite",
   "diag.bundle",
   "update.run",
   "update.rollback",
   "config.apply",
   "cert.upload",
   "secret.rotate",
+  "hardening.audit",
+  "migration.export",
+  "import.source",
+  "import.plan",
+  "import.migrate",
+  "import.cleanup",
 ] as const;
 
 export const COMPONENTS = ["api", "web", "postgres", "valkey", "s3", "caddy", "agent"] as const;
@@ -203,6 +225,8 @@ export interface AgentBackup {
   schemaVersion?: string | null;
   status?: string | null;
   verifiedAt?: Instant | null;
+  /** When the backup finished: the lower bound of a point-in-time restore from it (O4). */
+  completedAt?: Instant | null;
   problems?: string[] | null;
 }
 
@@ -235,6 +259,8 @@ export interface OpsStatus extends OpsBase {
   pendingApprovals: number;
   activeJobs: number;
   policy: OpsPolicy;
+  /** O5 (optional for older APIs): pending update, schedule and last check. */
+  update?: UpdateStatusSummary | null;
 }
 
 export interface OpsOperation {
@@ -339,27 +365,86 @@ export interface AgentJobList {
   jobs: AgentJob[];
 }
 
-export interface HeartbeatPreview extends OpsBase {
-  /** Institution's decision (K28), stored by the API. */
-  enabled: boolean;
-  /** The agent's own flag; null without an agent answer. */
-  agentEnabled: boolean | null;
-  endpoint: string | null;
-  payload: unknown;
+/** The K28 heartbeat payload (rdlultra.heartbeat/v1, agent/internal/heartbeat/schema/heartbeat.v1.json). */
+export interface HeartbeatPayload {
+  schema: "rdlultra.heartbeat/v1";
+  installationId: string;
+  sentAt: string;
+  release: { version: string; agentVersion: string; channel: "stable" | "lts"; updatePending: boolean };
+  components: Record<"api" | "web" | "postgres" | "valkey" | "s3" | "caddy" | "agent", string>;
+  tls: { mode: "acme" | "internal" | "external" | "custom" | "unknown"; certDaysLeft: number | null };
+  backup: { lastSuccessAgeHours: number | null; lastDrillAgeDays: number | null; offsiteConfigured: boolean };
+  disk: { usedPercent: number | null };
+  settings: { version: number };
+  hardening: { pass: number; warn: number; fail: number } | null;
+  import: { sessionOpen: boolean };
+}
+
+export type HeartbeatAgentState = "enabled" | "disabled" | "awaiting_settings" | "host_disabled";
+
+export type HeartbeatSendResult = "accepted" | "rejected" | "failed" | "refused";
+
+/** GET /admin/ops/heartbeat (O8, K28): the institution's decision, the agent's sending state, the exact payload. */
+export interface FleetHeartbeat extends OpsBase {
+  schema: "rdlultra.heartbeat/v1";
+  /** Institution decision (active infrastructure settings version, fleet.heartbeat); null = not recorded yet. */
+  enabled: boolean | null;
+  /** Active infrastructure settings version. */
+  settingsVersion: number | null;
+  /** A settings version that changes the decision is being applied (config.apply job). */
+  pending: { version: number; enabled: boolean | null; job: OpsJob | null } | null;
+  agent: {
+    state: HeartbeatAgentState;
+    enabled: boolean;
+    /** Read-only in the panel (vendor endpoint: installation / settings document). */
+    endpoint: string;
+    intervalSeconds: number;
+    nextAttemptAt: Instant | null;
+  } | null;
+  /** The exact bytes that would be sent now: shown verbatim, never re-serialised. */
+  payloadText: string | null;
+  /** Hex SHA-256 of payloadText (UTF-8). */
+  sha256: string | null;
+  /** Parsed copy of payloadText, only for the field-by-field explanation. */
+  payload: HeartbeatPayload | null;
   schemaValid: boolean | null;
   violations: string[];
+  last: {
+    at: Instant;
+    result: HeartbeatSendResult;
+    httpStatus: number | null;
+    errorCode: string | null;
+    payloadText: string | null;
+    sha256: string | null;
+  } | null;
+  lastSuccessAt: Instant | null;
+}
+
+export interface HeartbeatSettingInput {
+  enabled: boolean;
+  reason: string;
+}
+
+/** PUT /admin/ops/heartbeat: a new infrastructure settings version applied by a config.apply job. */
+export interface HeartbeatSettingResult {
+  unchanged: boolean;
+  version: number | null;
+  job: OpsJob | null;
 }
 
 export interface PolicyInput {
   fourEyes?: boolean;
-  heartbeatEnabled?: boolean;
   reason: string;
 }
 
 export interface ApprovalRequestInput {
-  type: "backup.restore" | "update.rollback" | "secret.rotate";
-  params: Record<string, unknown>;
+  type: "backup.restore" | "update.rollback" | "secret.rotate" | "migration.export" | "import.migrate";
+  params?: Record<string, unknown>;
   reason: string;
+  /** The typed confirmation phrase, exactly as entered (the API compares it; backup.restore). */
+  confirmation?: string;
+  /** migration.export only: the package passphrase (sealed with the request, never echoed). */
+  passphrase?: string;
 }
 
 export interface JobQuery {
@@ -374,4 +459,640 @@ export interface AgentJobQuery {
   type?: string;
   limit?: number;
   before?: string;
+}
+
+/* ---------- backups: offsite copy, drills, download, erasure ledger (O4) ---------- */
+
+/** Latest ops job of an offsite action (test or copy of one backup). */
+export interface OffsiteRun {
+  /** Ops job state (RUNNING, SUCCEEDED, FAILED, …). */
+  state?: string | null;
+  jobId?: Uuid | null;
+  finishedAt?: Instant | null;
+  errorCode?: string | null;
+}
+
+export type OffsiteKind = "s3" | "sftp";
+
+/** `GET backups` → offsite: summary of the offsite target and the copy state per backup id. */
+export interface OffsiteSummary {
+  configured?: boolean | null;
+  enabled?: boolean | null;
+  kind?: OffsiteKind | null;
+  lastTest?: OffsiteRun | null;
+  copies?: Record<string, OffsiteRun> | null;
+}
+
+export interface DrillSummary {
+  enabled?: boolean | null;
+  intervalDays?: number | null;
+  lastAt?: Instant | null;
+  lastPassed?: boolean | null;
+  nextDueAt?: Instant | null;
+}
+
+/** KVKK erasure ledger kept outside the database; erasures are re-applied after a restore. */
+export interface ErasureLedger {
+  available?: boolean | null;
+  entries?: number | null;
+  erasures?: number | null;
+  verified?: boolean | null;
+  lastEntryAt?: Instant | null;
+  problem?: string | null;
+}
+
+export const DRILL_COUNT_KEYS = ["institutions", "people", "publications", "records", "auditEvents"] as const;
+
+export interface DrillResult {
+  passed?: boolean | null;
+  rtoSeconds?: number | null;
+  rtoOk?: boolean | null;
+  rpoSeconds?: number | null;
+  rpoOk?: boolean | null;
+  schemaVersion?: string | null;
+  expectedSchemaVersion?: string | null;
+  schemaOk?: boolean | null;
+  counts?: Record<string, number> | null;
+  lastWrite?: Instant | null;
+}
+
+export interface DrillRun {
+  /** Ops job id. */
+  id: Uuid;
+  backup?: string | null;
+  state: string;
+  trigger?: "user" | "schedule" | string | null;
+  requestedAt?: Instant | null;
+  finishedAt?: Instant | null;
+  requestedByName?: string | null;
+  errorCode?: string | null;
+  drill?: DrillResult | null;
+}
+
+export interface DrillSchedule {
+  enabled: boolean;
+  intervalDays: number;
+  updatedAt?: Instant | null;
+  lastAt?: Instant | null;
+  nextDueAt?: Instant | null;
+}
+
+export interface DrillList {
+  schedule?: DrillSchedule | null;
+  items?: DrillRun[] | null;
+}
+
+export interface DrillScheduleInput {
+  enabled: boolean;
+  intervalDays: number;
+  reason: string;
+}
+
+export interface OffsiteS3 {
+  endpoint?: string | null;
+  region?: string | null;
+  bucket?: string | null;
+  prefix?: string | null;
+  pathStyle?: boolean | null;
+}
+
+export interface OffsiteSftp {
+  host?: string | null;
+  port?: number | null;
+  username?: string | null;
+  path?: string | null;
+  hostKey?: string | null;
+}
+
+export interface OffsiteSecretsSet {
+  accessKeyId?: boolean | null;
+  secretAccessKey?: boolean | null;
+  password?: boolean | null;
+  privateKey?: boolean | null;
+}
+
+/** `GET backups/offsite`. Secrets are write-only: only whether each is stored (`secretsSet`). */
+export interface OffsiteSettings {
+  configured?: boolean | null;
+  enabled?: boolean | null;
+  kind?: OffsiteKind | null;
+  s3?: OffsiteS3 | null;
+  sftp?: OffsiteSftp | null;
+  retentionDays?: number | null;
+  secretsSet?: OffsiteSecretsSet | null;
+  updatedAt?: Instant | null;
+  updatedByName?: string | null;
+  lastTest?: OffsiteRun | null;
+}
+
+/** `PUT backups/offsite`; an omitted secret keeps the stored value. */
+export interface OffsiteInput {
+  enabled: boolean;
+  kind: OffsiteKind;
+  s3?: OffsiteS3;
+  sftp?: OffsiteSftp;
+  retentionDays: number;
+  secrets?: { accessKeyId?: string; secretAccessKey?: string; password?: string; privateKey?: string };
+  reason: string;
+}
+
+/** `POST backups/{id}/download-link` → a single-use same-origin path, valid for 15 minutes. */
+export interface DownloadLink {
+  url: string;
+  expiresAt: Instant;
+  backup?: string | null;
+}
+
+/* ---------- updates (O5, kurulum-yonetimi §6) ---------- */
+
+export const UPDATE_CHANNELS = ["stable", "lts"] as const;
+export type UpdateChannel = (typeof UPDATE_CHANNELS)[number];
+
+/** Release notes per UI language (may be empty strings). */
+export interface ReleaseNotes {
+  tr?: string | null;
+  en?: string | null;
+  az?: string | null;
+}
+
+export interface ReleaseSignature {
+  verified?: boolean | null;
+  keySha256?: string | null;
+  transparencyLog?: boolean | null;
+  tlogEntry?: boolean | null;
+  tlogIntegratedTime?: string | null;
+  keyMatchesManifest?: boolean | null;
+}
+
+export const INELIGIBLE_REASONS = ["not_newer", "version_window", "min_from", "platform", "current_unknown"] as const;
+
+/** A verified release the host agent offers (GET /v1/updates `available[]`, `latest`). */
+export interface UpdateRelease {
+  version: string;
+  channel?: string | null;
+  releasedAt?: string | null;
+  minFromVersion?: string | null;
+  eligible?: boolean | null;
+  ineligibleReason?: string | null;
+  /** Same major.minor as the installed release (x.y.Z). */
+  patch?: boolean | null;
+  changelog?: ReleaseNotes | null;
+  migrationNotes?: ReleaseNotes | null;
+  /** Component → "ref@sha256:…". */
+  images?: Record<string, string> | null;
+  /** Components whose image changes. */
+  changed?: string[] | null;
+  signature?: ReleaseSignature | null;
+  source?: "online" | "offline" | string | null;
+  bundle?: string | null;
+}
+
+/** A file in /opt/rdlultra/updates. */
+export interface OfflineBundle {
+  file: string;
+  size?: number | null;
+  version?: string | null;
+  valid?: boolean | null;
+  error?: string | null;
+}
+
+export const UPDATE_CHECK_NAMES = ["last_backup", "disk", "no_running_jobs", "docker"] as const;
+
+export interface UpdatePreCheck {
+  name: string;
+  ok: boolean;
+  detail?: string | null;
+}
+
+/** The agent's record of the last finished update or rollback. */
+export interface UpdateRecord {
+  jobId?: string | null;
+  kind?: "update" | "rollback" | string | null;
+  from?: string | null;
+  to?: string | null;
+  state?: string | null;
+  at?: Instant | null;
+  agentUpdated?: boolean | null;
+  warnings?: string[] | null;
+}
+
+export const ROLLBACK_REASONS = ["no_update", "expired", "version_changed", "snapshot_missing"] as const;
+
+/** Manual rollback offer: the last successful update, for 7 days. */
+export interface RollbackOffer {
+  available?: boolean | null;
+  toVersion?: string | null;
+  fromJob?: string | null;
+  until?: Instant | null;
+  /** images = only images change; data = the pre-update database copy is restored. */
+  mode?: "images" | "data" | string | null;
+  reason?: string | null;
+}
+
+/** The host agent's verified view (GET /v1/updates verbatim). */
+export interface AgentUpdates {
+  current?: string | null;
+  channel?: string | null;
+  arch?: string | null;
+  checkedAt?: Instant | null;
+  checkError?: { code?: string | null; detail?: string | null } | null;
+  available?: UpdateRelease[] | null;
+  latest?: UpdateRelease | null;
+  offline?: OfflineBundle[] | null;
+  checks?: UpdatePreCheck[] | null;
+  lastUpdate?: UpdateRecord | null;
+  rollback?: RollbackOffer | null;
+  releasesUrl?: string | null;
+  running?: { jobId?: string | null; type?: string | null } | null;
+}
+
+export interface UpdateWindow {
+  start: Instant;
+  end: Instant;
+}
+
+export interface UpdateSettings {
+  channel: UpdateChannel | string;
+  autoUpdate: boolean;
+  /** ISO day of week: 1 = Monday … 7 = Sunday. */
+  windowDay: number;
+  /** "HH:MM" in `timeZone`. */
+  windowStart: string;
+  windowMinutes: number;
+  /** IANA zone of the institution. */
+  timeZone: string;
+  nextWindow: UpdateWindow | null;
+  inWindow: boolean;
+  lastCheckAt: Instant | null;
+  lastCheckError: string | null;
+  latestVersion: string | null;
+  latestEligible: boolean | null;
+  updatedAt: Instant | null;
+  updatedByName: string | null;
+}
+
+export const SCHEDULE_STATES = ["SCHEDULED", "STARTED", "CANCELLED", "MISSED"] as const;
+
+export interface UpdateSchedule {
+  id: Uuid;
+  version: string;
+  windowStart: Instant;
+  windowEnd: Instant;
+  state: string;
+  reason: string | null;
+  requestedBy: Uuid | null;
+  requestedByName: string | null;
+  requestedAt: Instant;
+  cancelledByName: string | null;
+  cancelledAt: Instant | null;
+  cancelReason: string | null;
+  jobId: Uuid | null;
+}
+
+/** An update.run / update.rollback ops job. */
+export interface UpdateHistoryItem {
+  id: Uuid;
+  type: "update.run" | "update.rollback" | string;
+  params: { version?: string; toVersion?: string; window?: UpdateWindow; patchOnly?: boolean } | null;
+  state: string;
+  /** user | schedule | adopted */
+  origin: string | null;
+  reason: string | null;
+  requestedAt: Instant | null;
+  startedAt: Instant | null;
+  finishedAt: Instant | null;
+  errorCode: string | null;
+  result: Record<string, unknown> | null;
+  hasArtifact: boolean | null;
+  requestedByName: string | null;
+  approvedByName: string | null;
+  approvalMode: string | null;
+}
+
+/** `GET updates` and `POST updates/check`. */
+export interface UpdatesOverview extends OpsBase {
+  agent: AgentUpdates | null;
+  settings: UpdateSettings;
+  scheduled: UpdateSchedule | null;
+  schedules: UpdateSchedule[];
+  history: UpdateHistoryItem[];
+  /** An update or rollback is awaiting approval, queued or running. */
+  updateOpen: boolean;
+}
+
+/** `PUT updates/settings`: omitted members keep their value. */
+export interface UpdateSettingsInput {
+  channel?: UpdateChannel;
+  autoUpdate?: boolean;
+  windowDay?: number;
+  windowStart?: string;
+  windowMinutes?: number;
+  timeZone?: string;
+  reason: string;
+}
+
+/** `GET status` → update: the overview card "Bekleyen güncelleme". */
+export interface UpdateStatusSummary {
+  channel: string;
+  autoUpdate: boolean;
+  lastCheckAt: Instant | null;
+  lastCheckError: string | null;
+  latestVersion: string | null;
+  latestEligible: boolean | null;
+  scheduled: UpdateSchedule | null;
+  updateOpen: boolean;
+}
+
+/* ---------- certificates (O6, kurulum-yonetimi §3.3) ---------- */
+
+/** A certificate as the host agent parsed it (served leaf, installed custom certificate, uploaded candidate). */
+export interface CertInfo {
+  sha256?: string | null;
+  subject?: string | null;
+  issuer?: string | null;
+  serial?: string | null;
+  notBefore?: Instant | null;
+  notAfter?: Instant | null;
+  daysLeft?: number | null;
+  sans?: string[] | null;
+  /** ECDSA | RSA | Ed25519 */
+  keyType?: string | null;
+  keyBits?: number | null;
+  chainLength?: number | null;
+  selfSigned?: boolean | null;
+}
+
+export interface CertChainEntry {
+  subject?: string | null;
+  issuer?: string | null;
+  notAfter?: Instant | null;
+}
+
+export const CERT_TARGET_KINDS = ["domain", "additional", "ip"] as const;
+
+/** One address the agent probed (TLS handshake against the local Caddy). */
+export interface CertTarget {
+  name: string;
+  kind?: string | null;
+  ok?: boolean | null;
+  error?: string | null;
+  leaf?: CertInfo | null;
+  chain?: CertChainEntry[] | null;
+  chainOk?: boolean | null;
+  /** "ok" or the openssl verify text. */
+  chainDetail?: string | null;
+  nameOk?: boolean | null;
+}
+
+/** `GET /v1/certs` of the agent, verbatim. */
+export interface AgentCertStatus {
+  checkedAt?: Instant | null;
+  mode?: string | null;
+  targets?: CertTarget[] | null;
+  /** The installed custom certificate (mode custom), else null. */
+  installed?: CertInfo | null;
+  /** stuck = ACME mode and the served certificate is not being renewed. */
+  acme?: { stuck?: boolean | null; detail?: string | null } | null;
+}
+
+export interface CertSiteSettings {
+  domain: string;
+  additionalDomains: string[];
+  ipAccess: boolean;
+  tlsMode: string;
+  acmeCa?: string | null;
+  customCertSha256?: string | null;
+  customCaRootSet?: boolean | null;
+}
+
+/** `GET certs` and `POST certs/check`. */
+export interface CertsOverview extends OpsBase {
+  activeVersion: number | null;
+  settings: CertSiteSettings | null;
+  /** null when the agent cannot be asked. */
+  status: AgentCertStatus | null;
+  lastCheck: { at: Instant | null; error: string | null } | null;
+  /** Notification thresholds in days, descending (30, 14, 7, 1). */
+  thresholds: number[] | null;
+  /** Smallest daysLeft over the targets, null if unknown. */
+  daysLeft: number | null;
+  renewalStuck: boolean;
+}
+
+export interface CertUploadInput {
+  certPem: string;
+  /** Write-only: staged on the host, never returned or shown again. */
+  keyPem: string;
+  caRootPem?: string;
+  reason?: string | null;
+}
+
+export const CERT_UPLOAD_PROBLEMS = [
+  "cert_missing",
+  "cert_invalid",
+  "key_missing",
+  "key_invalid",
+  "key_encrypted",
+  "key_mismatch",
+  "key_weak",
+  "key_unsupported",
+  "chain_order",
+  "cert_expired",
+  "cert_not_yet_valid",
+  "san_mismatch",
+  "not_server_cert",
+  "ca_root_invalid",
+  "too_large",
+] as const;
+
+export const CERT_UPLOAD_WARNINGS = ["chain_untrusted", "expires_soon", "self_signed"] as const;
+
+export interface CertUploadFinding {
+  code: string;
+  /** English diagnostic. */
+  detail?: string | null;
+}
+
+/** `POST certs/upload`: validation result; when ok the certificate is staged on the host. */
+export interface CertUploadResult {
+  ok: boolean;
+  problems?: CertUploadFinding[] | null;
+  warnings?: CertUploadFinding[] | null;
+  cert?: CertInfo | null;
+  domains?: string[] | null;
+}
+
+/* ---------- secrets (O6, kurulum-yonetimi §8) ---------- */
+
+export const SECRET_KINDS = ["smtp", "maw", "db", "agent", "kek"] as const;
+export type SecretKind = (typeof SECRET_KINDS)[number];
+
+export interface SecretJobRef {
+  id: Uuid;
+  state: string;
+  finishedAt?: Instant | null;
+  requestedAt?: Instant | null;
+  errorCode?: string | null;
+}
+
+export interface SecretItem {
+  kind: SecretKind | string;
+  configured: boolean;
+  /** settings = saved through the application settings; job = a secret.rotate job of the host agent. */
+  method: "settings" | "job" | string;
+  fourEyes: boolean;
+  /** null = not rotated since installation. */
+  lastRotatedAt: Instant | null;
+  lastRotatedByName: string | null;
+  lastJob?: SecretJobRef | null;
+  openJob?: SecretJobRef | null;
+  /** agent: "k-…", kek: the current key id. */
+  keyId?: string | null;
+  pendingApproval?: { id: Uuid; requestedByName: string | null; requestedAt: Instant | null; expiresAt: Instant | null } | null;
+}
+
+export const SECRET_PURPOSES = [
+  "app-setting-mail",
+  "app-setting-maw",
+  "setup-draft",
+  "ops-offsite",
+  "mfa-secret",
+  "person-data-key",
+  "support-tracking-token",
+  "erasure-ledger",
+] as const;
+
+export interface KekValueCount {
+  purpose: string;
+  total: number;
+  /** Sealed with the current key. */
+  current: number;
+  /** Sealed with another (older) key. */
+  other: number;
+  /** Erased persons' keys (crypto-shredded). */
+  shredded: number;
+}
+
+export interface KekInfo {
+  currentKid: string | null;
+  sealingKid: string | null;
+  nextKid: string | null;
+  retired: { kid: string; retiredAt: Instant | null }[] | null;
+  macGraceDays: number | null;
+  values: KekValueCount[] | null;
+}
+
+/** `GET secrets`. */
+export interface SecretsOverview extends OpsBase {
+  policy: { fourEyes: boolean; operators: number } | null;
+  items: SecretItem[];
+  kek: KekInfo | null;
+  /** Typed confirmation words per operation (tr, en, az). */
+  confirmation: { kek?: string[] | null } | null;
+  institutionShortName: string | null;
+}
+
+/* ---------- hardening audit, break-glass record, migration package (O7) ---------- */
+
+/** Error of an agent call in the O7 answers ({code, message}; the other ops answers send the code only). */
+export interface AgentCallError {
+  code: string;
+  message?: string | null;
+}
+
+export const HARDENING_STATUSES = ["fail", "warn", "skip", "pass"] as const;
+export type HardeningStatus = (typeof HARDENING_STATUSES)[number];
+
+export type HardeningOrigin = "user" | "schedule" | "cli";
+
+export interface HardeningCounts {
+  pass: number;
+  warn: number;
+  fail: number;
+  skip: number;
+}
+
+export interface HardeningCheck {
+  id: string;
+  category: string;
+  status: HardeningStatus | string;
+  /** English, technical. */
+  summary: string;
+  facts?: Record<string, unknown> | null;
+  /** English, technical. */
+  remediation?: string | null;
+  source: "agent" | "api" | string;
+}
+
+export interface HardeningRun {
+  id: Uuid;
+  ranAt: Instant;
+  origin: HardeningOrigin | string;
+  jobId: Uuid | null;
+  agentJobId: string | null;
+  newFailures: string[];
+  counts: HardeningCounts;
+  checks: HardeningCheck[];
+}
+
+export interface HardeningHistoryItem {
+  id: Uuid;
+  ranAt: Instant;
+  origin: HardeningOrigin | string;
+  counts: Partial<HardeningCounts> | null;
+  newFailures: string[] | null;
+}
+
+export interface HardeningAcknowledgement {
+  checkId: string;
+  subject: string;
+  acknowledgedAt: Instant | null;
+  note: string | null;
+  acknowledgedByName: string | null;
+}
+
+export interface BreakGlassEvent {
+  id: Uuid;
+  kind: "MFA_RESET" | string;
+  occurredAt: Instant | null;
+  actor: string | null;
+  jobId: string | null;
+  reason: string | null;
+  notifiedAt: Instant | null;
+  targetName: string | null;
+}
+
+/** `GET hardening` (break-glass list included; the acknowledge answer omits it). */
+export interface HardeningOverview {
+  agentConfigured: boolean;
+  agentError?: AgentCallError | null;
+  latest: HardeningRun | null;
+  history: HardeningHistoryItem[];
+  leftovers?: { keyCopies?: string[] | null; secretSnapshots?: string[] | null } | null;
+  prune?: Record<string, unknown> | null;
+  /** When `sudo ultra audit` last collected the host facts (ssh, firewall, host ports, clock). */
+  hostFactsAt?: Instant | null;
+  /** Ops job id of an open audit. */
+  running: Uuid | null;
+  acknowledgements: HardeningAcknowledgement[];
+  breakGlass?: BreakGlassEvent[];
+}
+
+/** `GET migration`. */
+export interface MigrationOverview {
+  agentConfigured: boolean;
+  agentError?: AgentCallError | null;
+  agent?: {
+    /** Present when this installation was itself restored from a package. */
+    imported?: Record<string, unknown> | null;
+    pending?: Record<string, unknown> | null;
+    artifactTtlHours?: number | null;
+  } | null;
+  exports: OpsJob[];
+  /** Ops job id of an open export request. */
+  open: Uuid | null;
+  /** Typed confirmation words (tr, en, az). */
+  confirmation: string[];
+  passphraseMin: number;
+  shortName: string | null;
 }

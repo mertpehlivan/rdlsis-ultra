@@ -39,17 +39,18 @@ class UserService implements UserDirectory {
     private final Mailer mailer;
     private final AuditLog audit;
     private final Clock clock;
-    private final String publicBaseUrl;
+    /** Public base URL: database setting (AppSettings), read at use — environment value only as a first-boot seed. */
+    private final net.rdlultra.platform.AppSettings appSettings;
 
     UserService(UserAccountRepository users, UserTokenRepository tokens, PasswordEncoder encoder, Mailer mailer,
-                AuditLog audit, Clock clock, @Value("${app.public-base-url}") String publicBaseUrl) {
+                AuditLog audit, Clock clock, net.rdlultra.platform.AppSettings appSettings) {
         this.users = users;
         this.tokens = tokens;
         this.encoder = encoder;
         this.mailer = mailer;
         this.audit = audit;
         this.clock = clock;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        this.appSettings = appSettings;
     }
 
     @Override
@@ -234,7 +235,7 @@ class UserService implements UserDirectory {
     /** Security notice to the account owner (MFA enabled / reset). */
     void notify(UserAccount u, String template) {
         mailer.send(template, u.getLocale(), u.getEmail(), Map.of("name", u.getDisplayName(),
-                "link", publicBaseUrl + "/" + u.getLocale() + ACCOUNT_SECURITY_PATH,
+                "link", appSettings.publicBaseUrl() + "/" + u.getLocale() + ACCOUNT_SECURITY_PATH,
                 "expires", DATE.format(Instant.now(clock).atZone(ZoneId.of("Europe/Istanbul")))));
     }
 
@@ -248,7 +249,7 @@ class UserService implements UserDirectory {
         Instant now = Instant.now(clock);
         Instant expires = now.plus(ttl);
         tokens.save(new UserToken(u.getId(), purpose, Hashing.sha256Hex(raw), now, expires));
-        String link = publicBaseUrl + "/" + u.getLocale() + "/" + path + "/" + raw;
+        String link = appSettings.publicBaseUrl() + "/" + u.getLocale() + "/" + path + "/" + raw;
         mailer.send(template, u.getLocale(), u.getEmail(), Map.of(
                 "name", u.getDisplayName(),
                 "link", link,

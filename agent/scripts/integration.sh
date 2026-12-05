@@ -17,6 +17,7 @@ cleanup() {
   docker ps -aq --filter label=net.rdlultra.job=it | xargs -r docker rm -f >/dev/null 2>&1 || true
   docker network rm "$NET" >/dev/null 2>&1 || true
   docker volume rm "$VOL" >/dev/null 2>&1 || true
+  docker volume ls -q --filter label=net.rdlultra.job=it | xargs -r docker volume rm >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 cleanup
@@ -36,3 +37,6 @@ docker logs "$PROXY" 2>&1 | grep -iE 'alert|error' && { echo "proxy config rejec
 docker run --rm --network "$NET" -v "$ROOT/agent:/src" -v ultra-gocache:/root/.cache -w /src \
   -e ULTRA_IT_DOCKER_HOST="tcp://$PROXY:2375" -e ULTRA_IT_IMAGE="$IMG" -e ULTRA_IT_VOLUME="$VOL" \
   "$GO_IMAGE" go test -count=1 -tags integration -v ./internal/docker/ 2>&1
+n=$(docker volume ls -q --filter label=net.rdlultra.kept-before-restore=it | wc -l)
+[ "$n" -ge 1 ] || { echo "labelled volume was not created through the proxy" >&2; exit 1; }
+echo "labelled volume(s) created through the proxy: $n"

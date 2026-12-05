@@ -3,6 +3,7 @@ package redact
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 )
 
@@ -97,4 +98,24 @@ func Text(s string) string {
 		lines[i] = Line(l)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// Literals replaces every occurrence of the given secret values (e.g. the credentials a job received in its signed,
+// never-persisted secrets) with [REDACTED] before the pattern rules run. Values shorter than 4 bytes are ignored
+// (they would match ordinary text); longer values are replaced first so a secret containing another is fully hidden.
+func Literals(s string, secrets []string) string {
+	if len(secrets) == 0 {
+		return s
+	}
+	vals := make([]string, 0, len(secrets))
+	for _, v := range secrets {
+		if len(v) >= 4 {
+			vals = append(vals, v)
+		}
+	}
+	sort.Slice(vals, func(i, j int) bool { return len(vals[i]) > len(vals[j]) })
+	for _, v := range vals {
+		s = strings.ReplaceAll(s, v, "[REDACTED]")
+	}
+	return s
 }

@@ -200,3 +200,41 @@ export async function api<T = void>(path: string, init: ApiInit = {}): Promise<T
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
+
+/**
+ * Raw file upload (`application/octet-stream` body, file name URL-encoded in `X-File-Name`) with upload progress, so
+ * the API can stream large files through without multipart buffering; XMLHttpRequest because fetch reports no
+ * upload progress. Same CSRF handling as {@link api}; resolves to the parsed JSON body.
+ */
+export async function apiUpload<T>(
+  path: string,
+  file: Blob,
+  options: { filename?: string; onProgress?: (sent: number, total: number) => void; signal?: AbortSignal } = {},
+): Promise<T> {
+  const attempt = async (forceCsrf: boolean): Promise<{ status: number; text: string; type: string }> => {
+    const token = await ensureCsrfToken(forceCsrf);
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", path);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("Accept", "application/json, application/problem+json");
+      if (token) xhr.setRequestHeader(CSRF_HEADER, token);
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) options.onProgress?.(e.loaded, e.total);
+      };
+      xhr.onload = () => resolve({ status: xhr.status, text: xhr.responseText, type: xhr.getResponseHeader("Content-Type") ?? "" });
+      xhr.onerror = () => reject(new ApiError(0, "network_error"));
+      xhr.onabort = () => reject(new ApiError(0, "network_error"));
+      options.signal?.addEventListener("abort", () => xhr.abort(), { once: true });
+      xhr.setRequestHeader("Content-Type", "application/octet-stream");
+      xhr.setRequestHeader("X-File-Name", encodeURIComponent(options.filename ?? (file instanceof File ? file.name : "upload.bin")));
+      xhr.send(file);
+    });
+  };
+  const toResponse = (r: { status: number; text: string; type: string }) =>
+    new Response(r.text === "" ? null : r.text, { status: r.status, headers: { "Content-Type": r.type } });
+  let r = await attempt(false);
+  if (r.status === 403 && (await isGenericForbidden(toResponse(r)))) r = await attempt(true);
+  if (r.status < 200 || r.status >= 300) throw await failure(toResponse(r));
+  return (r.text ? JSON.parse(r.text) : undefined) as T;
+}

@@ -67,7 +67,32 @@ enum NotificationType {
     OPS_APPROVAL_REQUESTED(true, true,
             "İkinci yönetici onayı bekleyen sistem işlemi: {title}",
             "A system operation awaits a second administrator's approval: {title}",
-            "İkinci inzibatçının təsdiqini gözləyən sistem əməliyyatı: {title}");
+            "İkinci inzibatçının təsdiqini gözləyən sistem əməliyyatı: {title}"),
+    /** A release the installation can update to was found by the daily check (O5); {title} = version. */
+    OPS_UPDATE_AVAILABLE(true, true,
+            "Yeni sürüm kurulmaya hazır: {title}",
+            "A new release is ready to install: {title}",
+            "Yeni versiya quraşdırılmağa hazırdır: {title}"),
+    /** A served TLS certificate expires within 30/14/7/1 days (O6, daily check); {title} = site name, {n} = days left. */
+    OPS_CERT_EXPIRING(true, true,
+            "TLS sertifikasının süresi {n} gün içinde doluyor: {title}",
+            "The TLS certificate expires in {n} days: {title}",
+            "TLS sertifikatının müddəti {n} gün ərzində bitir: {title}"),
+    /** The automatic (ACME) certificate renewal looks stuck (O6): too close to expiry or the name is not covered. */
+    OPS_CERT_RENEWAL_STUCK(true, true,
+            "Otomatik sertifika yenilemesi ilerlemiyor: {title}",
+            "The automatic certificate renewal is not progressing: {title}",
+            "Avtomatik sertifikat yenilənməsi irəliləmir: {title}"),
+
+    OPS_HARDENING_FAILED(true, true,
+            "Sertleştirme denetiminde {n} yeni başarısız kontrol: {title}",
+            "The hardening audit found {n} new failed check(s): {title}",
+            "Sərtləşdirmə auditində {n} yeni uğursuz yoxlama: {title}"),
+
+    OPS_BREAK_GLASS(true, true,
+            "Sunucu komut satırından acil erişim işlemi yapıldı: {title}",
+            "A break-glass action was taken on the server command line: {title}",
+            "Server komanda sətrindən təcili giriş əməliyyatı icra edildi: {title}");
 
     final boolean defaultInApp;
     final boolean defaultEmail;
@@ -94,7 +119,8 @@ enum NotificationType {
     net.rdlultra.access.Permission audience() {
         return switch (this) {
             case SUPPORT_ASSIGNED, SUPPORT_REQUESTER_REPLIED, SUPPORT_NEW_TICKET -> net.rdlultra.access.Permission.SUPPORT_MANAGE;
-            case OPS_JOB_DONE, OPS_JOB_FAILED, OPS_APPROVAL_REQUESTED -> net.rdlultra.access.Permission.PLATFORM_OPS_MANAGE;
+            case OPS_JOB_DONE, OPS_JOB_FAILED, OPS_APPROVAL_REQUESTED, OPS_UPDATE_AVAILABLE, OPS_CERT_EXPIRING,
+                 OPS_CERT_RENEWAL_STUCK, OPS_HARDENING_FAILED, OPS_BREAK_GLASS -> net.rdlultra.access.Permission.PLATFORM_OPS_MANAGE;
             default -> null;
         };
     }

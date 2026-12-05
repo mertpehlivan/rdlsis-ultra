@@ -1,6 +1,7 @@
 # RDL Ultra docker-socket-proxy policy (agent-protocol §7). Replaces the image's env-flag template: instead of
 # whole API sections, only the exact method + path pairs the agent uses are allowed, and container creation is
-# restricted to "rdlultra-job-*" one-off containers whose body asks for nothing privileged.
+# restricted to "rdlultra-job-*" one-off containers and to the project's own service containers (recreated by the
+# update helper with `docker compose`, O5), whose body asks for nothing privileged.
 # Mounted at /usr/local/etc/haproxy/haproxy.cfg.template (the entrypoint substitutes ${BIND_CONFIG}).
 global
     log stdout format raw daemon "${LOG_LEVEL}"
@@ -43,28 +44,62 @@ frontend dockerfrontend
     acl p_create     path_reg ^(/v[0-9.]+)?/containers/create$
     acl p_pull       path_reg ^(/v[0-9.]+)?/images/create$
     acl p_image      path_reg ^(/v[0-9.]+)?/images/[A-Za-z0-9_.:/@-]+/json$
+    # stdin of a one-off job container (secrets handed over without env, argv or files; O4)
+    acl p_attach     path_reg ^(/v[0-9.]+)?/containers/rdlultra-job-[A-Za-z0-9_.-]+/attach$
+    # O5 update helper (`docker compose up` of the project's services): rename during a recreate, read-only network
+    # and volume lookups, offline image bundles. Networks and volumes are never created, connected or removed here.
+    acl p_rename     path_reg ^(/v[0-9.]+)?/containers/[A-Za-z0-9_.-]+/rename$
+    acl p_netread    path_reg ^(/v[0-9.]+)?/networks(/[A-Za-z0-9_.-]+)?$
+    acl p_volread    path_reg ^(/v[0-9.]+)?/volumes(/[A-Za-z0-9_.-]+)?$
+    acl p_images     path_reg ^(/v[0-9.]+)?/images/json$
+    acl p_load       path_reg ^(/v[0-9.]+)?/images/load$
 
     acl job_name urlp(name) -m reg ^rdlultra-job-[A-Za-z0-9_.-]+$
+    # compose names of the project's services (never docker-socket-proxy: it holds the Docker socket and is
+    # recreated only by the host-side installer / upgrade.sh). A recreate creates the new container as
+    # "<12 hex>_<name>", removes the old one and renames the new one to <name>.
+    acl svc_name urlp(name) -m reg ^([0-9a-f]{12}_)?rdlultra-(postgres|valkey|s3|api|web|caddy|backup|ultra-agent)-[0-9]{1,3}$
+    acl caddy_name urlp(name) -m reg ^([0-9a-f]{12}_)?rdlultra-caddy-[0-9]{1,3}$
+    acl agent_name urlp(name) -m reg ^([0-9a-f]{12}_)?rdlultra-ultra-agent-[0-9]{1,3}$
+    acl rename_ok urlp(name) -m reg ^([0-9a-f]{12}_)?rdlultra-(postgres|valkey|s3|api|web|caddy|backup|ultra-agent)-[0-9]{1,3}$
+    # attach is for writing stdin only: reading a container's output goes through /logs
+    acl attach_out urlp(stdout) -m reg -i ^(1|true)$
+    acl attach_out urlp(stderr) -m reg -i ^(1|true)$
+    acl attach_out urlp(logs) -m reg -i ^(1|true)$
 
     # anything in a create body that would escape the one-off sandbox (Docker decodes JSON keys
-    # case-insensitively, hence -i; \u escapes could hide a key, so they are refused outright)
+    # case-insensitively, hence -i; \u escapes could hide a key, so they are refused — except the three HTML escapes
+    # Go's JSON encoder emits for <, > and & (docker compose sends MAIL_FROM="RDL Ultra <no-reply@…>" that way),
+    # which cannot form a key name)
     acl body_bad req.body -m reg -i '"privileged"\s*:\s*true'
-    acl body_bad req.body -m reg -i '"capadd"\s*:\s*\[\s*"'
+    # added capabilities: only caddy (NET_BIND_SERVICE) and the agent itself (DAC_OVERRIDE), exactly as compose.yaml
+    acl body_cap req.body -m reg -i '"capadd"\s*:\s*\[\s*"'
+    acl cap_caddy req.body -m reg -i '"capadd"\s*:\s*\[\s*"(cap_)?net_bind_service"\s*\]'
+    acl cap_agent req.body -m reg -i '"capadd"\s*:\s*\[\s*"(cap_)?dac_override"\s*\]'
     acl body_bad req.body -m reg -i '"(pidmode|ipcmode|utsmode|usernsmode|cgroupnsmode)"\s*:\s*"host'
     acl body_bad req.body -m reg -i '"networkmode"\s*:\s*"(host|container:)'
     acl body_bad req.body -m reg -i '"devices"\s*:\s*\[\s*\{'
-    acl body_bad req.body -m reg -i '"binds"\s*:\s*\[\s*"'
+    # binds (compose's short volume syntax): every entry must be /opt/rdlultra (or below) or a named volume
+    acl body_bad req.body -m reg -i '"binds"\s*:\s*\[(\s*"[^"\\]*"\s*,)*\s*"(?!/opt/rdlultra[/:]|[A-Za-z0-9][A-Za-z0-9_.-]*:)'
+    acl body_bad req.body -m reg -i '"binds"\s*:\s*\[[^\]]*(\.\.|\\)'
     acl body_bad req.body -m reg -i '"volumesfrom"\s*:\s*\[\s*"'
     acl body_bad req.body -m reg -i '"securityopt"\s*:\s*\[[^\]]*unconfined'
-    acl body_bad req.body -m reg -i '"source"\s*:\s*"/(?!opt/rdlultra/)'
+    acl body_bad req.body -m reg -i '"source"\s*:\s*"/(?!opt/rdlultra[/"])'
     acl body_bad req.body -m reg -i '"source"\s*:\s*"[^"]*\.\.'
     acl body_bad req.body -m reg -i '"type"\s*:\s*"(npipe|cluster)"'
-    acl body_bad req.body -m reg '\\u'
+    acl body_bad req.body -m reg '\\u(?!003[cCeE]|0026)'
     acl body_big req.body_size gt 16000
 
     http-request deny if m_post p_create body_bad
     http-request deny if m_post p_create body_big
+    http-request deny if m_post p_create body_cap !caddy_name !agent_name
+    http-request deny if m_post p_create body_cap caddy_name !cap_caddy
+    http-request deny if m_post p_create body_cap agent_name !cap_agent
     http-request allow if m_post p_create job_name
+    http-request allow if m_post p_create svc_name
+    http-request allow if m_post p_rename rename_ok
+    http-request deny if m_post p_attach attach_out
+    http-request allow if m_post p_attach
 
     http-request allow if m_get p_meta
     http-request allow if m_get p_list
@@ -73,6 +108,10 @@ frontend dockerfrontend
     http-request allow if m_delete p_container
     http-request allow if m_post p_pull
     http-request allow if m_get p_image
+    http-request allow if m_get p_images
+    http-request allow if m_post p_load
+    http-request allow if m_get p_netread
+    http-request allow if m_get p_volread
     http-request deny
 
     default_backend dockerbackend

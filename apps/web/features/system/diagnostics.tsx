@@ -1,10 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, CheckCircle2, CircleAlert, Download, FileArchive, Scale } from "lucide-react";
+import { CheckCircle2, CircleAlert, Download, FileArchive, Scale } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,18 +29,18 @@ import {
   useOperationLabel,
 } from "./shared";
 
-/** Diagnostics (kurulum-yonetimi §5.6, K28, K30): bundle, heartbeat preview, operations policy. */
+/** Diagnostics (kurulum-yonetimi §5.6, K30): bundle and operations policy; the K28 heartbeat has its own page (O8). */
 export function SystemDiagnostics() {
   return (
     <div className="flex flex-col gap-6">
       <BundleCard />
-      <HeartbeatCard />
+      <FleetPointer />
       <PolicyCard />
     </div>
   );
 }
 
-async function sha256Hex(blob: Blob): Promise<string> {
+export async function sha256Hex(blob: Blob): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -212,100 +211,35 @@ function BundleCard() {
   );
 }
 
-function HeartbeatCard() {
+/** The heartbeat moved to its own page (O8): a pointer, so operators used to finding it here still do. */
+function FleetPointer() {
   const t = useTranslations("system.diagnostics");
-  const hb = useQuery({ queryKey: [...OPS_KEY, "heartbeat"], queryFn: opsApi.heartbeat });
-  const flag = (v: boolean | null | undefined) =>
-    v === null || v === undefined ? (
-      <Badge variant="outline">–</Badge>
-    ) : (
-      <Badge variant={v ? "success" : "neutral"}>{v ? t("enabled") : t("disabled")}</Badge>
-    );
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Activity className="size-5 text-accent" aria-hidden="true" />
-          {t("heartbeatTitle")}
-        </CardTitle>
-        <CardDescription>{t("heartbeatDescription")}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 text-sm">
-        {hb.isPending ? (
-          <Skeleton className="h-32" />
-        ) : hb.isError ? (
-          <ErrorExplanation error={hb.error} />
-        ) : (
-          <>
-            <AgentNotice data={hb.data} />
-            <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr]">
-              <dt className="text-muted">{t("institutionFlag")}</dt>
-              <dd>{flag(hb.data.enabled)}</dd>
-              <dt className="text-muted">{t("agentFlag")}</dt>
-              <dd>{flag(hb.data.agentEnabled)}</dd>
-              {hb.data.endpoint ? (
-                <>
-                  <dt className="text-muted">{t("endpoint")}</dt>
-                  <dd className="font-mono text-xs break-all">{hb.data.endpoint}</dd>
-                </>
-              ) : null}
-            </dl>
-            {hb.data.agentEnabled !== null && hb.data.agentEnabled !== hb.data.enabled ? (
-              <Callout variant="info">{t("flagsDiffer")}</Callout>
-            ) : null}
-            {hb.data.payload ? (
-              <>
-                {hb.data.schemaValid ? (
-                  <p className="flex items-center gap-1.5 font-medium text-success">
-                    <CheckCircle2 className="size-4" aria-hidden="true" />
-                    {t("schemaValid")}
-                  </p>
-                ) : (
-                  <Callout variant="danger" title={t("schemaInvalid")}>
-                    <ul className="list-disc ps-5 font-mono text-xs">
-                      {hb.data.violations.map((v) => (
-                        <li key={v}>{v}</li>
-                      ))}
-                    </ul>
-                  </Callout>
-                )}
-                <div className="flex flex-col gap-1.5">
-                  <p className="font-medium">{t("payloadTitle")}</p>
-                  <pre
-                    tabIndex={0}
-                    aria-label={t("payloadLabel")}
-                    className="max-h-96 overflow-auto rounded-md border border-border bg-surface-2 p-3 font-mono text-xs"
-                  >
-                    {JSON.stringify(hb.data.payload, null, 2)}
-                  </pre>
-                  <p className="text-xs text-muted">{t("notSentYet")}</p>
-                </div>
-              </>
-            ) : hb.data.agentConfigured ? (
-              <p className="text-muted">{t("noPreview")}</p>
-            ) : null}
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <Callout variant="info" title={t("fleetMovedTitle")}>
+      <p>{t("fleetMovedBody")}</p>
+      <p className="mt-2">
+        <Link href="/panel/admin/system/fleet" className="font-medium text-accent underline-offset-4 hover:underline">
+          {t("fleetMovedLink")}
+        </Link>
+      </p>
+    </Callout>
   );
 }
 
-type PolicyChange = { field: "fourEyes" | "heartbeatEnabled"; value: boolean };
+type PolicyChange = { field: "fourEyes"; value: boolean };
 
 function PolicyCard() {
   const t = useTranslations("system.diagnostics");
   const instant = useInstant();
   const qc = useQueryClient();
-  const ids = { fourEyes: useId(), heartbeat: useId() };
+  const ids = { fourEyes: useId() };
   const [change, setChange] = useState<PolicyChange | null>(null);
   const [saved, setSaved] = useState(false);
   const policy = useQuery({ queryKey: [...OPS_KEY, "policy"], queryFn: opsApi.policy });
 
   const dialog = (c: PolicyChange | null) => {
     if (!c) return { title: "", body: "" };
-    if (c.field === "fourEyes") return c.value ? { title: t("fourEyesOnTitle"), body: t("fourEyesOnBody") } : { title: t("fourEyesOffTitle"), body: "" };
-    return c.value ? { title: t("heartbeatOnTitle"), body: t("heartbeatOnBody") } : { title: t("heartbeatOffTitle"), body: t("heartbeatOffBody") };
+    return c.value ? { title: t("fourEyesOnTitle"), body: t("fourEyesOnBody") } : { title: t("fourEyesOffTitle"), body: "" };
   };
   const d = dialog(change);
   const fourEyesOff = change?.field === "fourEyes" && !change.value;
@@ -347,7 +281,6 @@ function PolicyCard() {
         ) : (
           <>
             {row(policy.data, "fourEyes", ids.fourEyes, t("fourEyes"), t("fourEyesHint"))}
-            {row(policy.data, "heartbeatEnabled", ids.heartbeat, t("heartbeat"), t("heartbeatHint"))}
             <p className="text-muted">
               {t("operators", { count: policy.data.operators })}
               {policy.data.updatedAt ? ` ${t("policyUpdated", { time: instant(policy.data.updatedAt) })}` : null}
@@ -369,7 +302,7 @@ function PolicyCard() {
         title={d.title}
         description={d.body || undefined}
         reason="required"
-        destructive={fourEyesOff || (change?.field === "heartbeatEnabled" && !change.value)}
+        destructive={fourEyesOff}
         confirmLabel={change?.value ? t("turnOn") : t("turnOff")}
         onConfirm={async (reason) => {
           if (!change) return;

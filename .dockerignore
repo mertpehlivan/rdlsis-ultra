@@ -6,6 +6,8 @@
 !infra/prod.env.example
 **/node_modules
 **/target
+# the migration tool has a Java package named "target" (Ultra-side writers), not a Maven build directory
+!tools/migrate-rdlsis/src/main/java/net/rdlultra/migrate/target
 **/.next
 apps/web/.next
 **/*.log

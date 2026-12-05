@@ -137,14 +137,14 @@ class NotificationFlowTest {
         assertThat(((Number) json(user.get("/api/v1/me/notifications/unread-count")).get("unread")).longValue()).isZero();
 
         // monthly statistics bulletin: computed with the recipient's own grants; once per month
-        digests.runStatsDigests(LocalDate.now());
+        digests.runStatsDigests(LocalDate.now(java.time.ZoneOffset.UTC));
         String bulletin = jdbc.queryForObject("""
                 select body_text from email_message where to_address = ? and template_code = 'notification.stats_digest'
                 order by created_at desc limit 1""", String.class, TestClient.ADMIN_EMAIL);
-        assertThat(bulletin).contains("• ").contains(String.valueOf(LocalDate.now().getYear() - 1));
+        assertThat(bulletin).contains("• ").contains(String.valueOf(LocalDate.now(java.time.ZoneOffset.UTC).getYear() - 1));
         int bulletins = jdbc.queryForObject("select count(*) from email_message where template_code = 'notification.stats_digest' "
                 + "and to_address = ?", Integer.class, TestClient.ADMIN_EMAIL);
-        digests.runStatsDigests(LocalDate.now());
+        digests.runStatsDigests(LocalDate.now(java.time.ZoneOffset.UTC));
         assertThat(jdbc.queryForObject("select count(*) from email_message where template_code = 'notification.stats_digest' "
                 + "and to_address = ?", Integer.class, TestClient.ADMIN_EMAIL)).isEqualTo(bulletins);
         assertThat(jdbc.queryForObject("select count(*) from email_message where template_code = 'notification.stats_digest' "

@@ -34,26 +34,48 @@ class MawClient {
     private static final Duration BREAKER_OPEN = Duration.ofSeconds(60);
 
     private final MawProperties props;
+    private final net.rdlultra.platform.AppSettings settings;
     private final StringRedisTemplate redis;
-    private final RestClient http;
+    private volatile Built built;
     private final AtomicInteger consecutiveFailures = new AtomicInteger();
     private final AtomicReference<Instant> openUntil = new AtomicReference<>(Instant.EPOCH);
     private final io.micrometer.core.instrument.MeterRegistry meters;
 
-    MawClient(MawProperties props, StringRedisTemplate redis, io.micrometer.core.instrument.MeterRegistry meters) {
+    /** RestClient of one version of the MAW settings (base URL + key from app_setting maw, §3: no restart). */
+    private record Built(int version, RestClient http, boolean configured) {
+    }
+
+    MawClient(MawProperties props, net.rdlultra.platform.AppSettings settings, StringRedisTemplate redis,
+              io.micrometer.core.instrument.MeterRegistry meters) {
         this.props = props;
+        this.settings = settings;
         this.redis = redis;
         this.meters = meters;
         io.micrometer.core.instrument.Gauge.builder("rdlultra.maw.circuit.open", openUntil,
                         u -> Instant.now().isBefore(u.get()) ? 1 : 0)
                 .description("1 while the MAW circuit breaker is open").register(meters);
+    }
+
+    /** Builds the client of the current MAW settings; rebuilt when the maw section's version changes. */
+    private Built current() {
+        net.rdlultra.platform.AppSettings.Maw m = settings.maw();
+        Built b = built;
+        if (b == null || b.version() != m.version()) {
+            b = new Built(m.version(), http(m.baseUrl(), m.apiKey(), props.connectTimeout(), props.readTimeout()),
+                    m.configured());
+            built = b;
+        }
+        return b;
+    }
+
+    static RestClient http(String baseUrl, String apiKey, Duration connectTimeout, Duration readTimeout) {
         SimpleClientHttpRequestFactory f = new SimpleClientHttpRequestFactory();
-        f.setConnectTimeout(props.connectTimeout());
-        f.setReadTimeout(props.readTimeout());
-        this.http = RestClient.builder()
-                .baseUrl(props.baseUrl() == null ? "http://maw.invalid" : props.baseUrl().replaceAll("/+$", "") + "/v1")
+        f.setConnectTimeout(connectTimeout);
+        f.setReadTimeout(readTimeout);
+        return RestClient.builder()
+                .baseUrl(baseUrl == null || baseUrl.isBlank() ? "http://maw.invalid" : baseUrl.replaceAll("/+$", "") + "/v1")
                 .requestFactory(f)
-                .defaultHeader("Authorization", "Bearer " + (props.apiKey() == null ? "" : props.apiKey()))
+                .defaultHeader("Authorization", "Bearer " + (apiKey == null ? "" : apiKey))
                 .build();
     }
 
@@ -74,30 +96,30 @@ class MawClient {
     }
 
     Map<String, Object> update(Map<String, Object> body, Lane lane) {
-        return call(lane, () -> http.post().uri("/ext/updates").contentType(MediaType.APPLICATION_JSON)
+        return call(lane, http -> http.post().uri("/ext/updates").contentType(MediaType.APPLICATION_JSON)
                 .body(Json.write(body)).retrieve().body(String.class));
     }
 
     Map<String, Object> updateBatch(List<Map<String, Object>> items) {
-        return call(Lane.BACKGROUND, () -> http.post().uri("/ext/updates/batch").contentType(MediaType.APPLICATION_JSON)
+        return call(Lane.BACKGROUND, http -> http.post().uri("/ext/updates/batch").contentType(MediaType.APPLICATION_JSON)
                 .body(Json.write(Map.of("items", items))).retrieve().body(String.class));
     }
 
     Map<String, Object> requests(List<Long> ids) {
         String csv = String.join(",", ids.stream().map(String::valueOf).toList());
-        return call(Lane.POLL, () -> http.get().uri(u -> u.path("/ext/requests").queryParam("ids", csv)
+        return call(Lane.POLL, http -> http.get().uri(u -> u.path("/ext/requests").queryParam("ids", csv)
                 .queryParam("lang", "tr").build()).retrieve().body(String.class));
     }
 
     Map<String, Object> profile(long researcherId) {
-        Map<String, Object> out = call(Lane.PULL, () -> http.get().uri("/ext/researchers/{id}/profile", researcherId)
+        Map<String, Object> out = call(Lane.PULL, http -> http.get().uri("/ext/researchers/{id}/profile", researcherId)
                 .retrieve().body(String.class));
         requireSchema(out);
         return out;
     }
 
     Map<String, Object> publications(long researcherId, Instant since, int page, int size) {
-        Map<String, Object> out = call(Lane.PULL, () -> http.get().uri(u -> {
+        Map<String, Object> out = call(Lane.PULL, http -> http.get().uri(u -> {
             var b = u.path("/ext/researchers/{id}/publications").queryParam("page", page).queryParam("size", size)
                     .queryParam("include_inactive", true);
             if (since != null) {
@@ -110,22 +132,23 @@ class MawClient {
     }
 
     void erase(long researcherId) {
-        call(Lane.BACKGROUND, () -> http.delete().uri("/ext/researchers/{id}", researcherId).retrieve().body(String.class));
+        call(Lane.BACKGROUND, http -> http.delete().uri("/ext/researchers/{id}", researcherId).retrieve().body(String.class));
     }
 
     Map<String, Object> health() {
-        return call(Lane.USER, () -> http.get().uri("/ext/health").retrieve().body(String.class));
+        return call(Lane.USER, http -> http.get().uri("/ext/health").retrieve().body(String.class));
     }
 
     boolean configured() {
-        return props.configured();
+        return settings.maw().configured();
     }
 
     // ---------------------------------------------------------------- budget, breaker, errors
 
     /** Every MAW call is timed: rdlultra_maw_requests_seconds{lane, outcome} (outcome = ok, http_4xx, http_5xx, unreachable, budget, circuit). */
-    private Map<String, Object> call(Lane lane, java.util.function.Supplier<String> request) {
-        if (!props.configured()) {
+    private Map<String, Object> call(Lane lane, java.util.function.Function<RestClient, String> request) {
+        Built client = current();
+        if (!client.configured()) {
             throw new Unavailable("maw_not_configured");
         }
         if (Instant.now().isBefore(openUntil.get())) {
@@ -141,7 +164,7 @@ class MawClient {
         io.micrometer.core.instrument.Timer.Sample sample = io.micrometer.core.instrument.Timer.start(meters);
         String outcome = "ok";
         try {
-            String body = request.get();
+            String body = request.apply(client.http());
             consecutiveFailures.set(0);
             return body == null || body.isBlank() ? Map.of() : Json.read(body, Map.class);
         } catch (RestClientResponseException e) {

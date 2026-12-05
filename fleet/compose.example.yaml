@@ -1,0 +1,64 @@
+# RDL Ultra fleet board — example deployment (vendor side, K28). Copy next to a Caddyfile and an operator file:
+#
+#   ./Caddyfile                          see below
+#   ./secrets/fleet_operator.json        docker run --rm -i -v "$PWD/secrets:/out" --user 65532:65532 \
+#                                          --entrypoint /usr/local/bin/ultra-fleet ghcr.io/rdlultra/rdlultra-fleet@sha256:<digest> \
+#                                          operator init --user operator --out /out/fleet_operator.json
+#                                        (the directory must be writable by uid 65532; the file ends up 0600, owner 65532)
+#
+# Pin the image by the digest published with the release (fleet-image.txt), not by tag.
+#
+# Caddyfile:
+#   fleet.example.net {
+#     encode gzip
+#     reverse_proxy fleet:8090
+#   }
+# Caddy terminates TLS (installations send heartbeats only over https://). The board itself never records client
+# addresses; keep Caddy's access log off (the default) so the front does not either.
+name: ultra-fleet
+
+services:
+  fleet:
+    image: ghcr.io/rdlultra/rdlultra-fleet@sha256:<digest from fleet-image.txt>
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    user: "65532:65532"
+    environment:
+      FLEET_LISTEN: ":8090"
+      FLEET_DATA: /var/lib/ultra-fleet
+      FLEET_OPERATOR_FILE: /run/secrets/fleet_operator.json
+      FLEET_MIN_INTERVAL: 10m
+      FLEET_STALE_AFTER: 48h
+      # FLEET_LATEST_VERSION: "0.3.0"   # default: the highest version any installation reports
+    volumes:
+      - fleetdata:/var/lib/ultra-fleet
+      - ./secrets/fleet_operator.json:/run/secrets/fleet_operator.json:ro
+    networks: [fleet]
+    mem_limit: 256m
+    cpus: 1
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on: [fleet]
+    networks: [fleet]
+
+networks:
+  fleet: {}
+
+volumes:
+  fleetdata: {}
+  caddydata: {}
+  caddyconfig: {}

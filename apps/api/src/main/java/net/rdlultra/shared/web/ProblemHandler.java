@@ -49,7 +49,11 @@ public class ProblemHandler {
 
     @ExceptionHandler(DomainException.Invalid.class)
     ProblemDetail invalid(DomainException e) {
-        return problem(HttpStatus.UNPROCESSABLE_CONTENT, e.getCode(), e.getMessage());
+        ProblemDetail pd = problem(HttpStatus.UNPROCESSABLE_CONTENT, e.getCode(), e.getMessage());
+        if (e instanceof DomainException.Invalid i && i.errors() != null && !i.errors().isEmpty()) {
+            pd.setProperty("errors", i.errors());
+        }
+        return pd;
     }
 
     /** 429 with {@code Retry-After} (seconds until the window resets) and {@code retryAfterSeconds} in the body. */

@@ -1,8 +1,9 @@
 # RDL Ultra host agent (K32): static Go binary on an empty (scratch) base + CA certificates, < 20 MB.
 #   docker build -f infra/docker/agent.Dockerfile --build-arg VERSION=0.2.0 -t ghcr.io/rdlultra/agent:0.2.0 .
 # Build context = repository root: the image also carries the deployment templates (infra/compose.prod.yaml,
-# Caddyfile, maintenance page, socket-proxy policy, backup scripts) so the installer and later config.render use
-# exactly the templates of the release they verified.
+# caddy/Caddyfile.tmpl + config/settings.env.tmpl — rendered by config.apply, update and `config bootstrap` —,
+# maintenance page, socket-proxy policy, backup scripts) so the installer and later config.render use exactly the
+# templates of the release they verified.
 #
 # Runs as root inside the container, deliberately: it must read root-owned 0600 secrets, write the root-owned
 # /opt/rdlultra tree, write FAILED markers into backup directories owned by the postgres uid, and create the
@@ -25,6 +26,7 @@ COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certifica
 COPY --from=build /out/ultra-agent /usr/local/bin/ultra-agent
 COPY infra/compose.prod.yaml /usr/share/rdlultra/templates/compose.prod.yaml
 COPY infra/caddy/ /usr/share/rdlultra/templates/caddy/
+COPY infra/config/ /usr/share/rdlultra/templates/config/
 COPY infra/socket-proxy/ /usr/share/rdlultra/templates/socket-proxy/
 COPY infra/backup/ /usr/share/rdlultra/templates/backup/
 COPY infra/postgres/ /usr/share/rdlultra/templates/postgres/

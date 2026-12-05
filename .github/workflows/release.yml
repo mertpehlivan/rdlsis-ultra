@@ -86,6 +86,7 @@ jobs:
           [[ "$(git rev-parse "refs/tags/$TAG^{commit}")" == "$commit" ]] || die "checked-out commit is not $TAG"
           git merge-base --is-ancestor "$commit" "origin/$DEFAULT_BRANCH" || die "$TAG is not on $DEFAULT_BRANCH"
           [[ "$(install_const COSIGN_VERSION)" == "$COSIGN_RELEASE" ]] || die "COSIGN_RELEASE ($COSIGN_RELEASE) differs from install.sh COSIGN_VERSION"
+          # shellcheck disable=SC2153 # CHANNEL is set by env: above (lib.sh also defines CHANNELS)
           is_channel "$CHANNEL" || die "channel must be stable or lts"
           for l in tr en az; do [[ -s "CHANGELOG/$version.$l.md" ]] || die "missing release notes CHANGELOG/$version.$l.md"; done
           if [[ -z "$MIN_FROM" && -s "CHANGELOG/$version.min-from" ]]; then MIN_FROM=$(tr -d '[:space:]' < "CHANGELOG/$version.min-from"); fi
@@ -99,7 +100,7 @@ jobs:
             echo "tag=$TAG"; echo "version=$version"; echo "channel=$CHANNEL"; echo "min_from=$MIN_FROM"
             echo "prefix=$prefix"; echo "registry=${prefix%%/*}"; echo "tlog=$tlog"; echo "commit=$commit"
           } >> "$GITHUB_OUTPUT"
-          echo "RDL Ultra $version ($CHANNEL, minFromVersion $MIN_FROM) → ${prefix}{api,web,agent,backup}, tlog=$tlog" >> "$GITHUB_STEP_SUMMARY"
+          echo "RDL Ultra $version ($CHANNEL, minFromVersion $MIN_FROM) → ${prefix}{api,web,agent,backup,migrate}, tlog=$tlog" >> "$GITHUB_STEP_SUMMARY"
       - name: Pin third-party images (compose.prod.yaml defaults → digests)
         id: third
         run: |
@@ -132,7 +133,9 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        image: [api, web, agent, backup]
+        # fleet = the vendor-side K28 fleet board: built and signed here, but kept out of the release manifest and
+        # the offline bundle (step "Fleet board image" in `sign`)
+        image: [api, web, agent, backup, migrate, fleet]
         arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -159,8 +162,9 @@ jobs:
         run: |
           set -euo pipefail
           extra=()
-          # the backup image is built on exactly the postgres digest the manifest pins
-          [[ "$IMAGE" != backup ]] || extra=(--build-arg "POSTGRES_IMAGE=$POSTGRES_IMAGE")
+          # the backup image and the rdl-sis migration tool (O9: pg_restore of uploaded dumps) are built on exactly
+          # the postgres digest the manifest pins
+          [[ "$IMAGE" != backup && "$IMAGE" != migrate ]] || extra=(--build-arg "POSTGRES_IMAGE=$POSTGRES_IMAGE")
           mkdir -p digests
           infra/release/build-image.sh --name "$IMAGE" --platform "linux/$ARCH" --repo "$PREFIX$IMAGE" \
             --version "$VERSION" --revision "$COMMIT" --source "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
@@ -225,7 +229,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           set -euo pipefail
-          for name in api web agent backup; do
+          for name in api web agent backup migrate; do
             d=$(infra/release/merge-image.sh --repo "$PREFIX$name" --version "$VERSION" \
                   --digest "$(cat "digests/$name-amd64")" --digest "$(cat "digests/$name-arm64")")
             echo "$name=$PREFIX$name@$d" | tee -a images.env
@@ -239,6 +243,24 @@ jobs:
           set -euo pipefail
           mapfile -t refs < <(cut -d= -f2- images.env)
           infra/release/sign-image.sh --tlog "$TLOG" "${refs[@]}"
+      - name: Fleet board image (vendor side; not in the release manifest or the offline bundle)
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          TLOG: ${{ needs.prepare.outputs.tlog }}
+          PREFIX: ${{ needs.prepare.outputs.prefix }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          d=$(infra/release/merge-image.sh --repo "${PREFIX}fleet" --version "$VERSION" \
+                --digest "$(cat digests/fleet-amd64)" --digest "$(cat digests/fleet-arm64)")
+          ref="${PREFIX}fleet@$d"
+          infra/release/sign-image.sh --tlog "$TLOG" "$ref"
+          got=$(docker run --rm --network none "$ref" version)
+          [[ "$got" == "$VERSION" ]] || { echo "::error::fleet image reports version '$got', expected $VERSION"; exit 1; }
+          # deploy by this digest (fleet/compose.example.yaml); verify with: cosign verify --key cosign.pub <ref>
+          printf '%s\n' "$ref" > dist/fleet-image.txt
+          echo "fleet board image (not part of the institution release): \`$ref\`" >> "$GITHUB_STEP_SUMMARY"
       - name: Installer with embedded public key
         run: infra/release/embed-pubkey.sh --key dist/cosign.pub --out dist/install.sh
       - name: Release manifest
@@ -273,6 +295,17 @@ jobs:
           flags=(); [[ "$TLOG" == true ]] || flags=(--ignore-tlog)
           infra/release/verify-release.sh --installer dist/install.sh --key dist/cosign.pub \
             --manifest dist/release.json --version "$VERSION" --check-third-party "${flags[@]}"
+      - name: Verify like the host agent (update.check / update.run accept exactly what was signed)
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          agent=$(sed -n 's/^agent=//p' images.env)
+          # update.run rehearses the new agent image and requires it to report the manifest version
+          got=$(docker run --rm --network none "$agent" version)
+          [[ "$got" == "$VERSION" ]] || { echo "::error::agent image reports version '$got', manifest says $VERSION"; exit 1; }
+          docker run --rm --network none -v "$PWD/dist:/release:ro" "$agent" \
+            release verify /release/release.json /release/release.json.sigstore.json /release/cosign.pub
       - name: SBOM + provenance export, release site
         env:
           VERSION: ${{ needs.prepare.outputs.version }}

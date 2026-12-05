@@ -300,7 +300,12 @@
     "catalogue_install_failed": "Qeyd növlərinin standart kataloqu quraşdırıla bilmədi.",
     "report_failed": "Hesabat hazırlana bilmədi. Bir qədər sonra yenidən cəhd edin; problem davam edərsə, dəstək sorğusu yaradın.",
     "retryInSeconds": "Həddən artıq cəhd edildi. {seconds} saniyədən sonra yenidən cəhd edin.",
-    "retryInMinutes": "Həddən artıq cəhd edildi. {minutes} dəqiqədən sonra yenidən cəhd edin."
+    "retryInMinutes": "Həddən artıq cəhd edildi. {minutes} dəqiqədən sonra yenidən cəhd edin.",
+    "config_apply_running": "Hazırda başqa konfiqurasiya versiyası tətbiq edilir. Tapşırıq bitdikdən sonra yenidən cəhd edin.",
+    "invalid_settings": "Parametrlər yanlışdır; işarələnmiş sahələri düzəldin.",
+    "pack_kind_invalid": "Bu fayl parametrlər paketi deyil.",
+    "ror_unreachable": "ROR xidmətinə qoşulmaq mümkün olmadı. Təşkilat məlumatlarını əl ilə daxil edə bilərsiniz.",
+    "first_backup_started": "İlk ehtiyat nüsxə artıq başladılıb."
   },
   "validation": {
     "required": "Bu sahə məcburidir.",
@@ -394,7 +399,102 @@
     "nextStep1": "Administrator hesabı ilə sistemə daxil olun.",
     "nextStep2": "Hesab → Təhlükəsizlik səhifəsində şifrənizi və bu açarı daxil edərək iki mərhələli autentifikasiyanı quraşdırın.",
     "nextStep3": "İdarəetmə bölmələri iki mərhələli autentifikasiya aktivləşdirildikdən sonra açılır.",
-    "goToMfaSetup": "Daxil ol və iki mərhələli autentifikasiyanı quraşdır"
+    "goToMfaSetup": "Daxil ol və iki mərhələli autentifikasiyanı quraşdır",
+    "siteStep": "Domen adı və TLS",
+    "siteStepDescription": "Saytın yayımlanacağı domen adını və sertifikat üsulunu müəyyən edin. Dəyişiklik önizlənir, tətbiq edilir və sağlamlıq qapısından keçir; uğursuz olarsa, əvvəlki konfiqurasiya bərpa edilir.",
+    "mailStep": "E-poçt",
+    "mailStepDescription": "Sistem məktublarını göndərəcək SMTP serverini təyin edin. Bu addım ötürülə bilər; parametrlər sonradan Sistem → Konfiqurasiya bölməsində edilə bilər.",
+    "mawStep": "MAW ilə bağlantı",
+    "mawStepDescription": "Nəşr və istinad məlumatlarını təqdim edən MAW xidmətinə bağlantını təyin edin. Bu addım ötürülə bilər.",
+    "backupStep": "Ehtiyat nüsxə siyasəti",
+    "backupStepDescription": "Gecəlik ehtiyat nüsxənin vaxtını və saxlanma müddətini müəyyən edin. Fəlakətdən qorunmaq üçün ehtiyat nüsxələrin başqa yerə köçürülməsi tövsiyə olunur.",
+    "catalogueStep": "Kataloq hesabatı",
+    "catalogueStepDescription": "Quraşdırma ilə yüklənən standart qeyd növü kataloqunun nəticəsi.",
+    "summaryStep": "Xülasə və ilk ehtiyat nüsxə",
+    "summaryStepDescription": "Quraşdırmanın yoxlama siyahısını nəzərdən keçirin, ilk ehtiyat nüsxəni çıxarın və administrator hesabı ilə daxil olun.",
+    "optional": "İstəyə bağlı",
+    "skip": "Bu addımı ötür",
+    "skippedBadge": "Ötürülüb",
+    "resumed": "Saxlanılmış quraşdırma qaralaması yükləndi; qaldığınız addımdan davam edə bilərsiniz.",
+    "draftFailed": "Addım serverdə yadda saxlanılmadı: {message}",
+    "agentMissing": "Server agenti konfiqurasiya edilməyib; bu addım indi tətbiq edilə bilməz. Addımı ötürüb parametri sonradan paneldə edə bilərsiniz.",
+    "ror": {
+      "title": "ROR qeydindən doldur",
+      "hint": "Təşkilatın adını və ya ROR identifikatorunu yazın; seçilmiş qeyd ROR identifikatorunu və ad sahələrini doldurur.",
+      "query": "Təşkilatın adı və ya ROR identifikatoru",
+      "search": "Axtar",
+      "noResults": "Uyğun qeyd tapılmadı.",
+      "use": "Bu qeyddən istifadə et",
+      "applied": "ROR qeydi tətbiq edildi: {name}",
+      "results": "ROR axtarış nəticələri"
+    },
+    "logoNote": "Təşkilatın loqosu quraşdırmadan sonra İdarəetmə → Təşkilat parametrləri bölməsində yüklənə bilər.",
+    "site": {
+      "serverIp": "Server ünvanı: {ip}. Domen adının DNS qeydi (A/AAAA) bu ünvana yönəldilməlidir.",
+      "dnsCheck": "DNS qeydini yoxla",
+      "dnsOk": "DNS qeydi düzgündür: {domain} → {addresses}",
+      "dnsMismatch": "DNS qeydi gözlənilən ünvana yönəlmir. Tapılan: {addresses}; gözlənilən: {expected}. Qeyd yenicə dəyişdirilibsə, yayılması vaxt apara bilər.",
+      "dnsNone": "tapılmadı",
+      "preview": "Önizlə",
+      "apply": "Tətbiq et",
+      "applying": "Konfiqurasiya tətbiq edilir; sertifikatın alınması bir neçə dəqiqə çəkə bilər.",
+      "applied": "Domen adı və TLS konfiqurasiyası tətbiq edildi.",
+      "live": "Sayt yeni ünvanında yayımdadır: {url}",
+      "redirecting": "Yeni ünvana keçilir…",
+      "go": "Yeni ünvana keç",
+      "redirectNote": "Yeni ünvanda quraşdırma açarını yenidən daxil etməlisiniz; daxil etdiyiniz məlumatlar serverdə saxlanılıb.",
+      "notReachable": "Yeni ünvan açılmazsa (DNS yayılması və ya sınaq sertifikatı səbəbindən ola bilər), bu ünvanda davam edə bilərsiniz; tətbiq edilmiş konfiqurasiya qüvvədə qalır.",
+      "continueHere": "Bu ünvanda davam et",
+      "skip": "Domen adını hələlik ötür",
+      "skipWarning": "Domen adı olmadan sayt yalnız IP ünvanından və özü tərəfindən imzalanmış sertifikatla yayımlanır; brauzerlər təhlükəsizlik xəbərdarlığı göstərir. Domen adı sonradan Sistem → Konfiqurasiya bölməsində təyin edilə bilər.",
+      "skipConfirm": "Yenə də ötür",
+      "domainRequired": "Bu addımda tətbiq etmək üçün domen adı daxil edin və ya addımı ötürün.",
+      "stagingTip": "Məsləhət: əvvəlcə Let's Encrypt sınaq mühiti ilə tətbiq edərək domen adını və portları yoxlaya, sonra real sertifikata keçə bilərsiniz.",
+      "redirectIn": "{seconds} saniyə ərzində yeni ünvana keçiləcək.",
+      "previewHint": "Önizləmə heç bir faylı dəyişmir. Tətbiq zamanı sayt qısa müddət cavab verməyə bilər.",
+      "stayHere": "Bu ünvanda qalınır."
+    },
+    "test": {
+      "running": "Yoxlanılır…",
+      "ok": "Yoxlama uğurludur.",
+      "notRun": "Hələ yoxlanılmayıb."
+    },
+    "backup": {
+      "offsiteEnable": "Uzaq nüsxə hədəfini təyin et (tövsiyə olunur)",
+      "offsiteHint": "Giriş məlumatları serverdə kriptoqrafik qorunma ilə saxlanılır və yenidən göstərilmir. Yazma-oxuma testi hədəfə kiçik fayl yazır, oxuyur və silir.",
+      "offsiteTest": "Yazma-oxuma testini başlat",
+      "offsiteOk": "Uzaq hədəfə yazma və oxuma uğurludur.",
+      "offsiteFailed": "Uzaq nüsxə testi uğursuz oldu.",
+      "offsiteSkip": "Uzaq nüsxəni hələlik ötür",
+      "offsiteSkipped": "Uzaq nüsxə ötürüldü. Ehtiyat nüsxələr yalnız bu serverdə qalacaq; hədəf sonradan Sistem → Ehtiyat nüsxələr → Uzaq nüsxə bölməsində təyin edilə bilər.",
+      "appliedOnComplete": "Ehtiyat nüsxə vaxtı və saxlanma müddəti quraşdırma tamamlandıqda yeni konfiqurasiya versiyası kimi tətbiq edilir."
+    },
+    "summary": {
+      "checklistTitle": "Quraşdırmanın yoxlama siyahısı",
+      "checks": {
+        "dns": "DNS qeydi",
+        "tls": "Domen adı və TLS sertifikatı",
+        "smtp": "E-poçt göndərilməsi",
+        "maw": "MAW ilə bağlantı",
+        "offsite": "Uzaq nüsxə"
+      },
+      "states": {
+        "ok": "Uğurlu",
+        "failed": "Uğursuz",
+        "skipped": "Ötürülüb",
+        "notRun": "Yoxlanılmayıb"
+      },
+      "siteUrl": "Sayt ünvanı: {url}",
+      "unavailable": "Xülasə alınmadı (quraşdırma bileti yanlış və ya müddəti bitmiş ola bilər). Daxil olduqdan sonra vəziyyəti Sistem bölməsində izləyə bilərsiniz.",
+      "configJob": "Ehtiyat nüsxə siyasətinin tətbiqi",
+      "firstBackupTitle": "İlk ehtiyat nüsxə",
+      "firstBackupBody": "Quraşdırmadan dərhal sonra tam ehtiyat nüsxə çıxarılması tövsiyə olunur; bununla ilk bərpa nöqtəsi yaranır.",
+      "firstBackupRun": "İlk ehtiyat nüsxəni indi çıxar",
+      "firstBackupRunning": "Ehtiyat nüsxə çıxarılır…",
+      "firstBackupDone": "İlk ehtiyat nüsxə çıxarıldı.",
+      "firstBackupFailed": "İlk ehtiyat nüsxə çıxarılmadı. Daxil olduqdan sonra Sistem → Ehtiyat nüsxələr bölməsində yenidən cəhd edin.",
+      "continue": "Xülasəyə keç"
+    }
   },
   "institutionForm": {
     "name": "Təşkilatın rəsmi adı",
@@ -498,7 +598,8 @@
     "cvCardTitle": "Elmi CV",
     "cvCardBody": "Nəşrlərinizi, layihələrinizi və digər elmi fəaliyyətinizi CV-dən idarə edin; mənbələrdən gələn yeni nəşrlər daxil olanlar bölməsində təsdiqinizi gözləyir.",
     "cvCardNoPerson": "Hesabınız hələ şəxs qeydinə bağlanmayıb. CV üçün təşkilatınızın sistem administratoruna müraciət edin.",
-    "cvCardAction": "CV-yə keç"
+    "cvCardAction": "CV-yə keç",
+    "mfaBannerBodyPolicy": "Təşkilatın siyasətinə görə bütün hesablar üçün iki mərhələli autentifikasiya məcburidir. Davam etmək üçün quraşdırmanı tamamlayın."
   },
   "account": {
     "title": "Hesabım",
@@ -554,7 +655,8 @@
     "sendTokenNeedsPassword": "Əvvəlcə cari şifrənizi daxil edin.",
     "linkTitle": "İki mərhələli autentifikasiyanın quraşdırılması",
     "linkDescription": "E-poçtunuzdakı qeydiyyat açarı ilə iki mərhələli autentifikasiyanı quraşdırın.",
-    "replayHint": "Hər kod yalnız bir dəfə istifadə oluna bilər. Kod qəbul edilməzsə, tətbiqin yaradacağı növbəti kodu gözləyin."
+    "replayHint": "Hər kod yalnız bir dəfə istifadə oluna bilər. Kod qəbul edilməzsə, tətbiqin yaradacağı növbəti kodu gözləyin.",
+    "requiredNoticePolicy": "Təşkilatın siyasətinə görə iki mərhələli autentifikasiyanı quraşdırmalısınız."
   },
   "institution": {
     "title": "Təşkilat parametrləri",
@@ -2863,7 +2965,12 @@
       "JOIN_REQUEST": "Bir tədqiqatçı qeydinizə əlavə olunmaq istəyir: {title}",
       "OPS_JOB_DONE": "Sistem işi başa çatdı: {title}",
       "OPS_JOB_FAILED": "Sistem işi uğurla başa çatmadı: {title}",
-      "OPS_APPROVAL_REQUESTED": "İkinci inzibatçının təsdiqini gözləyən sistem əməliyyatı: {title}"
+      "OPS_APPROVAL_REQUESTED": "İkinci inzibatçının təsdiqini gözləyən sistem əməliyyatı: {title}",
+      "OPS_UPDATE_AVAILABLE": "Yeni versiya quraşdırılmağa hazırdır: {title}",
+      "OPS_CERT_EXPIRING": "{title} üçün TLS sertifikatının etibarlılıq müddətinin bitməsinə {days} gün qalıb.",
+      "OPS_CERT_RENEWAL_STUCK": "{title} üçün sertifikat yenilənmir; etibarlılıq müddətinin bitməsinə {days} gün qalıb.",
+      "OPS_HARDENING_FAILED": "{count, plural, one {Sərtləşdirmə yoxlamasında # yeni uğursuz yoxlama: {title}} other {Sərtləşdirmə yoxlamasında # yeni uğursuz yoxlama: {title}}}",
+      "OPS_BREAK_GLASS": "Serverin əmr sətrindən təcili yol (break-glass) ilə administratorun iki mərhələli autentifikasiyası sıfırlandı; təsirlənən administrator yeni autentifikator tətbiqini qeydiyyatdan keçirməlidir."
     },
     "typeNames": {
       "INBOX_PENDING": {
@@ -2921,6 +3028,26 @@
       "OPS_APPROVAL_REQUESTED": {
         "label": "Təsdiq gözləyən sistem əməliyyatı",
         "hint": "Dörd göz prinsipinə tabe əməliyyat ikinci inzibatçının təsdiqini gözlədikdə (sistem operatorları)."
+      },
+      "OPS_UPDATE_AVAILABLE": {
+        "label": "Yeni versiya quraşdırılmağa hazırdır",
+        "hint": "Versiya kanalında bu serverə quraşdırıla bilən yeni versiya təsdiqləndikdə (sistem inzibatçıları)."
+      },
+      "OPS_CERT_EXPIRING": {
+        "label": "Sertifikatın müddəti bitir",
+        "hint": "Təqdim olunan TLS sertifikatının qalan müddəti 30, 14, 7 və 1 günlük həddlərə çatdıqda (sistem administratorları)."
+      },
+      "OPS_CERT_RENEWAL_STUCK": {
+        "label": "Sertifikat yenilənmir",
+        "hint": "Avtomatik (ACME) üsulda sertifikat müddəti yaxınlaşsa da yenilənmədikdə (sistem administratorları)."
+      },
+      "OPS_HARDENING_FAILED": {
+        "label": "Sərtləşdirmə yoxlamasında yeni problem",
+        "hint": "Gündəlik və ya əl ilə başladılan sərtləşdirmə yoxlamasında əvvəlki yoxlamada olmayan uğursuz yoxlama aşkarlandıqda (sistem administratorları)."
+      },
+      "OPS_BREAK_GLASS": {
+        "label": "Təcili yol əməliyyatı",
+        "hint": "Serverin əmr sətrindən təcili yol ilə əməliyyat (məs. iki mərhələli autentifikasiyanın sıfırlanması) icra edildikdə (sistem administratorları)."
       }
     },
     "prefs": {
@@ -2983,7 +3110,11 @@
       "config_apply": "konfiqurasiyanın tətbiqi",
       "cert_upload": "sertifikatın yüklənməsi",
       "secret_rotate": "açarın yenilənməsi",
-      "diag_bundle": "diaqnostika paketi"
+      "diag_bundle": "diaqnostika paketi",
+      "hardening_audit": "sərtləşdirmə yoxlaması",
+      "admin_reset_mfa": "iki mərhələli autentifikasiyanın sıfırlanması",
+      "migration_export": "köçürmə paketinin yaradılması",
+      "migration_import": "köçürmə paketindən quraşdırma"
     }
   },
   "unsubscribe": {
@@ -3659,9 +3790,17 @@
       "services": "Xidmətlər və jurnallar",
       "maintenance": "Texniki xidmət rejimi",
       "backups": "Ehtiyat nüsxələr",
+      "updates": "Yeniləmələr",
       "diagnostics": "Diaqnostika",
+      "fleet": "Park bildirişi",
       "jobs": "Tapşırıqlar mərkəzi",
-      "approvals": "Təsdiqlər"
+      "approvals": "Təsdiqlər",
+      "config": "Konfiqurasiya",
+      "certificates": "Sertifikat",
+      "secrets": "Sirlər",
+      "hardening": "Sərtləşdirmə",
+      "migration": "Köçürmə",
+      "import": "İdxal (rdl-sis)"
     },
     "mfa": {
       "title": "İki mərhələli autentifikasiya tələb olunur",
@@ -3846,7 +3985,7 @@
       },
       "not_four_eyes_operation": {
         "title": "Bu əməliyyat təsdiq prosesinə aid deyil",
-        "what": "Dörd göz təsdiqi yalnız bərpa, versiyanın geri qaytarılması və əsas şifrələmə açarının (KEK) yenilənməsi üçün tətbiq olunur.",
+        "what": "Dörd göz təsdiqi yalnız bərpa, versiyanın geri qaytarılması və açar şifrələmə açarının (KEK) yenilənməsi üçün tətbiq olunur.",
         "did": "Sorğu qeydə alınmadı.",
         "todo": "Əməliyyatı öz ekranından başladın."
       },
@@ -4005,6 +4144,422 @@
         "what": "Server agenti bu əməliyyat növünü tanımır.",
         "did": "Əməliyyat başladılmadı.",
         "todo": "API ilə agentin versiyalarının uyğun olduğunu yoxlayın."
+      },
+      "restore_failed": {
+        "title": "Bərpa uğursuz oldu",
+        "what": "Ehtiyat nüsxədən bərpa başa çatdırıla bilmədi.",
+        "did": "Bərpa dayandırıldı. Mövcud məlumatlar artıq dəyişdirilibsə, sistem onları avtomatik geri qaytarır; mərhələlər bölməsi tapşırığın harada dayandığını göstərir.",
+        "todo": "Uğursuzluğun səbəbini tapşırığın jurnalında yoxlayın. Problem aradan qaldırıldıqdan sonra yeni bərpa sorğusu yarada bilərsiniz."
+      },
+      "rollback_failed": {
+        "title": "Əvvəlki vəziyyət geri qaytarıla bilmədi",
+        "what": "Əməliyyat (bərpa, yeniləmə və ya geri qaytarma) uğursuz oldu, əvvəlki vəziyyətin avtomatik geri qaytarılması da başa çatdırıla bilmədi.",
+        "did": "Heç bir məlumat silinmədi: əvvəlki məlumatlar adı tapşırığın jurnalında göstərilən ayrıca həcmdə (volume) saxlanılır. Sayt texniki xidmət rejimində qalır.",
+        "todo": "Texniki xidmət rejimini söndürməyin. Bərpa təlimatına əməl edin və ya texniki dəstəyə müraciət edib tapşırığın jurnalındakı həcmin adını bildirin."
+      },
+      "target_out_of_range": {
+        "title": "Seçilən an icazə verilən aralıqdan kənardadır",
+        "what": "Seçilən an ehtiyat nüsxənin tamamlandığı andan əvvəl, arxivləşdirilmiş ən yeni WAL seqmentindən sonra və ya gələcəkdədir.",
+        "did": "Sorğu yaradılmadı.",
+        "todo": "Bərpa pəncərəsində göstərilən aralıqdan bir an seçin və ya ehtiyat nüsxənin sonuna qayıtmağı seçin."
+      },
+      "drill_failed": {
+        "title": "Bərpa təlimi uğursuz oldu",
+        "what": "Ehtiyat nüsxə müvəqqəti verilənlər bazasına yüklənə bilmədi və ya nəticə yoxlamalardan (müddət, sxem versiyası, qeydlərin sayı) keçmədi.",
+        "did": "Müvəqqəti verilənlər bazası silindi; istismardakı məlumatlara toxunulmadı.",
+        "todo": "Səbəbi tapşırığın jurnalında yoxlayın; ehtiyat nüsxəni yoxlayın, lazım gələrsə yeni ehtiyat nüsxə çıxarıb təlimi təkrarlayın."
+      },
+      "offsite_failed": {
+        "title": "Uzaq nüsxə çıxarıla bilmədi",
+        "what": "Ehtiyat nüsxə uzaq hədəfə köçürülə bilmədi və ya nüsxə yoxlamadan keçmədi.",
+        "did": "Yerli ehtiyat nüsxə qorunur; administratorlara bildiriş göndərildi.",
+        "todo": "Uzaq hədəfin parametrlərini və giriş məlumatlarını yoxlayın, yazma-oxuma testini işə salın və köçürməni təkrarlayın."
+      },
+      "offsite_not_configured": {
+        "title": "Uzaq nüsxə hədəfi təyin edilməyib",
+        "what": "Uzaq nüsxə üçün hədəf (S3 uyğun yaddaş və ya SFTP serveri) qurulmayıb və ya aktiv deyil.",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "Ehtiyat nüsxələr səhifəsindəki 'Uzaq nüsxə' bölməsində hədəfi təyin edib aktivləşdirin."
+      },
+      "secrets_missing": {
+        "title": "Giriş məlumatları artıq əlçatan deyil",
+        "what": "Server agenti yenidən başladığı üçün uzaq nüsxə tapşırığının yaddaşda saxlanılan giriş məlumatları silindi.",
+        "did": "Tapşırıq dayandırıldı. Server agenti giriş məlumatlarını heç vaxt diskə yazmır.",
+        "todo": "Tapşırığı yenidən başladın."
+      },
+      "confirmation_mismatch": {
+        "title": "Təsdiq ifadəsi üst-üstə düşmədi",
+        "what": "Yazılan təsdiq ifadəsi gözlənilən ifadə ilə eyni deyil.",
+        "did": "Sorğu yaradılmadı.",
+        "todo": "Pəncərədə göstərilən ifadəni olduğu kimi yazıb yenidən cəhd edin."
+      },
+      "backup_not_restorable": {
+        "title": "Bu ehtiyat nüsxədən istifadə etmək olmur",
+        "what": "Seçilən ehtiyat nüsxə etibarlı deyil, natamamdır və ya yoxlanıla bilmədi; ondan bərpa etmək və ya onu endirmək olmaz.",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "Ehtiyat nüsxəni yoxlayın və ya vəziyyəti 'etibarlı' olan başqa ehtiyat nüsxə seçin."
+      },
+      "download_link_invalid": {
+        "title": "Endirmə keçidi etibarsızdır",
+        "what": "Keçiddən artıq istifadə olunub və ya onun 15 dəqiqəlik etibarlılıq müddəti bitib.",
+        "did": "Fayl göndərilmədi.",
+        "todo": "Ehtiyat nüsxələr səhifəsində yeni endirmə keçidi yaradın."
+      },
+      "offsite_secrets_required": {
+        "title": "Hədəfin giriş məlumatları çatışmır",
+        "what": "S3 uyğun hədəf üçün giriş açarının identifikatoru və gizli giriş açarı, SFTP hədəfi üçün parol və ya şəxsi açar tələb olunur.",
+        "did": "Parametrlər saxlanılmadı.",
+        "todo": "Hədəfin giriş məlumatlarını daxil edib yenidən saxlayın."
+      },
+      "invalid_offsite_target": {
+        "title": "Uzaq nüsxə hədəfi etibarlı deyil",
+        "what": "Hədəfin sahələrindən biri (son nöqtə, səbət, prefiks, server, port, istifadəçi adı, yol və ya server açarı) gözlənilən formada deyil. Son nöqtələr HTTPS istifadə etməlidir; SFTP server açarı sabitlənir.",
+        "did": "Parametrlər saxlanılmadı.",
+        "todo": "Mesajda göstərilən sahəni düzəldib yenidən saxlayın."
+      },
+      "offsite_disabled": {
+        "title": "Uzaq nüsxələmə söndürülüb",
+        "what": "Hədəf təyin edilib, lakin uzaq nüsxələmə aktiv deyil.",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "'Uzaq nüsxə' bölməsində uzaq nüsxələməni aktivləşdirib yenidən cəhd edin."
+      },
+      "download_link_not_yours": {
+        "title": "Endirmə keçidi başqa inzibatçıya məxsusdur",
+        "what": "Endirmə keçidindən yalnız onu yaradan inzibatçı istifadə edə bilər.",
+        "did": "Endirmə rədd edildi və audit jurnalına yazıldı.",
+        "todo": "Özünüz üçün yeni endirmə keçidi yaradın."
+      },
+      "backup_not_downloadable": {
+        "title": "Bu ehtiyat nüsxə endirilə bilməz",
+        "what": "Yalnız server agentinin etibarlı və şifrələnmiş kimi təsdiqlədiyi ehtiyat nüsxə endirilə bilər.",
+        "did": "Endirmə keçidi yaradılmadı.",
+        "todo": "Əvvəlcə ehtiyat nüsxəni yoxlayın və ya başqa ehtiyat nüsxə seçin."
+      },
+      "backup_unencrypted": {
+        "title": "Ehtiyat nüsxə şifrələnməyib",
+        "what": "Şifrələnməmiş ehtiyat nüsxələr serverdən çıxmır (endirmə və ya uzaq nüsxə).",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "Ehtiyat nüsxələrin şifrələnməsini (age alıcıları) quraşdırıb yeni ehtiyat nüsxə alın."
+      },
+      "invalid_interval": {
+        "title": "Təlim intervalı hədlərdən kənardadır",
+        "what": "Bərpa təlimləri arasındakı müddət 30 ilə 366 gün arasında olmalıdır.",
+        "did": "Cədvəl dəyişdirilmədi.",
+        "todo": "30 ilə 366 gün arasında dəyər daxil edin."
+      },
+      "invalid_retention": {
+        "title": "Saxlama müddəti hədlərdən kənardadır",
+        "what": "Uzaq hədəfdəki saxlama müddəti 0 ilə 3650 gün arasında olmalıdır (0 bütün nüsxələri saxlayır).",
+        "did": "Parametrlər saxlanılmadı.",
+        "todo": "0 ilə 3650 gün arasında dəyər daxil edin."
+      },
+      "agent_rehearsal_failed": {
+        "title": "Yeni server agenti sınaqdan keçirilə bilmədi",
+        "what": "Yeni versiyanın server agenti keçiddən əvvəlki sınaqda gözlənildiyi kimi başlamadı və ya gözlənilən versiyanı bildirmədi.",
+        "did": "Yeniləmə sistemdə heç bir dəyişiklik edilmədən dayandırıldı; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Tapşırığın jurnalını nəzərdən keçirin və diaqnostika paketini endirin. Problem davam edərsə, texniki dəstəyə müraciət edin."
+      },
+      "digest_mismatch": {
+        "title": "İmicin həş dəyəri imza ilə uyğun gəlmir",
+        "what": "Endirilən və ya paketdən yüklənən imicin həş dəyəri (digest) imzalanmış versiya manifestindəki dəyərlə eyni deyil. İmic dəyişdirilmiş və ya zədələnmiş ola bilər.",
+        "did": "Bu imiclə heç bir xidmət başladılmadı; yeniləmə dayandırıldı və quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Yeniləmələri yenidən yoxlayıb təkrar cəhd edin. Problem davam edərsə, imic anbarının və şəbəkə yolundakı proksi serverlərin etibarlılığını yoxlayın və texniki dəstəyə bildirin."
+      },
+      "health_gate_failed": {
+        "title": "Sağlamlıq qapısından keçilmədi",
+        "what": "Yeni versiya başladıldı, lakin sağlamlıq yoxlamalarından biri (API, veb, nümunə ictimai səhifə və ya nümunə daxilolma axını) uğursuz oldu.",
+        "did": "Sistem avtomatik olaraq əvvəlki imiclərə və yeniləmədən əvvəlki verilənlər bazasına qayıtdı; sayt əvvəlki versiyada işləyir. Diaqnostika paketi tapşırığa əlavə edildi.",
+        "todo": "Diaqnostika paketini endirib tapşırığın jurnalı ilə birlikdə nəzərdən keçirin və ya texniki dəstəyə göndərin. Səbəb aradan qaldırılmadan yeniləməni təkrarlamayın."
+      },
+      "image_load_failed": {
+        "title": "Oflayn paketdəki imiclər yüklənə bilmədi",
+        "what": "Oflayn versiya paketindəki imic arxivi oxuna bilmədi və ya Docker-ə yüklənə bilmədi.",
+        "did": "Heç bir xidmət dəyişdirilmədi; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Paketin tam köçürüldüyünü yoxlayın; lazım gələrsə, paketi yenidən endirib /opt/rdlultra/updates qovluğuna yerləşdirin və təkrar cəhd edin."
+      },
+      "image_missing": {
+        "title": "Tələb olunan imic tapılmadı",
+        "what": "Qayıdılacaq versiyanın imiclərindən biri serverdə artıq yoxdur və imzalanmış həş dəyəri ilə yenidən endirilə bilmir.",
+        "did": "Heç bir xidmət dəyişdirilmədi; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Oflayn quraşdırmada həmin versiyanın paketini yenidən /opt/rdlultra/updates qovluğuna yerləşdirib təkrar cəhd edin; onlayn quraşdırmada imic anbarına girişi yoxlayın."
+      },
+      "image_pull_failed": {
+        "title": "İmic endirilə bilmədi",
+        "what": "Yeni versiyanın imiclərindən biri imic anbarından endirilə bilmədi (şəbəkə, anbara giriş və ya disk sahəsi problemi).",
+        "did": "Heç bir xidmət dəyişdirilmədi; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Serverin imic anbarına girişini və boş disk sahəsini yoxlayıb təkrar cəhd edin. İnternetə çıxışı olmayan serverlərdə oflayn paketdən istifadə edin."
+      },
+      "not_eligible": {
+        "title": "Versiya bu quraşdırmaya uyğun deyil",
+        "what": "Server agenti müəyyən etdi ki, quraşdırılmış versiyadan tələb olunan versiyaya birbaşa keçmək mümkün deyil (versiya pəncərəsi, minimal mənbə versiyası və ya avtomatik yeniləmədə yamaq versiyası olmayan versiya).",
+        "did": "Yeniləmə sistemdə heç bir dəyişiklik edilmədən dayandırıldı.",
+        "todo": "Yeniləmələr səhifəsində versiyanın uyğunluq izahına baxın; lazım gələrsə, əvvəlcə aralıq versiyanı quraşdırın."
+      },
+      "precheck_failed": {
+        "title": "İlkin yoxlamalar uğursuz oldu",
+        "what": "Yeniləmə başlayarkən ilkin yoxlamalardan ən azı biri (son ehtiyat nüsxə, disk sahəsi, işləyən tapşırıq, Docker-ə giriş) uğursuz oldu.",
+        "did": "Yeniləmə sistemdə heç bir dəyişiklik edilmədən dayandırıldı.",
+        "todo": "Yeniləmələr səhifəsindəki ilkin yoxlamalar siyahısında uğursuz bəndi aradan qaldırıb təkrar cəhd edin."
+      },
+      "prechecks_failed": {
+        "title": "İlkin yoxlamalar uğursuz oldu",
+        "what": "İlkin yoxlamalardan ən azı biri (son ehtiyat nüsxə, disk sahəsi, işləyən tapşırıq, Docker-ə giriş) uğursuz olduğu üçün yeniləmə başladıla bilməz.",
+        "did": "Yeniləmə başladılmadı.",
+        "todo": "İlkin yoxlamalar siyahısındakı uğursuz bəndi aradan qaldırın, 'Yeniləmələri yoxla' ilə vəziyyəti yeniləyib təkrar cəhd edin."
+      },
+      "rehearsal_failed": {
+        "title": "Verilənlər bazası miqrasiyasının sınağı uğursuz oldu",
+        "what": "Yeni versiyanın verilənlər bazası miqrasiyaları yeniləmədən əvvəlki ehtiyat nüsxədən açılan müvəqqəti verilənlər bazasında sınaqdan keçirildi və uğursuz oldu.",
+        "did": "İstehsal məlumatlarına və xidmətlərə toxunulmadı; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Tapşırığın jurnalındakı miqrasiya xətasını və versiyanın miqrasiya qeydlərini nəzərdən keçirin; diaqnostika paketi ilə birlikdə texniki dəstəyə müraciət edin."
+      },
+      "release_unknown": {
+        "title": "Versiya məlumatı tapılmadı",
+        "what": "Server agentində tələb olunan versiya üçün təsdiqlənmiş versiya manifesti yoxdur.",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "'Yeniləmələri yoxla' ilə versiyalar siyahısını yeniləyib təkrar cəhd edin."
+      },
+      "rollback_unavailable": {
+        "title": "Geri qaytarma təklif edilmir",
+        "what": "Server agenti bu geri qaytarmanı artıq təklif etmir: son yeniləmədən 7 gündən çox keçmiş, quraşdırılmış versiya dəyişmiş və ya yeniləmədən əvvəlki snapşot tapılmamış ola bilər.",
+        "did": "Geri qaytarma başladılmadı; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Yeniləmələr səhifəsindəki geri qaytarma bölməsinə baxın. Əvvəlki vəziyyətə qayıtmaq lazımdırsa, ehtiyat nüsxədən bərpanı nəzərdən keçirin."
+      },
+      "rollback_not_available": {
+        "title": "Geri qaytarma təklif edilmir",
+        "what": "Geri qaytarma yalnız son uğurlu yeniləmədən sonrakı 7 gün ərzində və quraşdırılmış versiya o vaxtdan dəyişməyibsə təklif edilir; hazırda bu şərtlər ödənilmir.",
+        "did": "Sorğu yaradılmadı.",
+        "todo": "Yeniləmələr səhifəsindəki geri qaytarma bölməsinə baxın. Əvvəlki vəziyyətə qayıtmaq lazımdırsa, ehtiyat nüsxədən bərpanı nəzərdən keçirin."
+      },
+      "signature_invalid": {
+        "title": "Versiyanın imzası təsdiqlənə bilmədi",
+        "what": "Versiya manifestinin və ya oflayn paketin imzası quraşdırmada təyin edilmiş naşir açarı ilə təsdiqlənə bilmədi; məzmun dəyişdirilmiş və ya başqa naşirə məxsus ola bilər.",
+        "did": "İmzası təsdiqlənməyən versiya siyahıya daxil edilmədi və quraşdırılmadı.",
+        "todo": "Versiya mənbəyinin ünvanını və şəbəkə yolundakı proksi serverləri yoxlayın; oflayn paketi etibarlı mənbədən yenidən endirin. Problem davam edərsə, texniki dəstəyə bildirin."
+      },
+      "window_closed": {
+        "title": "Texniki xidmət pəncərəsi bağlandı",
+        "what": "Planlaşdırılmış yeniləmə texniki xidmət pəncərəsi bağlanmazdan əvvəl təhlükəsiz başa çatdırıla bilməyəcəyi üçün keçid mərhələsinə keçmədi.",
+        "did": "Xidmətlər dəyişdirilmədi; quraşdırılmış versiya işləməyə davam edir.",
+        "todo": "Yeniləməni növbəti pəncərəyə yenidən planlaşdırın və ya texniki xidmət pəncərəsinin müddətini artırın."
+      },
+      "unreachable": {
+        "title": "Versiya mənbəyinə çatmaq mümkün olmadı",
+        "what": "Server agenti imzalanmış versiyalar siyahısını versiya mənbəyindən endirə bilmədi (şəbəkə, DNS və ya şəbəkə ekranı problemi).",
+        "did": "Əvvəlki yoxlamada təsdiqlənmiş versiya məlumatları saxlanılır; heç nə quraşdırılmadı.",
+        "todo": "Serverin versiya mənbəyinə HTTPS girişini yoxlayın; internetə çıxış yoxdursa, oflayn paketdən istifadə edin. Yoxlama avtomatik təkrarlanır."
+      },
+      "update_not_available": {
+        "title": "Versiya tapılmadı",
+        "what": "Tələb olunan versiya server agentinin təsdiqlədiyi versiyalar arasında yoxdur.",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "'Yeniləmələri yoxla' ilə versiyalar siyahısını yeniləyib təkrar cəhd edin."
+      },
+      "update_not_eligible": {
+        "title": "Versiya bu serverə quraşdırıla bilməz",
+        "what": "Quraşdırılmış versiyadan tələb olunan versiyaya birbaşa keçmək mümkün deyil (versiya pəncərəsi, minimal mənbə versiyası və ya server arxitekturası).",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "Versiyanın uyğunluq izahına baxın; lazım gələrsə, əvvəlcə aralıq versiyanı quraşdırın."
+      },
+      "update_in_progress": {
+        "title": "Başqa yeniləmə davam edir",
+        "what": "Təsdiq gözləyən, növbədə olan və ya icra olunan yeniləmə və ya geri qaytarma var.",
+        "did": "Yeni əməliyyat başladılmadı.",
+        "todo": "Cari tapşırığın başa çatmasını gözləyin; onu tapşırıqlar mərkəzində və ya təsdiqlər ekranında izləyə bilərsiniz."
+      },
+      "update_scheduled": {
+        "title": "Planlaşdırılmış yeniləmə var",
+        "what": "Texniki xidmət pəncərəsinə planlaşdırılmış yeniləmə gözləyir.",
+        "did": "Yeni əməliyyat başladılmadı.",
+        "todo": "İndi yeniləmək və ya başqa versiyanı planlaşdırmaq üçün əvvəlcə mövcud planı ləğv edin."
+      },
+      "schedule_not_pending": {
+        "title": "Plan artıq ləğv edilə bilməz",
+        "what": "Planlaşdırılmış yeniləmə artıq başlayıb, ləğv edilib və ya onun pəncərəsi buraxılıb.",
+        "did": "Plan dəyişdirilmədi.",
+        "todo": "Başlamış yeniləməni tapşırıqlar mərkəzində izləyin; lazım gələrsə, ləğvetməni oradan edin."
+      },
+      "invalid_version": {
+        "title": "Yanlış versiya nömrəsi",
+        "what": "Versiya nömrəsi X.Y.Z formatında olmalıdır (məsələn, 1.4.2).",
+        "did": "Əməliyyat başladılmadı.",
+        "todo": "Səhifəni yeniləyib siyahıdan versiya seçin."
+      },
+      "invalid_channel": {
+        "title": "Yanlış versiya kanalı",
+        "what": "Versiya kanalı yalnız 'stable' və ya 'lts' ola bilər.",
+        "did": "Parametrlər saxlanılmadı.",
+        "todo": "Siyahıdan kanal seçib yenidən saxlayın."
+      },
+      "invalid_window": {
+        "title": "Texniki xidmət pəncərəsi etibarlı deyil",
+        "what": "Gün bazar ertəsi ilə bazar arasında, başlama vaxtı SS:DD formatında, müddət isə 30 ilə 360 dəqiqə arasında olmalıdır.",
+        "did": "Dəyişiklik saxlanılmadı; əməliyyat başladılmadı.",
+        "todo": "Texniki xidmət pəncərəsinin parametrlərini düzəldib təkrar cəhd edin."
+      },
+      "invalid_time_zone": {
+        "title": "Yanlış saat qurşağı",
+        "what": "Saat qurşağı IANA formatında region adı olmalıdır (məsələn, Europe/Istanbul, Asia/Baku). Texniki xidmət pəncərəsi yay vaxtına keçidləri izlədiyi üçün sabit vaxt fərqləri (məsələn, +03:00) qəbul edilmir.",
+        "did": "Parametrlər saxlanılmadı.",
+        "todo": "Etibarlı saat qurşağı daxil edib yenidən saxlayın."
+      },
+      "config_conflict": {
+        "title": "Konfiqurasiya önizləmədən sonra dəyişib",
+        "what": "Serverdəki konfiqurasiya faylları önizləmədən sonra dəyişib (başqa tətbiq və ya yeniləmə icra edilmiş ola bilər).",
+        "did": "Heç bir fayl dəyişdirilmədi.",
+        "todo": "Səhifəni yeniləyin, dəyişiklikləri yenidən önizləyin və tətbiq edin."
+      },
+      "config_invalid": {
+        "title": "Konfiqurasiya təsdiqlənmədi",
+        "what": "Yaradılmış Caddy konfiqurasiyası və ya xidmət təsvirləri yoxlamadan keçmədi.",
+        "did": "Heç bir fayl dəyişdirilmədi; sayt əvvəlki konfiqurasiya ilə işləyir.",
+        "todo": "Texniki təfərrüatı nəzərdən keçirin, dəyərləri düzəldin və yenidən önizləyin."
+      },
+      "recreate_failed": {
+        "title": "Xidmətlər yenidən yaradılmadı",
+        "what": "Yeni konfiqurasiya ilə yenidən yaradılan xidmətlərdən biri başladılmadı və ya sağlam vəziyyətə gəlmədi.",
+        "did": "Əvvəlki konfiqurasiya faylları bərpa edildi və xidmətlər yenidən yaradıldı.",
+        "todo": "Tapşırığın jurnalını nəzərdən keçirin; resurs limitlərinin kifayət etdiyini yoxlayın."
+      },
+      "config_apply_running": {
+        "title": "Başqa konfiqurasiya tətbiq edilir",
+        "what": "Hazırda başqa konfiqurasiya versiyası tətbiq edilir.",
+        "did": "Yeni versiya yaradılmadı.",
+        "todo": "İcra edilən tapşırığın bitməsini gözləyin, sonra yenidən önizləyin və tətbiq edin."
+      },
+      "invalid_settings": {
+        "title": "Parametrlər yanlışdır",
+        "what": "Göndərilmiş parametrlər sənədi gözlənilən formata uyğun deyil.",
+        "did": "Heç bir dəyişiklik saxlanılmadı.",
+        "todo": "İşarələnmiş sahələri düzəldib yenidən cəhd edin."
+      },
+      "secret_rotation_running": {
+        "title": "Bu sirr üçün açıq yeniləmə var",
+        "what": "Eyni sirr üçün təsdiq gözləyən, növbədə olan və ya icra edilən yeniləmə tapşırığı mövcuddur.",
+        "did": "Yeni yeniləmə başladılmadı.",
+        "todo": "Açıq tapşırığın başa çatmasını gözləyin; gedişatı tapşırıqlar mərkəzində və ya təsdiqlər bölməsində izləyə bilərsiniz."
+      },
+      "rotation_failed": {
+        "title": "Yeniləmə başa çatdırıla bilmədi",
+        "what": "Yeni dəyər yaradıldı və ya tətbiqinə başlanıldı, lakin əməliyyat addımlardan birində uğursuz oldu.",
+        "did": "Server agenti əvvəlki dəyərə qayıtdı; sistem əvvəlki dəyərlə işləməyə davam edir.",
+        "todo": "Tapşırıq jurnalındakı təfərrüata baxıb əməliyyatı yenidən başladın. Problem davam edərsə, diaqnostika paketi ilə texniki dəstəyə müraciət edin."
+      },
+      "api_not_switched": {
+        "title": "API yeni dəyərə keçmədi",
+        "what": "Verilənlər bazasının şifrəsi dəyişdirildi, lakin API yenidən başladıqdan sonra yeni şifrə ilə qoşulduğu təsdiqlənə bilmədi.",
+        "did": "Verilənlər bazasındakı şifrə əvvəlki dəyərinə qaytarıldı və API əvvəlki şifrə ilə yenidən başladıldı.",
+        "todo": "API xidmətinin jurnalını nəzərdən keçirin və əməliyyatı yenidən başladın."
+      },
+      "reseal_failed": {
+        "title": "Dəyərlər yenidən möhürlənə bilmədi",
+        "what": "Məxfi dəyərlərin yeni açar şifrələmə açarı (KEK) ilə yenidən möhürlənməsi zamanı xəta baş verdi.",
+        "did": "Əvvəlki açar qüvvədə qaldı; hələ yenidən möhürlənməmiş dəyərlər onunla oxunmağa davam edir, heç bir dəyər itirilmədi.",
+        "todo": "Tapşırıq jurnalındakı təfərrüata baxın və yeni yeniləmə sorğusu yaradın."
+      },
+      "reseal_timeout": {
+        "title": "Yenidən möhürləmənin vaxtı bitdi",
+        "what": "Məxfi dəyərlərin yeni açarla yenidən möhürlənməsi gözlənilən müddətdə başa çatmadı.",
+        "did": "Əvvəlki açar qüvvədə qaldı; tamamlanmış dəyərlər yeni, qalanları isə əvvəlki açarla oxuna bilər.",
+        "todo": "Sistemin yükünü yoxlayın və yeni yeniləmə sorğusu yaradın."
+      },
+      "secret_rotate": {
+        "precheck_failed": {
+          "title": "İlkin şərt ödənilmədi",
+          "what": "Açar şifrələmə açarının (KEK) yenilənməsi son 26 saat ərzində alınmış etibarlı ehtiyat nüsxə tələb edir; belə ehtiyat nüsxə tapılmadı və ya başqa bir ilkin yoxlama uğursuz oldu.",
+          "did": "Yeniləmə sistemdə heç bir dəyişiklik edilmədən dayandırıldı.",
+          "todo": "Ehtiyat nüsxələr səhifəsində yeni ehtiyat nüsxə alın; o təsdiqləndikdən sonra yeni yeniləmə sorğusu yaradın."
+        },
+        "rolled_back": {
+          "title": "Yeniləmə geri qaytarıldı",
+          "what": "Yeniləmə addımlardan birində uğursuz oldu və əvvəlki dəyər avtomatik bərpa edildi.",
+          "did": "Sistem əvvəlki dəyərlə işləməyə davam edir; mövcud bağlantılar və sessiyalar təsirlənmədi.",
+          "todo": "Uğursuzluğun səbəbini tapşırıq jurnalında nəzərdən keçirin və əməliyyatı yenidən başladın."
+        },
+        "rollback_failed": {
+          "title": "Əvvəlki dəyər bərpa edilə bilmədi",
+          "what": "Yeniləmə uğursuz oldu, əvvəlki dəyərin avtomatik bərpası da başa çatdırıla bilmədi.",
+          "did": "Müvafiq xidmətlər əvvəlki və yeni dəyər arasında uyğunsuz vəziyyətdə ola bilər; təfərrüatlar tapşırıq jurnalındadır.",
+          "todo": "Bərpa təlimatlarına əməl edin və ya tapşırıq jurnalındakı təfərrüatlarla texniki dəstəyə müraciət edin."
+        },
+        "interrupted": {
+          "title": "Yeniləmə yarımçıq kəsildi",
+          "what": "Yeniləmə icra edilərkən server agenti yenidən başladı.",
+          "did": "Agent başlayarkən yarımçıq qalmış tapşırığı tapdı, əvvəlki dəyəri yenidən qüvvəyə mindirdi, tapşırığı uğursuz kimi qeyd etdi və kilidi azad etdi.",
+          "todo": "Sirlər səhifəsində sirrin vəziyyətini yoxlayın və əməliyyatı yenidən başladın."
+        }
+      },
+      "hardening_not_run": {
+        "title": "Hələ sərtləşdirmə yoxlaması aparılmayıb",
+        "what": "Təsdiq son yoxlamanın bildirdiyi cari açar şifrələmə açarına (KEK) bağlanır; saxlanılmış yoxlama yoxdur.",
+        "did": "Təsdiq saxlanılmadı.",
+        "todo": "Əvvəlcə sərtləşdirmə yoxlamasını başladın, başa çatdıqdan sonra təsdiqi yenidən verin."
+      },
+      "not_acknowledgeable": {
+        "title": "Bu yoxlama təsdiqlənə bilməz",
+        "what": "Administrator təsdiqi ilə bağlana bilən yeganə yoxlama KEK-in serverdən kənar nüsxəsidir.",
+        "did": "Təsdiq saxlanılmadı.",
+        "todo": "Yoxlama üçün tövsiyə olunan addımları icra edin və yoxlamanı yenidən işə salın."
+      },
+      "passphrase_too_short": {
+        "title": "Paketin şifrəsi çox qısadır",
+        "what": "Köçürmə paketinin şifrəsi baş və sondakı boşluqlar nəzərə alınmadan ən azı 12 simvol olmalıdır.",
+        "did": "Sorğu yaradılmadı.",
+        "todo": "Daha uzun şifrə (mümkünsə bir neçə sözdən ibarət şifrə cümləsi) seçib yenidən cəhd edin."
+      },
+      "passphrase_too_long": {
+        "title": "Paketin şifrəsi çox uzundur",
+        "what": "Köçürmə paketinin şifrəsi 1024 baytı keçə bilməz.",
+        "did": "Sorğu yaradılmadı.",
+        "todo": "Daha qısa şifrə seçib yenidən cəhd edin."
+      },
+      "migration_export_open": {
+        "title": "Açıq köçürmə paketi sorğusu var",
+        "what": "Eyni anda yalnız bir köçürmə paketi sorğusu açıq ola bilər.",
+        "did": "Yeni sorğu yaradılmadı.",
+        "todo": "Açıq sorğunun təsdiqlənməsini və ya başa çatmasını gözləyin; lazım deyilsə, Təsdiqlər bölməsindən geri götürün."
+      },
+      "import_failed": {
+        "title": "İdxal aləti xəta ilə başa çatdı",
+        "what": "Köçürmə aləti tapşırığı tamamlaya bilmədi.",
+        "did": "Tapşırıq uğursuz kimi bağlandı; təfərrüatlar tapşırıq qeydində və alətin hesabatındadır.",
+        "todo": "Texniki təfərrüata və tapşırıq jurnalına baxın, problemi aradan qaldırıb addımı yenidən başladın. Problem idxal zamanı yaranıbsa, idxalı dayandığı yerdən davam etdirə bilərsiniz."
+      },
+      "preflight_blocking": {
+        "title": "İlkin yoxlama idxala mane olur",
+        "what": "Ultra verilənlər bazasının ilkin yoxlaması idxala mane olan vəziyyət aşkar etdi (məs., kataloq qurulmayıb və ya Ultra-da artıq məlumat var).",
+        "did": "Ultra-ya heç nə yazılmadı.",
+        "todo": "İlkin yoxlama addımındakı xəbərdarlıqları aradan qaldırın və planı yenidən yaradın."
+      },
+      "import_session_open": {
+        "title": "Açıq idxal sessiyası var",
+        "what": "Eyni anda yalnız bir idxal sessiyası açıq ola bilər.",
+        "did": "Yeni sessiya yaradılmadı.",
+        "todo": "Açıq sessiyanı tamamlayın və ya əsaslandırma yazaraq bağlayın, sonra yeni sessiya başladın."
+      },
+      "import_invalid_state": {
+        "title": "Bu addım sessiyanın cari vəziyyətində mümkün deyil",
+        "what": "Tələb olunan əməliyyat idxal sessiyasının olduğu mərhələyə uyğun deyil.",
+        "did": "Əməliyyat icra olunmadı.",
+        "todo": "Səhifəni yeniləyin və sehrbazın göstərdiyi addımdan davam edin."
+      },
+      "import_restored_since": {
+        "title": "Bu köçürmə başladıqdan sonra verilənlər bazası bərpa edildi",
+        "what": "Kəsilmiş köçürmə başladıqdan sonra bərpa əməliyyatı (məsələn, bu idxalın geri alınması) verilənlər bazasını əvəz etdi. Köçürməni davam etdirmək məlumatları bərpa edilmiş vəziyyətin üzərinə yenidən idxal edərdi.",
+        "did": "Köçürmə davam etdirilmədi.",
+        "todo": "İdxal hələ də lazımdırsa, bu sessiyanı bağlayın və yeni sessiya başladın."
+      },
+      "upload_too_large": {
+        "title": "Fayl icazə verilən ölçünü aşır",
+        "what": "Yüklənən pg_dump faylı serverin qəbul etdiyi maksimal ölçüdən böyükdür.",
+        "did": "Fayl saxlanılmadı.",
+        "todo": "Dampı sıxılmış xüsusi formatda (pg_dump -Fc) yenidən çıxarın və ya birbaşa verilənlər bazası bağlantısından istifadə edin."
+      },
+      "checksum_mismatch": {
+        "title": "Fayl bütövlük yoxlamasından keçmədi",
+        "what": "Serverə çatan faylın SHA-256 xülasəsi göndərilən faylınkı ilə üst-üstə düşmür.",
+        "did": "Fayl silindi; mənbə dəyişdirilmədi.",
+        "todo": "Faylı yenidən yükləyin. Problem davam edərsə, şəbəkə bağlantısını və faylın özünü yoxlayın."
       }
     },
     "states": {
@@ -4039,7 +4594,36 @@
       "health": "Sağlamlıq yoxlaması",
       "switch": "Keçid",
       "collect": "Məlumatların toplanması",
-      "package": "Paketləmə"
+      "package": "Paketləmə",
+      "maintenance": "Texniki xidmət rejimi",
+      "stop": "Xidmətlərin dayandırılması",
+      "keep": "Mövcud məlumatların saxlanılması",
+      "restore": "Bərpa",
+      "recover": "WAL arxivinin tətbiqi",
+      "finalize": "Yekunlaşdırma",
+      "start": "Xidmətlərin başladılması",
+      "rollback": "Əvvəlki vəziyyətə qayıdış",
+      "drill": "Bərpa təlimi",
+      "verify": "Yoxlama",
+      "copy": "Köçürmə",
+      "check": "Uzaq nüsxənin yoxlanılması",
+      "retention": "Müddəti bitmiş nüsxələrin silinməsi",
+      "test": "Yazma-oxuma testi",
+      "checks": "İlkin yoxlamalar",
+      "images": "İmiclərin hazırlanması və yoxlanılması",
+      "rehearsal": "Verilənlər bazası miqrasiyasının sınağı",
+      "snapshot": "Konfiqurasiya və məlumatların snapşotu",
+      "swap": "İmiclərin dəyişdirilməsi",
+      "maintenance-off": "Texniki xidmət rejiminin söndürülməsi",
+      "agent": "Server agentinin yenilənməsi",
+      "render": "Yaratma və qaydaların yoxlanılması",
+      "validate": "Caddy və xidmət təsvirlərinin təsdiqlənməsi",
+      "write": "Faylların yazılması",
+      "recreate": "Xidmətlərin yenidən yaradılması",
+      "prune": "Müddəti bitmiş nüsxələrin silinməsi",
+      "store": "Nəticələrin saxlanılması",
+      "database": "Verilənlər bazası bağlantısı",
+      "lookup": "Hesabın tapılması"
     },
     "operations": {
       "status": "Vəziyyət sorğusu",
@@ -4061,7 +4645,21 @@
       "cert_upload": "Sertifikatın yüklənməsi",
       "secret_rotate": "Açarın yenilənməsi",
       "diag_bundle": "Diaqnostika paketi",
-      "heartbeat_preview": "Nəbz siqnalına ilkin baxış"
+      "heartbeat_preview": "Nəbz siqnalına ilkin baxış",
+      "backup_offsite": "Uzaq nüsxə",
+      "backup_download": "Ehtiyat nüsxənin endirilməsi",
+      "withSecret": "{operation}: {secret}",
+      "hardening_audit": "Sərtləşdirmə yoxlaması",
+      "hardening_latest": "Son sərtləşdirmə nəticəsi",
+      "admin_reset_mfa": "İki mərhələli autentifikasiyanın sıfırlanması (təcili yol)",
+      "migration_export": "Köçürmə paketinin yaradılması",
+      "migration_import": "Köçürmə paketindən quraşdırma",
+      "migration_status": "Köçürmə paketinin vəziyyəti",
+      "import_source": "rdl-sis mənbəyinin oxunması",
+      "import_plan": "İdxal planı",
+      "import_migrate": "rdl-sis məlumatlarının idxalı",
+      "import_cleanup": "İdxal iş sahəsinin təmizlənməsi",
+      "import_upload": "pg_dump faylının yüklənməsi"
     },
     "components": {
       "api": "API serveri",
@@ -4167,7 +4765,21 @@
       "comingLater": "Sonrakı mərhələlərdə",
       "comingInPhase": "{phase} mərhələsində",
       "fourEyesTag": "ikinci administratorun təsdiqi",
-      "destructiveTag": "əməliyyat kilidini götürür"
+      "destructiveTag": "əməliyyat kilidini götürür",
+      "updateTitle": "Gözləyən yeniləmə",
+      "updateReady": "Quraşdırılmağa hazırdır: {version} versiyası",
+      "updateNotEligible": "Yeni {version} versiyası dərc olunub, lakin bu serverə birbaşa quraşdırıla bilməz.",
+      "updateUpToDate": "Sistem aktualdır: kanalda daha yeni versiya yoxdur.",
+      "updateNotChecked": "Versiya kanalı hələ yoxlanılmayıb.",
+      "updateCheckFailed": "Son yoxlama uğursuz oldu: {problem}",
+      "updateLastCheck": "Son yoxlama: {time}",
+      "updateScheduled": "{version} versiyası texniki xidmət pəncərəsinə planlaşdırılıb: {start}",
+      "updateOpen": "Yeniləmə və ya geri qaytarma icra olunur və ya təsdiq gözləyir.",
+      "updateSettings": "Versiya kanalı: {channel} · Avtomatik yamaq yeniləməsi: {auto}",
+      "autoOn": "aktivdir",
+      "autoOff": "söndürülüb",
+      "viewUpdates": "Yeniləmələrə keç",
+      "viewCertificates": "Sertifikatın təfərrüatları"
     },
     "services": {
       "title": "Xidmətlər və jurnallar",
@@ -4302,7 +4914,27 @@
       "walTitle": "Fasiləsiz WAL arxivi",
       "walNewest": "Ən yeni seqment: {time}",
       "filesTitle": "Ehtiyat nüsxə kataloqu (yalnız oxumaq üçün)",
-      "filesDescription": "API serverinə yalnız oxumaq üçün qoşulan ehtiyat nüsxə kataloqunun birbaşa oxunması; server agenti olmadan da işləyir."
+      "filesDescription": "API serverinə yalnız oxumaq üçün qoşulan ehtiyat nüsxə kataloqunun birbaşa oxunması; server agenti olmadan da işləyir.",
+      "colOffsite": "Uzaq nüsxə",
+      "offsiteState": {
+        "copied": "Köçürülüb",
+        "failed": "Köçürülə bilmədi",
+        "running": "Köçürülür",
+        "none": "Köçürülməyib",
+        "notConfigured": "Hədəf təyin edilməyib",
+        "disabled": "Uzaq nüsxə söndürülüb"
+      },
+      "moreActions": "Digər əməliyyatlar: {backup}",
+      "more": "Digər",
+      "drill": "Təlim başlat",
+      "download": "Endir",
+      "copyOffsite": "Uzaq hədəfə köçür",
+      "drillTitle": "{backup} ehtiyat nüsxəsi ilə bərpa təlimi başladılsın?",
+      "drillDescription": "Ehtiyat nüsxənin məntiqi dampı müvəqqəti verilənlər bazasına yüklənir; bərpa müddəti (RTO), sxem versiyası və qeydlərin sayı ölçülür. İstismardakı verilənlər bazasına toxunulmur, müvəqqəti verilənlər bazası isə tapşırığın sonunda silinir. Nəticə tapşırıqlar mərkəzində və təlimlər bölməsində görünür.",
+      "drillConfirm": "Təlimi başlat",
+      "copyTitle": "{backup} ehtiyat nüsxəsi uzaq hədəfə köçürülsün?",
+      "copyDescription": "Ehtiyat nüsxə kriptoqrafik qorunması ilə birlikdə olduğu kimi uzaq hədəfə köçürülür və nüsxə yoxlanılır. Yeni ehtiyat nüsxələr onsuz da hər gecə avtomatik köçürülür; bu əməliyyat bir ehtiyat nüsxəni dərhal köçürmək üçündür.",
+      "copyConfirm": "Köçür"
     },
     "restore": {
       "title": "Bərpa sorğusu",
@@ -4310,8 +4942,7 @@
       "fourEyesOn": "Bu əməliyyat ikinci administratorun təsdiqini tələb edir (dörd göz prinsipi). Sorğu 24 saat ərzində təsdiqlənməsə, müddəti bitir.",
       "fourEyesOff": "Dörd göz təsdiqi təşkilatın siyasəti ilə söndürülüb: sorğu dərhal tək təsdiqlə icraya götürülür və audit jurnalına 'tək təsdiq' kimi yazılır.",
       "notYet": "Bərpa {phase} mərhələsində əlçatan olacaq. Sorğu bu gün qeydə alınır və təsdiq prosesindən keçir, lakin təsdiqləndikdə server agenti əməliyyatı hələ icra edə bilmədiyi üçün tapşırıq 'başladıla bilmədi' kimi bağlanır. Təcili halda serverdəki bərpa təlimatına əməl edin.",
-      "targetTime": "Müəyyən ana qayıt (istəyə bağlı)",
-      "targetTimeHint": "Boş qalarsa, ehtiyat nüsxənin çıxarıldığı ana qayıdılır. Vaxt brauzerinizin saat qurşağında daxil edilir ({zone}).",
+      "targetTime": "Qayıdılacaq an",
       "targetInvalid": "Düzgün tarix və vaxt daxil edin.",
       "confirmLabel": "Təsdiqləmək üçün {phrase} yazın",
       "confirmHint": "Böyük və ya kiçik hərflə yaza bilərsiniz.",
@@ -4320,13 +4951,252 @@
       "submit": "Bərpa sorğusu yarat",
       "pendingTitle": "Sorğu ikinci administratorun təsdiqini gözləyir",
       "pendingBody": "Digər administratorlara bildiriş göndərildi. Sorğu {expires} tarixinədək təsdiqlənməsə, müddəti bitir.",
-      "openApprovals": "Təsdiqlərə keç"
+      "openApprovals": "Təsdiqlərə keç",
+      "modeLegend": "Qayıdılacaq nöqtə",
+      "modeEnd": "Ehtiyat nüsxənin sonuna qayıt",
+      "modeEndHint": "Məlumatlar ehtiyat nüsxənin tamamlandığı andakı ({time}) vəziyyətinə qayıdır.",
+      "modePoint": "Müəyyən ana qayıt (zamana görə bərpa)",
+      "modePointHint": "Ehtiyat nüsxə yükləndikdən sonra WAL arxivi seçilən ana qədər tətbiq edilir.",
+      "modePointUnavailable": "Bu ehtiyat nüsxədən sonra arxivləşdirilmiş WAL seqmenti olmadığı üçün müəyyən ana qayıtmaq mümkün deyil.",
+      "rangeHint": "İcazə verilən aralıq: {min} – {max}. Vaxtı brauzerinizin saat qurşağında ({zone}) daxil edin.",
+      "rangeNoWal": "Arxivləşdirilmiş ən yeni WAL seqmentinin vaxtı məlum deyil; yuxarı hədd kimi indiki an götürüldü. Server sorğunu ayrıca yoxlayır.",
+      "pointRequired": "Tarix və vaxt seçin.",
+      "pointBefore": "Seçilən an ehtiyat nüsxənin tamamlandığı andan əvvəl ola bilməz.",
+      "pointAfter": "Seçilən an arxivləşdirilmiş ən yeni WAL seqmentindən sonra ola bilməz.",
+      "consequencesTitle": "Bərpa zamanı nə baş verir?",
+      "consequenceMaintenance": "Bərpa müddətində sayt texniki xidmət rejimində qalır; ziyarətçilər texniki xidmət səhifəsini görür və məlumat daxil etmək mümkün olmur.",
+      "consequenceKeep": "Mövcud məlumatlar silinmir, ayrıca adla saxlanılır. Hər hansı mərhələ uğursuz olarsa, sistem bu məlumatları avtomatik geri qaytarır.",
+      "consequenceLost": "Seçilən nöqtədən sonra edilmiş dəyişikliklər (yeni qeydlər və redaktələr) bərpa olunan məlumatlara daxil olmur.",
+      "consequenceErasure": "Ehtiyat nüsxənin tarixindən sonra qeydə alınmış şəxsi məlumatların silinməsi əməliyyatları bərpadan sonra avtomatik yenidən tətbiq edilir.",
+      "consequenceApproval": "Dörd göz təsdiqi aktivdirsə, sorğunu 24 saat ərzində ikinci administrator təsdiqləməlidir.",
+      "consequenceProgress": "Gedişat və mərhələlər tapşırıqlar mərkəzində izlənilə bilər; əməliyyat bitdikdə texniki xidmət rejimi avtomatik söndürülür.",
+      "notValid": "Bu ehtiyat nüsxənin vəziyyəti: {status}. Bərpadan əvvəl ehtiyat nüsxəni yoxlayın; server etibarlı olmayan ehtiyat nüsxədən bərpanı rədd edir."
+    },
+    "updates": {
+      "title": "Yeniləmələr",
+      "description": "Versiya kanalındakı imzalanmış versiyalar, ilkin yoxlamalar, texniki xidmət pəncərəsi, geri qaytarma və yeniləmələrin tarixçəsi.",
+      "checkNow": "Yeniləmələri yoxla",
+      "checkingTitle": "Versiya kanalı yoxlanılır…",
+      "checkingBody": "Server agenti imzalanmış versiyalar siyahısını endirir və yoxlayır. Bu, iki dəqiqəyə qədər çəkə bilər; səhifədən çıxsanız, yoxlama serverdə başa çatacaq.",
+      "checkDone": "Yoxlama başa çatdı: {time}",
+      "currentTitle": "Quraşdırılmış versiya",
+      "currentDescription": "Serverdə işləyən versiya və versiya kanalının son yoxlanılması.",
+      "version": "{version} versiyası",
+      "channelLabel": "Versiya kanalı",
+      "channels": {
+        "stable": "Sabit (stable)",
+        "lts": "Uzunmüddətli dəstək (LTS)"
+      },
+      "channelHints": {
+        "stable": "Yeni imkanlar və düzəlişlər müntəzəm olaraq dərc olunur.",
+        "lts": "Daha az dərc olunan, uzun müddət dəstəklənən versiyalar; aralıqda yalnız təhlükəsizlik və xəta düzəlişləri yamaq versiyası kimi gəlir."
+      },
+      "arch": "Server arxitekturası",
+      "lastCheck": "Son yoxlama",
+      "neverChecked": "Hələ yoxlanılmayıb",
+      "releasesUrl": "Versiya mənbəyi",
+      "lastCheckFailed": "Son yoxlama uğursuz oldu",
+      "lastUpdateTitle": "Son keçid",
+      "kinds": {
+        "update": "Yeniləmə",
+        "rollback": "Geri qaytarma"
+      },
+      "agentNotUpdated": "Server agenti əvvəlki versiyada qaldı; yeniləməni yenidən başlatdıqda agent də yenilənəcək.",
+      "runningTitle": "Yeniləmə davam edir",
+      "runningBody": "{operation} tapşırığı icra olunur. Bu müddətdə sayt bir neçə dəqiqə texniki xidmət rejimində ola bilər; gedişatı tapşırıqlar mərkəzində izləyə bilərsiniz.",
+      "openTitle": "Gözləyən yeniləmə və ya geri qaytarma var",
+      "openBody": "Təsdiq gözləyən və ya növbədə olan yeniləmə və ya geri qaytarma sorğusu var. Yeni yeniləmə bu sorğu yekunlaşdıqdan sonra başladıla bilər.",
+      "latestTitle": "Ən yeni versiya",
+      "selectedTitle": "Seçilmiş versiya",
+      "upToDate": "Sistem aktualdır",
+      "upToDateBody": "Kanalda quraşdırılmış versiyadan daha yeni, təsdiqlənmiş versiya yoxdur.",
+      "notChecked": "Versiya kanalı hələ yoxlanılmayıb",
+      "notCheckedBody": "'Yeniləmələri yoxla' düyməsi ilə imzalanmış versiyalar siyahısını indi endirə bilərsiniz. Server agenti kanalı gündə bir dəfə avtomatik olaraq da yoxlayır.",
+      "releasedAt": "Dərc tarixi",
+      "minFrom": "Minimal mənbə versiyası",
+      "patch": "Yamaq versiyası",
+      "offlineSource": "Oflayn paket",
+      "eligible": "Bu serverə quraşdırıla bilər",
+      "notEligible": "Bu serverə birbaşa quraşdırıla bilməz",
+      "ineligible": {
+        "not_newer": "Bu versiya quraşdırılmış versiyadan yeni deyil.",
+        "version_window": "Quraşdırılmış versiyadan bu versiyaya birbaşa keçmək mümkün deyil: yalnız əvvəlki aralıq versiyadan (N-1) yüksəltmə dəstəklənir. Əvvəlcə aralıq versiyanı quraşdırın.",
+        "min_from": "Bu versiya ən azı {min} versiyasından yüksəltmə tələb edir. Əvvəlcə aralıq versiyanı quraşdırın.",
+        "platform": "Bu versiyanın imicləri serverin arxitekturası ({arch}) üçün dərc olunmayıb.",
+        "current_unknown": "Quraşdırılmış versiya müəyyən edilə bilmədiyi üçün uyğunluq qiymətləndirilə bilmədi."
+      },
+      "signatureVerified": "İmza təsdiqləndi",
+      "signatureTlog": "Şəffaflıq reyestrində",
+      "signatureNotVerified": "İmza təsdiqlənməyib",
+      "signatureHint": "Versiya manifesti naşirin açarı ilə imzalanıb; server agenti imzanı və imiclərin həş dəyərlərini (digest) yoxlayır. İmzası təsdiqlənməyən versiya quraşdırılmır.",
+      "changelogTitle": "Dəyişiklik qeydləri",
+      "changelogEmpty": "Bu versiya üçün dəyişiklik qeydləri dərc olunmayıb.",
+      "notesFallback": "Qeydlər bu dildə dərc olunmadığı üçün başqa dildə göstərilir.",
+      "migrationTitle": "Miqrasiya xəbərdarlıqları",
+      "changedTitle": "Dəyişən komponentlər",
+      "changedNone": "İmici dəyişən komponent yoxdur.",
+      "imagesTitle": "İmiclər və onların həş dəyərləri (digest)",
+      "otherReleasesTitle": "Kanaldakı versiyalar",
+      "releasesCaption": "Server agentinin təsdiqlədiyi versiyalar",
+      "colVersion": "Versiya",
+      "colReleased": "Dərc tarixi",
+      "colEligible": "Uyğunluq",
+      "colSource": "Mənbə",
+      "onlineSource": "Versiya kanalı",
+      "showRelease": "Ətraflı",
+      "showReleaseLabel": "Ətraflı göstər: {version} versiyası",
+      "shown": "Göstərilir",
+      "checksTitle": "İlkin yoxlamalar",
+      "checksDescription": "Yeniləmə başlamazdan əvvəl server agenti bu şərtləri yoxlayır; onlardan biri ödənilmirsə, yeniləmə başladılmır.",
+      "checksEmpty": "İlkin yoxlamaların nəticəsi yoxdur.",
+      "checkOk": "Uyğundur",
+      "checkFailed": "Uyğun deyil",
+      "checks": {
+        "last_backup": {
+          "label": "Son ehtiyat nüsxə uğurludur",
+          "hint": "Etibarlı və ya hələ yoxlanılmamış ehtiyat nüsxə olmalıdır; yeniləmə əlavə olaraq öz ilkin ehtiyat nüsxəsini çıxarır."
+        },
+        "disk": {
+          "label": "Kifayət qədər disk sahəsi",
+          "hint": "Boş sahə bir ehtiyat nüsxə və yeni imiclər üçün kifayət etməlidir."
+        },
+        "no_running_jobs": {
+          "label": "İcra olunan tapşırıq yoxdur",
+          "hint": "Ehtiyat nüsxənin çıxarılması və ya bərpa kimi tapşırıq icra olunarkən yeniləmə başladılmır."
+        },
+        "docker": {
+          "label": "Docker-ə giriş",
+          "hint": "Server agenti Docker-ə çıxış əldə edə bilməlidir."
+        }
+      },
+      "actionsTitle": "Yeniləməni başlat",
+      "runNow": "İndi yenilə",
+      "scheduleWindow": "Texniki xidmət pəncərəsində yenilə",
+      "blocked": {
+        "notEligible": "Bu versiya bu serverə birbaşa quraşdırıla bilməz (səbəbi yuxarıda göstərilib).",
+        "prechecks": "İlkin yoxlamalardan ən azı biri uğursuz oldu; problemi aradan qaldırıb 'Yeniləmələri yoxla' ilə təkrar cəhd edin.",
+        "open": "Təsdiq gözləyən, növbədə olan və ya icra olunan yeniləmə və ya geri qaytarma var.",
+        "scheduled": "Texniki xidmət pəncərəsinə planlaşdırılmış yeniləmə var; indi yeniləmək və ya başqa versiyanı planlaşdırmaq üçün əvvəlcə planı ləğv edin.",
+        "noWindow": "Növbəti texniki xidmət pəncərəsi hesablana bilmədi; aşağıdakı parametrləri yoxlayın."
+      },
+      "windowRange": "{start} – {end} (saat qurşağı: {zone})",
+      "nextWindow": "Növbəti texniki xidmət pəncərəsi (təşkilatın vaxtı ilə): {range}",
+      "nextWindowLocal": "Brauzerinizin vaxtı ilə: {range}",
+      "inWindow": "Texniki xidmət pəncərəsi hazırda açıqdır.",
+      "runTitle": "{version} versiyası indi quraşdırılsın?",
+      "runDescription": "Yeniləmə server agentində tapşırıq kimi icra olunur və panel bağlansa da davam edir. Quraşdırılmış versiya: {current}.",
+      "flowTitle": "Yeniləmə zamanı nə baş verir?",
+      "flowBackup": "Yeniləmədən əvvəl tam ehtiyat nüsxə çıxarılır və yoxlanılır.",
+      "flowRehearsal": "Bu ehtiyat nüsxədən açılan müvəqqəti verilənlər bazasında yeni versiyanın miqrasiyaları sınaqdan keçirilir; istehsal məlumatlarına toxunulmur.",
+      "flowMaintenance": "Sayt bir neçə dəqiqə texniki xidmət rejimində qalır; ziyarətçilər texniki xidmət səhifəsini görür və məlumat daxil etmək mümkün olmur.",
+      "flowSwap": "Xidmətlərin imicləri imzalanmış həş dəyərləri ilə əvəz olunur.",
+      "flowHealth": "Sağlamlıq qapısı yoxlanılır: API, veb, nümunə ictimai səhifə və nümunə daxilolma axını.",
+      "flowRollback": "Hər hansı mərhələ uğursuz olarsa, əvvəlki imiclər və yeniləmədən əvvəlki verilənlər bazası avtomatik geri qaytarılır; sizə bildiriş göndərilir və diaqnostika paketi tapşırığa əlavə edilir.",
+      "runConfirm": "İndi yenilə",
+      "scheduleTitle": "{version} versiyası texniki xidmət pəncərəsində quraşdırılsın?",
+      "scheduleDescription": "Yeniləmə növbəti texniki xidmət pəncərəsi açıldıqda avtomatik başlayır. Pəncərə açılana qədər planı ləğv edə bilərsiniz.",
+      "scheduleChecksNote": "Pəncərə açıldıqda ilkin yoxlamalar tapşırığın ilk mərhələsində təkrarlanır; onlardan biri ödənilmirsə, tapşırıq heç nə dəyişdirilmədən uğursuz kimi bağlanır və sizə bildiriş göndərilir.",
+      "scheduleConfirm": "Planlaşdır",
+      "scheduledTitle": "Planlaşdırılmış yeniləmə",
+      "scheduledNone": "Planlaşdırılmış yeniləmə yoxdur.",
+      "scheduledBy": "Planlaşdıran: {name} · {time}",
+      "cancelSchedule": "Planı ləğv et",
+      "cancelTitle": "Planlaşdırılmış yeniləmə ləğv edilsin?",
+      "cancelDescription": "{version} versiyası üçün plan ləğv edilir; yeniləmə başladılmır.",
+      "cancelConfirm": "Planı ləğv et",
+      "scheduledNoticeTitle": "Yeniləmə planlaşdırıldı",
+      "scheduledNoticeBody": "{version} versiyası {start} tarixində açılan texniki xidmət pəncərəsində quraşdırılacaq.",
+      "cancelledNotice": "Plan ləğv edildi.",
+      "scheduleStates": {
+        "SCHEDULED": "Planlaşdırılıb",
+        "STARTED": "Başladılıb",
+        "CANCELLED": "Ləğv edilib",
+        "MISSED": "Buraxılıb"
+      },
+      "missedHint": "Buraxılmış plan: pəncərə yeniləmə başlamazdan əvvəl bağlandı (məsələn, həmin vaxt başqa yeniləmə icra olunurdu və ya sistem işləmirdi).",
+      "schedulesTitle": "Əvvəlki planlar",
+      "schedulesCaption": "Texniki xidmət pəncərəsi planları",
+      "colWindow": "Pəncərə",
+      "colState": "Vəziyyət",
+      "colBy": "Planlaşdıran",
+      "cancelledBy": "Ləğv edən: {name} · {time}",
+      "rollbackTitle": "Əvvəlki versiyaya geri qaytar",
+      "rollbackDescription": "Son uğurlu yeniləmədən sonra 7 gün ərzində əvvəlki versiyaya qayıtmaq mümkündür. Geri qaytarma ikinci inzibatçının təsdiqini tələb edir.",
+      "rollbackAvailable": "{version} versiyasına geri qaytarmaq mümkündür. Bu imkan {until} tarixinədək qüvvədədir.",
+      "rollbackModeImages": "Yalnız xidmətlərin imicləri dəyişir; verilənlər bazası olduğu kimi qalır və yeniləmədən sonra edilmiş dəyişikliklər saxlanılır.",
+      "rollbackModeData": "Bu yeniləmə verilənlər bazasının sxemini dəyişib: geri qaytarmada yeniləmədən əvvəl saxlanılmış verilənlər bazası nüsxəsi bərpa olunur. Yeniləmədən sonra yazılmış hər şey (yeni qeydlər, redaktələr, silmələr) itirilir.",
+      "rollbackAction": "Geri qaytar",
+      "rollbackReasons": {
+        "no_update": "Geri qaytarıla biləcək yeniləmə yoxdur.",
+        "expired": "Son yeniləmənin geri qaytarılma müddəti bitib.",
+        "version_changed": "Quraşdırılmış versiya son yeniləmədən sonra dəyişdiyi üçün geri qaytarma təklif edilmir.",
+        "snapshot_missing": "Yeniləmədən əvvəlki snapşot (konfiqurasiya və ya verilənlər bazasının nüsxəsi) tapılmadığı üçün geri qaytarma təklif edilmir."
+      },
+      "rollbackDialogTitle": "{version} versiyasına geri qaytarma sorğusu",
+      "rollbackDialogDescription": "Quraşdırılmış versiya: {current}; geri qaytarmadan sonra {version} versiyası işləyəcək.",
+      "rollbackConfirmWord": "GERİ QAYTAR",
+      "rollbackFlowTitle": "Geri qaytarma zamanı nə baş verir?",
+      "rollbackFlowMaintenance": "Geri qaytarma müddətində sayt texniki xidmət rejimində qalır.",
+      "rollbackFlowImages": "Xidmətlərin imicləri əvvəlki versiyanın imzalanmış həş dəyərlərinə qaytarılır.",
+      "rollbackFlowData": "Yeniləmədən əvvəlki verilənlər bazası nüsxəsi bərpa olunur və sonrakı yazılar itirilir. Mövcud məlumatlar silinmir, ayrıca adla saxlanılır.",
+      "rollbackFlowHealth": "Sağlamlıq qapısı yoxlanılır; uğursuz olarsa, sistem quraşdırılmış versiyaya qayıdır.",
+      "rollbackFlowApproval": "Dörd göz təsdiqi aktivdirsə, sorğunu 24 saat ərzində ikinci inzibatçı təsdiqləməlidir.",
+      "rollbackSubmit": "Geri qaytarma sorğusu yarat",
+      "offlineTitle": "Oflayn paketlər",
+      "offlineDescription": "İnternetə çıxışı olmayan serverlər üçün imzalanmış versiya paketləri serverdə /opt/rdlultra/updates qovluğuna yerləşdirilir. Etibarlı paketlərdəki versiyalar versiyalar siyahısında 'oflayn paket' mənbəyi ilə görünür.",
+      "offlineEmpty": "Qovluqda paket yoxdur.",
+      "offlineCaption": "Oflayn versiya paketləri",
+      "colFile": "Fayl",
+      "colSize": "Ölçü",
+      "colValid": "Vəziyyət",
+      "bundleValid": "Etibarlıdır",
+      "bundleInvalid": "Etibarsızdır",
+      "settingsTitle": "Yeniləmə parametrləri",
+      "settingsDescription": "Versiya kanalı, həftəlik texniki xidmət pəncərəsi və avtomatik yamaq yeniləməsi. Hər dəyişiklik səbəbi ilə birlikdə audit jurnalına yazılır.",
+      "channelChangeHint": "Kanal dəyişdikdə yeni kanal növbəti yoxlamada oxunur.",
+      "windowLegend": "Texniki xidmət pəncərəsi",
+      "windowDay": "Gün",
+      "windowStart": "Başlama vaxtı",
+      "windowStartInvalid": "Vaxtı SS:DD formatında daxil edin.",
+      "windowMinutes": "Müddət (dəqiqə)",
+      "windowMinutesHint": "30 ilə 360 dəqiqə arasında.",
+      "windowMinutesInvalid": "30 ilə 360 arasında tam ədəd daxil edin.",
+      "timeZone": "Saat qurşağı",
+      "timeZoneHint": "IANA formatında, məsələn, Europe/Istanbul və ya Asia/Baku. Pəncərə yay vaxtına keçidləri izləyir.",
+      "timeZoneInvalid": "Etibarlı IANA saat qurşağı daxil edin (məsələn, Asia/Baku).",
+      "useBrowserZone": "Brauzerin saat qurşağından istifadə et ({zone})",
+      "autoUpdate": "Avtomatik yamaq yeniləməsi",
+      "autoUpdateHint": "Aktiv olduqda yalnız yamaq versiyaları (x.y.Z; məsələn, 1.4.2 → 1.4.3) və yalnız texniki xidmət pəncərəsində avtomatik quraşdırılır. Aralıq və əsas versiyalar həmişə əl ilə başladılır. Uğursuz avtomatik yeniləmə geri qaytarılır və avtomatik təkrarlanmır. Standart dəyər: söndürülüb.",
+      "autoUpdateOnWarning": "Avtomatik yamaq yeniləməsi aktivləşdiriləcək. İlkin yoxlamalar və imzanın təsdiqi hər dəfə tətbiq olunur; buna baxmayaraq, pəncərə saatlarında saytın bir neçə dəqiqə texniki xidmət rejimində ola biləcəyini istifadəçilərə bildirin.",
+      "save": "Parametrləri saxla",
+      "saved": "Parametrlər saxlanıldı.",
+      "saveTitle": "Yeniləmə parametrləri saxlanılsın?",
+      "saveDescription": "Yeni parametrlər dərhal qüvvəyə minir. Artıq planlaşdırılmış yeniləmənin pəncərəsi dəyişmir.",
+      "updatedBy": "Son dəyişiklik: {name} · {time}",
+      "historyTitle": "Yeniləmələrin tarixçəsi",
+      "historyCaption": "Yeniləmə və geri qaytarma tapşırıqları",
+      "historyEmpty": "Hələ yeniləmə edilməyib",
+      "historyEmptyBody": "Başladılan yeniləmələr və geri qaytarmalar burada siyahıya alınır.",
+      "colWhen": "Vaxt",
+      "colType": "Əməliyyat",
+      "colVersions": "Versiya keçidi",
+      "colOrigin": "Başladan",
+      "colDiag": "Diaqnostika",
+      "origins": {
+        "user": "İnzibatçı",
+        "schedule": "Texniki xidmət pəncərəsi planı",
+        "auto": "Avtomatik yamaq yeniləməsi",
+        "adopted": "Serverdə başladılıb"
+      },
+      "approvedBy": "Təsdiqləyən: {name}",
+      "downloadDiag": "Diaqnostika paketi",
+      "downloadDiagLabel": "Diaqnostika paketini endir: {time}"
     },
     "diagnostics": {
       "title": "Diaqnostika",
-      "description": "Dəstək üçün maskalanmış diaqnostika paketi, mərkəzi park panelinə göndəriləcək nəbz siqnalının məzmunu və əməliyyat siyasəti.",
+      "description": "Dəstək üçün maskalanmış diaqnostika paketi və əməliyyat siyasəti.",
       "bundleTitle": "Diaqnostika paketi",
-      "bundleDescription": "Xidmətlərin vəziyyəti, son jurnal sətirləri və versiya məlumatları maskalanaraq bir zip faylında toplanır. Şifrələr, açarlar və şəxsi məlumatlar paketə daxil edilmir. Paketi dəstək sorğunuza əlavə edə bilərsiniz.",
+      "bundleDescription": "Xidmətlərin vəziyyəti, son jurnal sətirləri və versiya məlumatları bir zip faylında toplanır. Paket ciddi şəkildə maskalanır: məxfi dəyərlər, açarlar, e-poçt ünvanları, şəxslərin və istifadəçilərin adları çıxarılır; verilənlər bazasının məzmunu və ehtiyat nüsxələr heç vaxt paketə daxil edilmir. Eyni paketi serverdə sudo ultra diag əmri ilə də yaratmaq olar. Paketi dəstək sorğunuza əlavə edə bilərsiniz.",
       "logLines": "Hər xidmət üçün jurnal sətirləri",
       "logLinesHint": "1 ilə 5000 arasında; susmaya görə 500.",
       "logLinesInvalid": "1 ilə 5000 arasında tam ədəd daxil edin.",
@@ -4344,26 +5214,10 @@
       "entries": "{count, plural, one {# fayl} other {# fayl}}",
       "verified": "Endirilmiş faylın SHA-256 xülasəsi üst-üstə düşür.",
       "mismatch": "Endirilmiş faylın SHA-256 xülasəsi üst-üstə düşmür; fayldan istifadə etməyin və yenidən endirin.",
-      "heartbeatTitle": "Nəbz siqnalına ilkin baxış",
-      "heartbeatDescription": "Təşkilat icazə verərsə, server agenti gündə bir dəfə mərkəzi park panelinə yalnız bu məlumatları göndərir: versiya, komponentlərin sağlamlığı, sertifikatın bitmə tarixi, son ehtiyat nüsxənin yaşı və diskin dolma dərəcəsi. Şəxsi məlumat, domen adı, IP ünvanı və sərbəst mətn göndərilmir.",
-      "payloadTitle": "Göndəriləcək məzmun (olduğu kimi)",
-      "payloadLabel": "Nəbz siqnalının məzmunu, JSON formatında",
-      "endpoint": "Təyinat ünvanı",
-      "institutionFlag": "Təşkilatın qərarı",
-      "agentFlag": "Server agentindəki parametr",
-      "enabled": "Açıq",
-      "disabled": "Bağlı",
-      "flagsDiffer": "Təşkilatın qərarı ilə agentdəki parametr fərqlidir. Qərar göndərmə funksiyası (O8 mərhələsi) ilə agentə ötürüləcək; o vaxta qədər heç bir məlumat göndərilmir.",
-      "notSentYet": "Göndərmə hələ aparılmır (O8 mərhələsi); bu ilkin baxış göndəriləcək məzmunu göstərir.",
-      "schemaValid": "Məzmun sxemə uyğundur: yalnız icazə verilən sahələr var.",
-      "schemaInvalid": "Məzmun sxemə uyğun deyil; bu məzmun göndərilmir. Uyğunsuzluqlar:",
-      "noPreview": "İlkin baxış yoxdur: server agenti qoşulmayıb və ya cavab vermədi.",
       "policyTitle": "Əməliyyat siyasəti",
-      "policyDescription": "Dörd göz təsdiqi və nəbz siqnalının göndərilməsi təşkilatın qərarıdır; hər dəyişiklik əsaslandırması ilə audit jurnalına yazılır.",
+      "policyDescription": "Dörd göz təsdiqi təşkilatın qərarıdır; hər dəyişiklik əsaslandırması ilə audit jurnalına yazılır.",
       "fourEyes": "Dörd göz təsdiqi",
-      "fourEyesHint": "Bərpa, versiyanın geri qaytarılması və əsas şifrələmə açarının (KEK) yenilənməsi əməliyyatlarını bir administrator başladır; iki mərhələli autentifikasiya ilə daxil olmuş ikinci administrator 24 saat ərzində təsdiqləyir.",
-      "heartbeat": "Nəbz siqnalının göndərilməsi",
-      "heartbeatHint": "Mərkəzi park panelinə gündəlik vəziyyət xülasəsi; şəxsi məlumat daxil deyil.",
+      "fourEyesHint": "Bərpa, versiyanın geri qaytarılması və açar şifrələmə açarının (KEK) yenilənməsi əməliyyatlarını bir administrator başladır; iki mərhələli autentifikasiya ilə daxil olmuş ikinci administrator 24 saat ərzində təsdiqləyir.",
       "operators": "{count, plural, one {Sistem əməliyyatları səlahiyyəti olan # administrator var.} other {Sistem əməliyyatları səlahiyyəti olan # administrator var.}}",
       "singleOperator": "Səlahiyyətli yalnız bir administrator var: dörd göz təsdiqi açıq olduqda sorğuları təsdiqləyəcək ikinci administrator yoxdur. Başqa administratora sistem əməliyyatlarını idarə etmək icazəsi verin və ya siyasəti şüurlu şəkildə söndürün.",
       "policyUpdated": "Son dəyişiklik: {time}",
@@ -4371,13 +5225,241 @@
       "fourEyesOffWarning": "Bu dəyişiklikdən sonra bərpa kimi geri qaytarılmaz əməliyyatlar tək administratorun qərarı ilə icra olunur. Ələ keçirilmiş tək hesab və ya tək səhv məlumat itkisinə səbəb ola bilər. Yalnız bir administratoru olan təşkilatlarda söndürün. Qərar və sonrakı hər tək təsdiqli əməliyyat audit jurnalına 'tək təsdiq' kimi yazılır.",
       "fourEyesOnTitle": "Dörd göz təsdiqi yandırılsın?",
       "fourEyesOnBody": "Dağıdıcı əməliyyatlar yenidən ikinci administratorun təsdiqini tələb edir.",
-      "heartbeatOnTitle": "Nəbz siqnalının göndərilməsi yandırılsın?",
-      "heartbeatOnBody": "Göndərmə başladıqda (O8 mərhələsi) yuxarıdakı məzmun gündə bir dəfə mərkəzi park panelinə göndərilir.",
-      "heartbeatOffTitle": "Nəbz siqnalının göndərilməsi söndürülsün?",
-      "heartbeatOffBody": "Mərkəzi park paneli təşkilatınızın sertifikat, ehtiyat nüsxə və versiya problemlərini görə bilməyəcək.",
       "turnOff": "Söndür",
       "turnOn": "Yandır",
-      "saved": "Siyasət yadda saxlanıldı."
+      "saved": "Siyasət yadda saxlanıldı.",
+      "fleetMovedTitle": "Nəbz siqnalı ayrıca səhifədədir",
+      "fleetMovedBody": "Mərkəzi park panelinə göndərilən nəbz siqnalı üzrə təşkilatın qərarı, göndərilən məzmunun eynisi və son göndərişin nəticəsi Park bildirişi bölməsindədir.",
+      "fleetMovedLink": "Park bildirişinə keç"
+    },
+    "fleet": {
+      "title": "Park bildirişi",
+      "description": "Mərkəzi park panelinə gündə bir dəfə göndərilən nəbz siqnalı: təşkilatın qərarı, göndərilən məzmunun eynisi və son göndərişin nəticəsi.",
+      "statusTitle": "Göndərişin vəziyyəti",
+      "statusDescription": "Nəbz siqnalı susmaya görə açıqdır və təşkilatın qərarı ilə bağlana bilər (K28). Bunun sayəsində təchizatçı sertifikat, ehtiyat nüsxə və versiya problemlərini təşkilatdan əvvəl görə bilir.",
+      "setting": "Park bildirişi göndərilsin",
+      "settingHint": "Təşkilatın qərarı infrastruktur parametrlərinin yeni versiyası kimi tətbiq edilir; dəyişiklik əsaslandırması ilə audit jurnalına yazılır.",
+      "carriedOver": "Quraşdırılmış parametrlərdə hələ qərar qeydə alınmayıb. Əvvəlki qərar avtomatik olaraq parametr kimi köçürülür; o vaxta qədər heç nə göndərilmir.",
+      "pendingTitle": "Parametrlərin {version} versiyası tətbiq edilir",
+      "pendingOn": "Bu versiya park bildirişini açır.",
+      "pendingOff": "Bu versiya park bildirişini bağlayır.",
+      "viewJob": "Tapşırığa bax",
+      "jobState": "Tapşırığın vəziyyəti:",
+      "unchanged": "Qərar artıq bu vəziyyətdədir; yeni parametr versiyası yaradılmadı.",
+      "savedBody": "Qərar parametrlərin {version} versiyası kimi qeydə alındı və tətbiq edilir.",
+      "configHistory": "Konfiqurasiya tarixçəsi",
+      "agentStateLabel": "Server agenti",
+      "endpoint": "Təyinat ünvanı",
+      "endpointHint": "Təchizatçının mərkəzi park panelinin ünvanı quraşdırma zamanı müəyyən edilir və burada dəyişdirilə bilməz; beləliklə məzmun başqa ünvana yönləndirilə bilməz.",
+      "interval": "Göndəriş intervalı",
+      "nextAttempt": "Növbəti cəhd",
+      "lastSuccess": "Son uğurlu göndəriş",
+      "never": "Hələ yoxdur",
+      "settingsVersion": "Aktiv parametr versiyası",
+      "settingsVersionValue": "Versiya {version}",
+      "noAgentAnswer": "Server agentindən cavab alınmadı.",
+      "viewOnly": "Mərkəzi park paneli yalnız baxır: bu quraşdırmaya heç bir əməliyyat tətbiq edə, əmr göndərə bilməz. Müddətli dəstək rejimi hazırlanmayıb.",
+      "onTitle": "Park bildirişi açılsın?",
+      "onBody": "Server agenti aşağıda göstərilən məzmunu gündə bir dəfə mərkəzi park panelinə göndərir. Məzmunda şəxsi məlumat, domen adı, IP ünvanı və sərbəst mətn yoxdur.",
+      "offTitle": "Park bildirişi bağlansın?",
+      "offBody": "Server agenti heç nə göndərməyəcək. Təchizatçı təşkilatınızın sertifikat, ehtiyat nüsxə və versiya problemlərini artıq görməyəcək.",
+      "turnOn": "Aç",
+      "turnOff": "Bağla",
+      "appliedAsSettings": "Qərar infrastruktur parametrlərinin yeni versiyası kimi tətbiq edilir (konfiqurasiya tarixçəsində görünür); xidmətlər yenidən başladılmır.",
+      "payloadTitle": "Bu məlumatlar göndərilir",
+      "payloadDescription": "Göndərilən məzmun aşağıda olduğu kimi göstərilir. Şəxsi məlumat, domen adı, IP ünvanı və sərbəst mətn yoxdur; sxem yalnız sabit dəyərlərə, ədədlərə və üç sabit formata (quraşdırma identifikatoru, vaxt, versiya) icazə verir.",
+      "noPreview": "Məzmun alınmadı: server agenti cavab vermədi.",
+      "noAgent": "Server agenti qoşulmayıb; məzmun göstərilə bilmir.",
+      "nothingSent": "Hazırda heç nə göndərilmir; aşağıdakı məzmun göndəriş açıq olsaydı göndəriləcək məzmundur.",
+      "schemaInvalid": "Məzmun sxemə uyğun deyil; server agenti bu məzmunu göndərməyəcək. Uyğunsuzluqlar:",
+      "schemaValid": "Məzmun {schema} sxeminə uyğundur: yalnız icazə verilən sahələr var.",
+      "exactTitle": "Göndəriləcək məzmun (bayt-bayt olduğu kimi)",
+      "exactHint": "Mətn oxunaqlı olsun deyə sətir sonunda keçirilir; simvollar dəyişdirilmir. SHA-256 xülasəsi mərkəzi park panelində saxlanan məzmunla müqayisə üçündür.",
+      "sha256": "SHA-256 xülasəsi:",
+      "fieldsTitle": "Sahələrin mənası",
+      "fieldsHint": "Sxemdəki hər sahə mənası və cari dəyəri ilə (JSON formatında) sadalanır.",
+      "colField": "Sahə",
+      "colMeaning": "Mənası",
+      "colValue": "Dəyər",
+      "lastTitle": "Son göndəriş",
+      "lastDescription": "Server agentinin son göndəriş cəhdi və o anda göndərdiyi məzmunun eynisi.",
+      "notSentYet": "Hələ göndəriş aparılmayıb.",
+      "lastAt": "Vaxt",
+      "lastResult": "Nəticə",
+      "httpStatus": "HTTP status kodu",
+      "lastError": "Səbəb",
+      "lastPayload": "Göndərilən məzmun (olduğu kimi)",
+      "lastPayloadHint": "Mərkəzi park panelində saxlanan məzmun bu mətnlə bayt səviyyəsində eyni olmalıdır; SHA-256 xülasələri müqayisə edilə bilər.",
+      "refusedNothingSent": "Məzmun sxemə uyğun olmadığı üçün heç nə göndərilmədi.",
+      "fields": {
+        "schema": {
+          "label": "Sənəd növü",
+          "help": "Göndərilən sənədin növü və versiyası; mərkəzi park paneli yalnız bu versiyanın sxeminə uyğun sənədi qəbul edir."
+        },
+        "installationId": {
+          "label": "Anonim quraşdırma identifikatoru",
+          "help": "Quraşdırma zamanı təsadüfi yaradılan identifikator; domen adından, IP ünvanından və ya hər hansı açardan törədilmir və təşkilatı adı ilə tanıtmır."
+        },
+        "sentAt": {
+          "label": "Hazırlanma vaxtı",
+          "help": "Məzmunun hazırlandığı an (UTC, saniyə); panel köhnə və ya təkrarlanan göndərişləri və uzun müddətdir bildiriş göndərməyən quraşdırmaları bununla ayırd edir."
+        },
+        "release": {
+          "version": {
+            "label": "Quraşdırılmış versiya",
+            "help": "Serverdə işləyən RDL Ultra versiyası; xüsusi yığım etiketləri göndərilmir, \"unknown\" kimi bildirilir."
+          },
+          "agentVersion": {
+            "label": "Server agentinin versiyası",
+            "help": "Server agentinin versiyası; yalnız yeniləmə zamanı ötürmə anında quraşdırılmış versiyadan fərqli ola bilər."
+          },
+          "channel": {
+            "label": "Versiya kanalı",
+            "help": "Yeniləmələrin izləndiyi kanal (stable və ya lts)."
+          },
+          "updatePending": {
+            "label": "Gözləyən yeniləmə",
+            "help": "Server agentinin təsdiqlədiyi, daha yeni və hələ quraşdırılmamış versiyanın olub-olmaması."
+          }
+        },
+        "components": {
+          "api": {
+            "label": "API serveri",
+            "help": "API xidmətinin sağlamlıq vəziyyəti (sağlam, qeyri-sağlam, başlayır, işləyir, yenidən başlayır, dayanıb və ya yoxdur)."
+          },
+          "web": {
+            "label": "Veb interfeys",
+            "help": "Veb interfeys xidmətinin sağlamlıq vəziyyəti."
+          },
+          "postgres": {
+            "label": "Verilənlər bazası",
+            "help": "PostgreSQL verilənlər bazasının sağlamlıq vəziyyəti; bazanın məzmunu heç vaxt göndərilmir."
+          },
+          "valkey": {
+            "label": "Keş",
+            "help": "Valkey keş xidmətinin sağlamlıq vəziyyəti."
+          },
+          "s3": {
+            "label": "Obyekt anbarı",
+            "help": "Faylların saxlandığı obyekt anbarının sağlamlıq vəziyyəti; faylların özü göndərilmir."
+          },
+          "caddy": {
+            "label": "Əks proksi",
+            "help": "Saytı HTTPS üzərindən təqdim edən Caddy xidmətinin sağlamlıq vəziyyəti."
+          },
+          "agent": {
+            "label": "Server agenti",
+            "help": "Bildirişi göndərən server agentinin vəziyyəti."
+          }
+        },
+        "tls": {
+          "mode": {
+            "label": "TLS rejimi",
+            "help": "Sertifikatın necə təmin edildiyi (ACME, daxili CA, xarici proksi və ya yüklənmiş sertifikat); domen adı göndərilmir."
+          },
+          "certDaysLeft": {
+            "label": "Sertifikatın qalan günləri",
+            "help": "Təqdim edilən sertifikatın bitməsinə qalan günlərin sayı; ölçülə bilmirsə (daxili CA, xarici proksi, hələ sertifikat yoxdur) boşdur."
+          }
+        },
+        "backup": {
+          "lastSuccessAgeHours": {
+            "label": "Son ehtiyat nüsxənin yaşı",
+            "help": "Ən yeni etibarlı yerli ehtiyat nüsxənin saatla yaşı; ehtiyat nüsxə yoxdursa, boşdur."
+          },
+          "lastDrillAgeDays": {
+            "label": "Son bərpa təliminin yaşı",
+            "help": "Uğurla başa çatmış son bərpa təliminin günlə yaşı; təlim yoxdursa, boşdur."
+          },
+          "offsiteConfigured": {
+            "label": "Uzaq nüsxə",
+            "help": "Son 35 gündə uzaq hədəfə uğurlu nüsxə və ya yazma-oxuma testinin olub-olmaması; hədəfin ünvanı göndərilmir."
+          }
+        },
+        "disk": {
+          "usedPercent": {
+            "label": "Diskin dolma dərəcəsi",
+            "help": "Quraşdırmanın yerləşdiyi fayl sisteminin faizlə dolma dərəcəsi."
+          }
+        },
+        "settings": {
+          "version": {
+            "label": "Parametrlərin versiyası",
+            "help": "Quraşdırılmış infrastruktur parametrlərinin versiya nömrəsi; parametrlərin məzmunu göndərilmir."
+          }
+        },
+        "hardening": {
+          "pass": {
+            "label": "Sərtləşdirmə: keçən",
+            "help": "Son sərtləşdirmə yoxlamasında keçən yoxlamaların sayı; yoxlamaların adları və nəticələri göndərilmir."
+          },
+          "warn": {
+            "label": "Sərtləşdirmə: xəbərdarlıq",
+            "help": "Son sərtləşdirmə yoxlamasındakı xəbərdarlıqların sayı."
+          },
+          "fail": {
+            "label": "Sərtləşdirmə: uğursuz",
+            "help": "Son sərtləşdirmə yoxlamasında uğursuz olan yoxlamaların sayı; yoxlama heç aparılmayıbsa, bu bölmə boşdur."
+          }
+        },
+        "import": {
+          "sessionOpen": {
+            "label": "Açıq idxal sessiyası",
+            "help": "Serverdə açıq rdl-sis idxal sessiyasının olub-olmaması; mənbəyi, adlar və saylar göndərilmir."
+          }
+        }
+      },
+      "sections": {
+        "envelope": "Sənəd",
+        "release": "Versiya",
+        "components": "Komponentlərin sağlamlığı",
+        "tls": "Sertifikat",
+        "backup": "Ehtiyat nüsxələr",
+        "disk": "Disk sahəsi",
+        "settings": "Parametrlər",
+        "hardening": "Sərtləşdirmə",
+        "import": "İdxal"
+      },
+      "agentState": {
+        "enabled": {
+          "label": "Göndərir",
+          "help": "Server agenti bildirişi gündə bir dəfə, kiçik təsadüfi gecikmə ilə göndərir."
+        },
+        "disabled": {
+          "label": "Bağlı",
+          "help": "Təşkilatın qərarı ilə bağlıdır; server agenti heç nə göndərmir."
+        },
+        "awaiting_settings": {
+          "label": "Qərar gözlənilir",
+          "help": "Quraşdırılmış parametrlərdə hələ qərar yoxdur; qərar parametr kimi tətbiq edilənə qədər server agenti heç nə göndərmir."
+        },
+        "host_disabled": {
+          "label": "Serverdə bağlanıb",
+          "help": "Server administratoru göndərişi serverdə (config/heartbeat.disabled faylı ilə) bağlayıb; paneldəki qərar açıq olsa belə, heç nə göndərilmir."
+        }
+      },
+      "result": {
+        "accepted": "Qəbul edildi",
+        "rejected": "Rədd edildi",
+        "failed": "Çatdırılmadı",
+        "refused": "Göndərilmədi"
+      },
+      "errors": {
+        "unsigned": "Mərkəzi park paneli imzasız sorğunu rədd etdi.",
+        "signature_invalid": "İmza təsdiqlənə bilmədi.",
+        "timestamp_out_of_range": "Sorğunun vaxtı panelin saatı ilə uyğun gəlmir; serverin vaxt sinxronizasiyasını (NTP) yoxlayın.",
+        "key_mismatch": "Bu quraşdırma identifikatoru paneldə başqa imza açarı ilə qeydiyyatdadır; açar dəyişibsə, təchizatçı qeydiyyatı sıfırlamalıdır.",
+        "replay": "Panel bu məzmunu artıq alıb və ya daha yeni bildiriş qeydə alınıb.",
+        "rate_limited": "Bildirişlər çox tez-tez göndərildi; panel növbətini gözləyir.",
+        "schema_invalid": "Panel məzmunu sxemə uyğun hesab etmədi.",
+        "body_too_large": "Məzmun icazə verilən həcmi aşır.",
+        "id_mismatch": "Sorğudakı quraşdırma identifikatoru məzmundakı identifikatorla eyni deyil.",
+        "unreachable": "Mərkəzi park panelinə çatmaq mümkün olmadı (şəbəkə, proksi və ya DNS); server agenti sonra yenidən cəhd edir.",
+        "http_error": "Mərkəzi park paneli gözlənilməz HTTP cavabı verdi.",
+        "payload_invalid": "Hazırlanan məzmun sxemə uyğun olmadığı üçün göndəriş aparılmadı.",
+        "endpoint_invalid": "Təyinat ünvanı etibarlı HTTPS ünvanı deyil; göndəriş aparılmadı.",
+        "not_configured": "Göndəriş üçün lazım olan alət imici konfiqurasiya edilməyib; göndəriş aparılmadı."
+      }
     },
     "jobs": {
       "title": "Tapşırıqlar mərkəzi",
@@ -4451,7 +5533,7 @@
     },
     "approvals": {
       "title": "Təsdiqlər",
-      "description": "İkinci administratorun təsdiqini (dörd göz) tələb edən əməliyyatlar: ehtiyat nüsxədən bərpa, versiyanın geri qaytarılması və əsas şifrələmə açarının yenilənməsi.",
+      "description": "İkinci administratorun təsdiqini (dörd göz) tələb edən əməliyyatlar: ehtiyat nüsxədən bərpa, versiyanın geri qaytarılması və açar şifrələmə açarının (KEK) yenilənməsi.",
       "tabPending": "Təsdiq gözləyənlər",
       "tabHistory": "Bütün sorğular",
       "fourEyesOff": "Dörd göz təsdiqi təşkilatın siyasəti ilə söndürülüb; yeni sorğular dərhal tək təsdiqlə icraya götürülür.",
@@ -4478,7 +5560,1597 @@
       "noteHint": "Ən çoxu 1000 simvol; qərarla birlikdə saxlanılır.",
       "noteTooLong": "Qeyd ən çoxu 1000 simvol ola bilər.",
       "decided": "Qərar: {name} · {time}",
-      "caption": "Təsdiq sorğuları"
+      "caption": "Təsdiq sorğuları",
+      "paramToVersion": "Hədəf versiya: {version}",
+      "migrationExportNote": "Təsdiqləndikdə tam ehtiyat nüsxəni, konfiqurasiyanı, açar şifrələmə açarı (KEK) daxil olmaqla bütün açarları, sertifikatları və şəxsi məlumatların silinməsi dəftərini ehtiva edən, sorğu verənin şifrəsi ilə qorunan köçürmə paketi yaradılır. Paket 24 saat ərzində paneldən endirilə bilər. Yalnız təşkilatın xəbərdar olduğu server köçürməsi üçün təsdiqləyin."
+    },
+    "download": {
+      "title": "{backup} ehtiyat nüsxəsi üçün endirmə keçidi",
+      "description": "Birdəfəlik, 15 dəqiqə etibarlı keçid yaradılır. Keçidin yaradılması və endirmə audit jurnalına yazılır.",
+      "protectedNote": "Fayl ehtiyat nüsxənin kriptoqrafik qorunması götürülmədən endirilir (.tar arxivi). Onu açmaq və bərpa etmək üçün serverdə saxlanılmayan ehtiyat nüsxə identifikasiya açarı (age identity) lazımdır.",
+      "confirm": "Keçid yarat",
+      "readyTitle": "Endirmə keçidi hazırdır",
+      "readyBody": "Keçid yalnız bir dəfə işləyir və {time} anınadək etibarlıdır.",
+      "remaining": "Qalan vaxt: {time}",
+      "button": "Ehtiyat nüsxəni endir",
+      "expired": "Keçidin müddəti bitdi. Lazım gələrsə, yeni keçid yaradın.",
+      "used": "Endirmə başladı; keçiddən artıq istifadə etmək olmaz.",
+      "keyNote": "Ehtiyat nüsxə identifikasiya açarını serverdən ayrı, təhlükəsiz yerdə saxlayın. Açar olmadan faylı açmaq mümkün deyil."
+    },
+    "drills": {
+      "title": "Bərpa təlimləri",
+      "description": "Təlim ehtiyat nüsxəni müvəqqəti verilənlər bazasına yükləməklə bərpanın həqiqətən işlədiyini sübut edir; istismardakı məlumatlara toxunmur.",
+      "scheduleTitle": "Avtomatik təlim cədvəli",
+      "scheduleEnabled": "Avtomatik təlimlər",
+      "scheduleEnabledHint": "Aktiv olduqda ən son etibarlı ehtiyat nüsxə ilə müntəzəm fasilələrlə təlim keçirilir.",
+      "intervalLabel": "Təlimlər arasındakı fasilə (gün)",
+      "intervalHint": "30 ilə 366 gün arasında; tövsiyə olunan dəyər 91 gündür (rübdə bir dəfə).",
+      "intervalInvalid": "30 ilə 366 arasında tam ədəd daxil edin.",
+      "save": "Cədvəli yadda saxla",
+      "saveTitle": "Təlim cədvəli yadda saxlanılsın?",
+      "saveDescription": "Dəyişiklik əsaslandırma ilə birlikdə audit jurnalına yazılır.",
+      "saved": "Cədvəl yadda saxlanıldı.",
+      "nextDue": "Növbəti təlim: {time}",
+      "overdue": "Təlim gecikir: {time} tarixində keçirilməli idi.",
+      "lastAt": "Son təlim: {time}",
+      "never": "Hələ təlim keçirilməyib.",
+      "disabledNote": "Avtomatik təlimlər söndürülüb. Təlimi ehtiyat nüsxələr siyahısındakı 'Digər' menyusundan əl ilə başlada bilərsiniz.",
+      "lastTitle": "Son təlimin nəticəsi",
+      "passed": "Uğurlu",
+      "failed": "Uğursuz",
+      "rto": "Bərpa müddəti (RTO)",
+      "rpo": "Bərpa nöqtəsi (RPO)",
+      "schema": "Sxem versiyası",
+      "measured": "{value} (hədəf: ən çoxu {target})",
+      "schemaValue": "{actual} (gözlənilən: {expected})",
+      "notMeasured": "ölçülməyib",
+      "withinTarget": "Hədəf daxilində",
+      "outsideTarget": "Hədəf aşılıb",
+      "matches": "Uyğundur",
+      "mismatch": "Uyğun deyil",
+      "counts": "Bərpa olunan qeydlərin sayı",
+      "countKeys": {
+        "institutions": "Təşkilatlar",
+        "people": "Şəxslər",
+        "publications": "Nəşrlər",
+        "records": "CV qeydləri",
+        "auditEvents": "Audit jurnalının hadisələri"
+      },
+      "lastWrite": "Ehtiyat nüsxədəki son yazma: {time}",
+      "historyTitle": "Təlimlərin tarixçəsi",
+      "historyCaption": "Keçmiş təlimlər",
+      "colWhen": "Vaxt",
+      "colBackup": "Ehtiyat nüsxə",
+      "colTrigger": "Başladan",
+      "colState": "Tapşırığın vəziyyəti",
+      "colResult": "Nəticə",
+      "triggerSchedule": "Cədvəl",
+      "triggerUser": "Əl ilə: {name}",
+      "historyEmpty": "Hələ təlim qeydi yoxdur",
+      "historyEmptyBody": "İlk təlimi ehtiyat nüsxələr siyahısındakı 'Digər' menyusundan başlada bilərsiniz."
+    },
+    "offsite": {
+      "title": "Uzaq nüsxə",
+      "description": "Ehtiyat nüsxələr hər gecə avtomatik olaraq başqa yerə (S3 uyğun yaddaşa və ya SFTP serverinə) köçürülür; eyni diskdəki ehtiyat nüsxə fəlakətdən qorumur. Köçürmə uğursuz olarsa, administratorlara bildiriş göndərilir.",
+      "stateOn": "Aktivdir: yeni ehtiyat nüsxələr hər gecə {kind} hədəfinə köçürülür.",
+      "stateOff": "Hədəf təyin edilib, lakin uzaq nüsxə söndürülüb; nüsxə çıxarılmır.",
+      "stateNone": "Uzaq nüsxə hədəfi təyin edilməyib; ehtiyat nüsxələr yalnız bu serverdədir.",
+      "kindLabel": "Hədəfin növü",
+      "kind": {
+        "s3": "S3 uyğun yaddaş (MinIO, AWS S3, təşkilatın yaddaşı)",
+        "sftp": "SFTP serveri"
+      },
+      "kindShort": {
+        "s3": "S3",
+        "sftp": "SFTP"
+      },
+      "enabled": "Uzaq nüsxə aktivdir",
+      "enabledHint": "Söndürüldükdə parametrlər saxlanılır, lakin nüsxə çıxarılmır.",
+      "s3Endpoint": "Son nöqtənin ünvanı",
+      "s3EndpointHint": "https:// ilə başlayan ünvan, məsələn, https://s3.eu-central-1.amazonaws.com",
+      "s3Region": "Region (istəyə bağlı)",
+      "s3Bucket": "Bucket adı",
+      "s3Prefix": "Prefiks (istəyə bağlı)",
+      "s3PrefixHint": "Nüsxələr bu yolun altına yazılır, məsələn, rdlultra/backups.",
+      "s3PathStyle": "Yol üslubunda ünvanlama (MinIO və oxşar serverlər üçün)",
+      "s3AccessKeyId": "Giriş açarının identifikatoru (access key ID)",
+      "s3SecretAccessKey": "Məxfi giriş açarı (secret access key)",
+      "sftpHost": "Serverin adı",
+      "sftpPort": "Port",
+      "sftpUsername": "İstifadəçi adı",
+      "sftpPath": "Hədəf kataloq",
+      "sftpHostKey": "Serverin host açarı (host key)",
+      "sftpHostKeyHint": "known_hosts sətri və ya 'ssh-ed25519 AAAA…' formatında açıq açar. Məcburidir: serverin kimliyi yoxlanılır və bununla bağlantı araya girmə hücumundan (MITM) qorunur.",
+      "sftpPassword": "Şifrə",
+      "sftpPrivateKey": "Şəxsi açar (PEM)",
+      "sftpAuthHint": "Şifrə və ya şəxsi açardan ən azı biri lazımdır.",
+      "retentionDays": "Uzaq nüsxələrin saxlanma müddəti (gün)",
+      "retentionHint": "Bu müddətdən köhnə uzaq nüsxələr silinir; 1 ilə 3650 gün arasında.",
+      "secretStored": "Saxlanılıb. Boş qalarsa, saxlanılmış dəyər qorunur; dəyişmək üçün yeni dəyəri yazın.",
+      "secretNotStored": "Saxlanılmayıb.",
+      "storedBadge": "Saxlanılıb",
+      "secretsNote": "Giriş məlumatları serverdə kriptoqrafik qorunma ilə saxlanılır və heç vaxt yenidən göstərilmir; yalnız saxlanılıb-saxlanılmadığı bildirilir.",
+      "required": "Bu sahə məcburidir.",
+      "httpsRequired": "https:// ilə başlayan düzgün ünvan daxil edin.",
+      "portInvalid": "1 ilə 65535 arasında ədəd daxil edin.",
+      "retentionInvalid": "1 ilə 3650 arasında tam ədəd daxil edin.",
+      "authRequired": "Şifrə və ya şəxsi açar daxil edin.",
+      "serverRejected": "Server bu dəyəri qəbul etmədi.",
+      "formInvalid": "Formada düzəldilməli sahələr var.",
+      "save": "Parametrləri yadda saxla",
+      "saveTitle": "Uzaq nüsxə parametrləri yadda saxlanılsın?",
+      "saveDescription": "Parametrlər əsaslandırma ilə birlikdə audit jurnalına yazılır; giriş məlumatları jurnala düşmür.",
+      "saved": "Parametrlər yadda saxlanıldı.",
+      "reset": "Dəyişiklikləri ləğv et",
+      "dirty": "Yadda saxlanılmamış dəyişikliklər var.",
+      "updated": "Son dəyişiklik: {time} · {name}",
+      "test": "Yazma-oxuma testi",
+      "testTitle": "Uzaq hədəfdə yazma-oxuma testi keçirilsin?",
+      "testDescription": "Uzaq hədəfə kiçik sınaq faylı yazılır, geri oxunur və silinir. Ehtiyat nüsxələrə toxunulmur. Test yadda saxlanılmış parametrlərlə keçirilir.",
+      "testConfirm": "Testə başla",
+      "testNeedsSave": "Test yadda saxlanılmış parametrlərlə keçirilir; əvvəlcə dəyişiklikləri yadda saxlayın.",
+      "lastTest": "Sonuncu test",
+      "lastTestNever": "Hələ test keçirilməyib."
+    },
+    "erasureLedger": {
+      "title": "Şəxsi məlumatların silinməsi dəftəri",
+      "description": "Şəxsi məlumatların silinməsi əməliyyatları verilənlər bazasından kənarda ayrıca dəftərdə qeydə alınır. Bərpadan sonra ehtiyat nüsxənin tarixindən sonra edilmiş silmələr bu dəftərdən avtomatik yenidən tətbiq olunur; silinmiş şəxsi məlumatlar geri qayıtmır.",
+      "entries": "Dəftərdəki qeydlər",
+      "erasures": "Silmə əməliyyatları",
+      "integrity": "Bütövlük",
+      "verified": "Təsdiqlənib",
+      "notVerified": "Təsdiqlənməyib",
+      "lastEntry": "Son qeyd",
+      "unavailable": "Silmə dəftəri oxuna bilmədi. Bərpadan sonra silmələrin yenidən tətbiq oluna bilməsi üçün dəftər əlçatan olmalıdır.",
+      "problem": "Problem: {problem}",
+      "retention": "Silinmiş şəxsin məlumatları ehtiyat nüsxələrdə ən çoxu {days} gün (ehtiyat nüsxələrin saxlanma müddəti) qalır; bu müddətin sonunda köhnə ehtiyat nüsxələr silinir.",
+      "retentionUnknown": "Silinmiş şəxsin məlumatları ehtiyat nüsxələrdə ən çoxu ehtiyat nüsxələrin saxlanma müddəti qədər qalır (standart olaraq 35 gün; server konfiqurasiyasında müəyyən edilir)."
+    },
+    "jobResult": {
+      "backup": "Ehtiyat nüsxə",
+      "targetTime": "Qayıdılan an",
+      "targetEnd": "Ehtiyat nüsxənin sonu",
+      "keptVolumes": "Saxlanılan əvvəlki məlumatlar",
+      "keptVolumesHint": "Bərpadan əvvəlki məlumatlar bu adlarla saxlanılır; lazım gələrsə, bərpa təlimatına əsasən geri qaytarıla bilər.",
+      "duration": "Müddət",
+      "rolledBack": "Bərpa uğursuz olduğu üçün əvvəlki məlumatlar geri qaytarıldı.",
+      "mode": "Əməliyyat",
+      "modeCopy": "Köçürmə",
+      "modeTest": "Yazma-oxuma testi",
+      "files": "Faylların sayı",
+      "bytes": "Həcm",
+      "remote": "Uzaq hədəf",
+      "retentionDeleted": "Silinmiş köhnə nüsxələr",
+      "other": "Digər məlumatlar",
+      "kind": "Əməliyyatın növü",
+      "kindUpdate": "Yeniləmə",
+      "kindRollback": "Geri qaytarma",
+      "versions": "Versiya keçidi",
+      "preBackup": "Yeniləmədən əvvəlki ehtiyat nüsxə",
+      "schema": "Verilənlər bazasının sxemi",
+      "keptVolume": "Saxlanılan əvvəlki verilənlər bazası",
+      "keptVolumeHint": "Dəyişiklikdən əvvəlki verilənlər bazası bu adla saxlanılır; geri qaytarmada və ya bərpa təlimatı ilə istifadə olunur.",
+      "agentUpdated": "Server agenti yeniləndi",
+      "warningsTitle": "Xəbərdarlıqlar",
+      "warnings": {
+        "agent_not_updated": "Server agenti öz yeniləməsini başa çatdıra bilmədi və əvvəlki versiyada qaldı; tətbiq yeni versiyada işləyir. Yeniləməni yenidən başlatdıqda agent də yenilənəcək.",
+        "rehearsal_skipped": "Bu quraşdırmada sınaq şəbəkəsi olmadığı üçün verilənlər bazası miqrasiyasının sınağı buraxıldı; yeniləmədən əvvəlki ehtiyat nüsxə və avtomatik geri qayıdış yenə də tətbiq olundu."
+      },
+      "hostActionTitle": "Serverdə əl ilə görülməli iş",
+      "hostActionBody": "Təhlükəsizlik baxımından server agenti Docker giriş proksisini (docker-socket-proxy) özü dəyişə bilməz. Dəyişikliyin qüvvəyə minməsi üçün quraşdırma skriptini (install.sh) serverdə root hüququ ilə yenidən işə salın; skript mövcud quraşdırmanı bərpa edir, sirlər və məlumatlar saxlanılır.",
+      "hostActions": {
+        "socketProxyPolicy": "Docker giriş proksisinin icazə siyasəti bu versiyada dəyişib.",
+        "socketProxyImage": "Docker giriş proksisinin imici bu versiyada dəyişib."
+      },
+      "secret": {
+        "secret": "Sirr",
+        "restarted": "Yenidən başladılan xidmətlər",
+        "keyIds": "Açarın identifikatoru",
+        "kids": "Açar şifrələmə açarı (KEK)",
+        "macGraceUntil": "Köhnə açarla imzalanmış keçidlərin etibarlılıq sonu",
+        "historyEntries": "KEK tarixçəsindəki qeydlər",
+        "ledger": "Silinmə dəftəri",
+        "ledgerValue": "{entries} qeyd, {rechained} qeyd yenidən zəncirləndi",
+        "rolledBackTitle": "Yeniləmə geri qaytarıldı",
+        "rolledBackBody": "Yeniləmə başa çatdırıla bilmədiyi üçün əvvəlki dəyər bərpa edildi; sistem əvvəlki dəyərlə işləyir.",
+        "cause": "Səbəb: {cause}",
+        "countsCaption": "Təyinata görə yenidən möhürlənmiş dəyərlər",
+        "purpose": "Təyinat",
+        "columns": {
+          "resealed": "Yenidən möhürlənmiş",
+          "current": "Yeni açarla",
+          "shredded": "Silinmiş (oxunmaz)",
+          "unreadable": "Oxunmayan"
+        }
+      }
+    },
+    "config": {
+      "title": "Konfiqurasiya",
+      "description": "İnfrastruktur parametrləri (domen adı, TLS, ehtiyat nüsxə vaxtı, proksi server, resurs limitləri) versiyalanır, önizləmə və sağlamlıq qapısından keçərək tətbiq edilir. Tətbiq parametrləri (e-poçt, MAW, ümumi) saxlanıldığı anda qüvvəyə minir.",
+      "loadFailed": "Konfiqurasiya məlumatları alınmadı.",
+      "status": {
+        "title": "Aktiv konfiqurasiya",
+        "version": "Versiya {version}",
+        "none": "Hələ heç bir konfiqurasiya versiyası qeydə alınmayıb.",
+        "domain": "Domen adı",
+        "tls": "Sertifikat üsulu",
+        "ipAccess": "IP ünvanı ilə giriş",
+        "serverIp": "Server ünvanı",
+        "appliedAt": "Tətbiq edilib",
+        "source": "Mənbə",
+        "noDomain": "Domen adı yoxdur (yalnız IP ünvanı)",
+        "drift": "Serverdəki konfiqurasiya (versiya {agentVersion}) paneldə aktiv görünən versiyadan ({version}) fərqlənir. Serverdə paneldən kənar dəyişiklik edilmiş ola bilər; yeni tətbiq serverdəki faylları paneldəki dəyərlərlə əvəz edir.",
+        "pending": "Versiya {version} hazırda tətbiq edilir; bu tapşırıq bitənədək yeni tətbiq başladıla bilməz."
+      },
+      "states": {
+        "INSTALLED": "Quraşdırmadan",
+        "APPLYING": "Tətbiq edilir",
+        "APPLIED": "Tətbiq edilib",
+        "SUPERSEDED": "Yenisi ilə əvəzlənib",
+        "ROLLED_BACK": "Geri qaytarılıb",
+        "FAILED": "Uğursuz"
+      },
+      "sources": {
+        "install": "Quraşdırma",
+        "panel": "İdarəetmə paneli",
+        "setup": "Quraşdırma ustası",
+        "revert": "Əvvəlki versiyaya qayıdış",
+        "import": "İdxal edilmiş paket",
+        "adopted": "Serverdən qəbul edilib",
+        "seed": "İlk işəsalmada mühit dəyişənlərindən"
+      },
+      "tlsModes": {
+        "acme": "Avtomatik sertifikat (ACME)",
+        "internal": "Yerli sertifikat mərkəzi (özü tərəfindən imzalanmış)",
+        "external": "TLS öndəki proksi serverdə sonlandırılır",
+        "custom": "Təşkilatın sertifikatı (yüklənmiş)"
+      },
+      "tlsModeHints": {
+        "acme": "Sertifikat ACME sertifikat mərkəzindən (standart olaraq Let's Encrypt) avtomatik alınır və yenilənir. Domen adının DNS qeydi bu serverə yönəlməli, 80 və 443 nömrəli portlar internetdən əlçatan olmalıdır.",
+        "internal": "Brauzerlər təhlükəsizlik xəbərdarlığı göstərir; yalnız sınaq və ya daxili şəbəkə üçün uyğundur.",
+        "external": "Caddy 80 nömrəli portda adi HTTP təqdim edir və X-Forwarded-For başlığına yalnız etibarlı proksi serverlərdən gələn sorğularda etibar edir.",
+        "custom": "Təşkilatınızın sertifikat mərkəzindən alınmış sertifikat zənciri və şəxsi açar istifadə olunur. Sertifikat yalnız Sertifikat səhifəsində yüklənib yoxlana bilər; müddəti bitməzdən əvvəl yenisini yükləməlisiniz."
+      },
+      "acmeCas": {
+        "letsencrypt": "Let's Encrypt (tövsiyə olunur)",
+        "letsencrypt-staging": "Let's Encrypt sınaq mühiti (yalnız ilkin yoxlama üçün)",
+        "custom": "Təşkilatın ACME sertifikat mərkəzi"
+      },
+      "fields": {
+        "siteLegend": "Domen adı və giriş",
+        "domain": "Domen adı",
+        "domainHint": "Məsələn, tedqiqat.example.edu.az. Boş qalarsa, sayt serverin IP ünvanından müvəqqəti, özü tərəfindən imzalanmış sertifikatla yayımlanır.",
+        "additionalDomains": "Əlavə domen adları",
+        "additionalDomainsHint": "Hər sətirdə bir ad; ən çox 10. Əlavə adlar daimi olaraq əsas domen adına yönəldilir.",
+        "ipAccess": "Serverin IP ünvanından da giriş",
+        "ipAccessHint": "Sayt həmçinin https://{ip} ünvanında özü tərəfindən imzalanmış sertifikatla cavab verir. Domen adına keçid zamanı faydalıdır; keçiddən sonra söndürülməsi tövsiyə olunur.",
+        "tlsLegend": "TLS sertifikatı",
+        "tlsMode": "Sertifikat üsulu",
+        "acmeEmail": "ACME hesabının e-poçt ünvanı",
+        "acmeEmailHint": "Sertifikat mərkəzi müddətin bitməsi və hesab bildirişlərini bu ünvana göndərir.",
+        "acmeCa": "Sertifikat mərkəzi",
+        "stagingWarning": "Sınaq mühitinin sertifikatlarına brauzerlər etibar etmir; ziyarətçilər təhlükəsizlik xəbərdarlığı görür. Yalnız domen adını və portları əvvəlcədən yoxlamaq üçün istifadə edin, sonra Let's Encrypt-ə keçin.",
+        "acmeDirectory": "ACME kataloq ünvanı",
+        "acmeDirectoryHint": "https:// ilə başlayan ünvan.",
+        "acmeCaRoot": "Kök sertifikat(lar) (PEM, istəyə bağlı)",
+        "acmeCaRootHint": "Təşkilatın sertifikat mərkəzinin kök sertifikatları; ən çox 64 KiB, yalnız sertifikat blokları.",
+        "trustedProxies": "Etibarlı proksi serverlər",
+        "trustedProxiesHint": "Hər sətirdə bir IP ünvanı və ya CIDR bloku; 1-dən 20-yədək.",
+        "proxyLegend": "Xaricə bağlantılar üçün proksi server",
+        "httpProxy": "Proksi serverin ünvanı",
+        "httpProxyHint": "http:// və ya https:// ilə başlayan, kimlik məlumatı olmayan ünvan. Server agentinin versiya yoxlaması və uzaq nüsxə bağlantıları üçün istifadə edilir; boş qalarsa, birbaşa qoşulur.",
+        "noProxy": "Proksi serverdən keçməyən ünvanlar",
+        "noProxyHint": "Vergüllə ayrılmış siyahı, məsələn, localhost,.example.edu.az",
+        "backupLegend": "Yerli ehtiyat nüsxələr",
+        "backupTime": "Gecəlik ehtiyat nüsxənin vaxtı (UTC)",
+        "backupTimeHint": "SS:DD formatında, Əlaqələndirilmiş Universal Vaxta (UTC) görə.",
+        "retentionDays": "Saxlanma müddəti (gün)",
+        "retentionHint": "Bu müddətdən köhnə yerli ehtiyat nüsxələr silinir; 1 ilə 3650 gün arasında.",
+        "offsiteNote": "Uzaq nüsxə hədəfi və onun saxlanma müddəti ayrıca idarə olunur.",
+        "offsiteLink": "Ehtiyat nüsxələr → Uzaq nüsxə",
+        "resourcesLegend": "Resurs limitləri",
+        "resourcesHint": "Yaddaş: ədəd və vahid (m və ya g; ən azı 64m), məsələn, 512m və ya 2g. Prosessor: 0,25 ilə 64 arasında nüvə sayı.",
+        "service": "Xidmət",
+        "memory": "Yaddaş",
+        "cpus": "Prosessor (nüvə)",
+        "defaultValue": "Standart: {value}",
+        "memoryLabel": "{service} üçün yaddaş",
+        "cpusLabel": "{service} üçün prosessor",
+        "customCert": "Quraşdırılmış sertifikatın barmaq izi (SHA-256)",
+        "customCaRoot": "Təşkilatın kök sertifikatı (CA)",
+        "customCertMissing": "Quraşdırılmış sertifikat haqqında məlumat tapılmadı.",
+        "customCertNote": "Sertifikatın dəyişdirilməsi və ya yenilənməsi bu formada aparılmır.",
+        "certificatesLink": "Sertifikat səhifəsinə keçin",
+        "uploadNote": "Təşkilatınıza məxsus sertifikatdan istifadə etmək üçün onu əvvəlcə Sertifikat səhifəsində yükləyib yoxlayın."
+      },
+      "services": {
+        "postgres": "PostgreSQL verilənlər bazası",
+        "api": "API serveri",
+        "web": "Veb server",
+        "valkey": "Valkey keş yaddaşı",
+        "s3": "Obyekt yaddaşı (S3)",
+        "caddy": "Caddy əks proksi serveri",
+        "backup": "Ehtiyat nüsxə xidməti"
+      },
+      "problems": {
+        "required": "Bu sahə məcburidir.",
+        "invalid": "Düzgün dəyər daxil edin.",
+        "too_many": "Elementlərin sayı icazə verilən həddi aşır.",
+        "out_of_range": "Dəyər icazə verilən aralıqdan kənardadır.",
+        "not_allowed": "Bu dəyər seçilmiş digər parametrlərlə birgə istifadə edilə bilməz.",
+        "duplicate": "Eyni dəyər bir neçə dəfə daxil edilib.",
+        "caddy_invalid": "Yaradılmış Caddy konfiqurasiyası təsdiqlənmədi.",
+        "compose_invalid": "Yaradılmış xidmət təsvirləri (docker compose) təsdiqlənmədi.",
+        "serverMessage": "Server bu dəyəri qəbul etmədi: {message}",
+        "unknown": "Server bu dəyəri qəbul etmədi (kod: {code})."
+      },
+      "infra": {
+        "title": "İnfrastruktur parametrləri",
+        "description": "Dəyişikliklər əvvəlcə yoxlanılır və önizlənir; tətbiq zamanı yalnız təsirə məruz qalan xidmətlər yenidən yaradılır. Sağlamlıq qapısından keçilməzsə, əvvəlki konfiqurasiya avtomatik bərpa edilir.",
+        "resetDefaults": "Standart resurs limitlərini yüklə",
+        "discard": "Dəyişikliklərdən imtina et",
+        "dirty": "Önizlənməmiş dəyişikliklər var.",
+        "noChanges": "Formadakı dəyərlər aktiv konfiqurasiya ilə eynidir.",
+        "formInvalid": "Formada düzəldilməli sahələr var.",
+        "validate": "Yoxla və önizlə",
+        "validating": "Yoxlanılır… (Caddy və xidmət təsvirləri müvəqqəti konteynerlərdə sınanır; 30 saniyəyədək çəkə bilər.)",
+        "loadedVersion": "Forma versiya {version} dəyərləri ilə dolduruldu. Önizləyib tətbiq etdikdə bu dəyərlər yeni versiya kimi qeydə alınır.",
+        "loadedImport": "Forma idxal edilmiş paketin infrastruktur dəyərləri ilə dolduruldu. Dəyərləri nəzərdən keçirib önizləyin.",
+        "agentRequired": "İnfrastruktur parametrlərini tətbiq etmək üçün server agenti lazımdır."
+      },
+      "preview": {
+        "title": "Konfiqurasiya önizləməsi: versiya {version}",
+        "description": "Heç bir fayl hələ dəyişdirilməyib. Fayl dəyişikliklərini, yoxlama nəticələrini və yenidən yaradılacaq xidmətləri nəzərdən keçirin.",
+        "checksTitle": "Yoxlama",
+        "checks": {
+          "schema": "Parametr qaydaları",
+          "caddy": "Caddy konfiqurasiyası (caddy validate)",
+          "compose": "Xidmət təsvirləri (docker compose config)"
+        },
+        "checkOk": "Keçdi",
+        "checkFailed": "Uğursuz",
+        "dockerUnavailable": "Docker əlçatan olmadığı üçün bu yoxlama aparılmadı.",
+        "problemsTitle": "Problemlər",
+        "general": "Ümumi",
+        "servicesTitle": "Yenidən yaradılacaq xidmətlər",
+        "servicesNone": "Heç bir xidmət yenidən yaradılmayacaq.",
+        "servicesNote": "Bu xidmətlər tətbiq zamanı qısa müddət cavab verməyə bilər.",
+        "filesTitle": "Fayl dəyişiklikləri",
+        "actions": {
+          "create": "Yaradılacaq",
+          "update": "Dəyişəcək",
+          "delete": "Silinəcək",
+          "unchanged": "Dəyişməyəcək"
+        },
+        "noFileChanges": "Heç bir konfiqurasiya faylı dəyişməyəcək.",
+        "diffLabel": "{path} faylındakı dəyişikliklər",
+        "diffLegend": "+ ilə başlayan sətirlər əlavə edilir, - ilə başlayanlar silinir.",
+        "invalid": "Konfiqurasiya yoxlamadan keçmədi və tətbiq edilə bilməz. Problemləri aradan qaldırıb yenidən önizləyin.",
+        "applyNote": "Tətbiq zamanı yeni konfiqurasiya sağlamlıq qapısından keçir: xidmətlər, API, veb və sayt ünvanı (sertifikatı ilə birlikdə) yoxlanılır. Qapıdan keçilməzsə, əvvəlki konfiqurasiya avtomatik bərpa edilir. Əsaslandırma audit jurnalına yazılır.",
+        "revertNote": "Bu tətbiq versiya {version} dəyərlərinə qayıdış kimi qeydə alınır.",
+        "apply": "Tətbiq et"
+      },
+      "run": {
+        "title": "Versiya {version} tətbiq edilir",
+        "body": "Əməliyyat serverdə icra edilir; gedişat aşağıda addım-addım göstərilir. Sertifikatın alınması bir neçə dəqiqə çəkə bilər. Bu səhifədən çıxa bilərsiniz.",
+        "succeededTitle": "Versiya {version} tətbiq edildi",
+        "succeededBody": "Yeni konfiqurasiya aktivdir; sağlamlıq qapısından keçildi.",
+        "rolledBackTitle": "Dəyişiklik geri qaytarıldı",
+        "rolledBackBody": "Dəyişiklik sağlamlıq qapısında uğursuz oldu və əvvəlki konfiqurasiya avtomatik bərpa edildi.",
+        "restored": "Sayt versiya {version} konfiqurasiyası ilə işləməyə davam edir.",
+        "cause": "Səbəb: {cause}",
+        "causes": {
+          "health_gate_failed": "sağlamlıq qapısından keçilmədi (xidmətlər, sayt ünvanı və ya sertifikat yoxlaması)",
+          "recreate_failed": "xidmətlər yenidən yaradılmadı",
+          "interrupted": "server agenti əməliyyat zamanı yenidən başladı",
+          "unknown": "göstərilməyib"
+        },
+        "failedTitle": "Konfiqurasiya tətbiq edilmədi",
+        "probesTitle": "Sayt yoxlamaları",
+        "stepsTitle": "Addımlar",
+        "dismiss": "Bağla"
+      },
+      "history": {
+        "title": "Versiya tarixçəsi",
+        "description": "Hər tətbiq yeni versiya kimi qeydə alınır. Versiyaya qayıtmaq onun dəyərlərini formaya yükləyir; önizləmə və tətbiqdən sonra yeni versiya yaranır.",
+        "caption": "Konfiqurasiya versiyaları",
+        "version": "Versiya",
+        "state": "Vəziyyət",
+        "summary": "Xülasə",
+        "source": "Mənbə",
+        "createdBy": "Yaradan",
+        "createdAt": "Tarix",
+        "reason": "Əsaslandırma",
+        "revertOf": "Qayıdış: versiya {version}",
+        "ipOn": "IP girişi açıqdır",
+        "active": "Aktiv",
+        "revert": "Bu versiyaya qayıt",
+        "empty": "Hələ versiya yoxdur.",
+        "viewJob": "Tapşırığa bax"
+      },
+      "app": {
+        "title": "Tətbiq parametrləri",
+        "description": "Bu parametrlər saxlanıldığı anda qüvvəyə minir; xidmət yenidən başladılmır. Məxfi dəyərlər (SMTP şifrəsi, MAW API açarı) serverdə kriptoqrafik qorunma ilə saxlanılır və heç vaxt yenidən göstərilmir.",
+        "updated": "Son dəyişiklik: {time} · {name}",
+        "sourceLine": "Mənbə: {source}",
+        "save": "Yadda saxla",
+        "saveTitle": "{section} parametrləri yadda saxlanılsın?",
+        "saveDescription": "Dəyişiklik dərhal qüvvəyə minir. Əsaslandırma istəyə bağlıdır; yazılarsa, audit jurnalına əlavə edilir. Məxfi dəyərlər jurnala yazılmır.",
+        "saved": "Yadda saxlanıldı.",
+        "dirty": "Yadda saxlanılmamış dəyişikliklər var.",
+        "loadedImport": "Bu bölmə idxal edilmiş paketdəki dəyərlərlə dolduruldu; yadda saxlanılana qədər qüvvəyə minmir.",
+        "sectionNames": {
+          "mail": "E-poçt",
+          "maw": "MAW bağlantısı",
+          "general": "Ümumi"
+        },
+        "required": "Bu sahə məcburidir.",
+        "urlInvalid": "https:// ilə başlayan düzgün ünvan daxil edin.",
+        "portInvalid": "1 ilə 65535 arasında ədəd daxil edin.",
+        "emailInvalid": "Düzgün e-poçt ünvanı daxil edin.",
+        "fromInvalid": "Düzgün ünvan daxil edin, məsələn, noreply@example.edu.az və ya RDL Ultra <noreply@example.edu.az>.",
+        "sessionInvalid": "15 ilə 1440 arasında tam ədəd daxil edin.",
+        "secretStored": "Saxlanılmış dəyər var. Boş qalarsa, qorunur; dəyişmək üçün yeni dəyəri yazın.",
+        "secretNotStored": "Saxlanılmış dəyər yoxdur.",
+        "storedBadge": "Saxlanılıb",
+        "mail": {
+          "title": "E-poçt (SMTP)",
+          "description": "Bildirişlər, təsdiq və şifrənin sıfırlanması məktubları bu SMTP serveri vasitəsilə göndərilir.",
+          "host": "SMTP serveri",
+          "port": "Port",
+          "security": "Bağlantının təhlükəsizliyi",
+          "securities": {
+            "starttls": "STARTTLS (adətən 587)",
+            "tls": "Birbaşa TLS (adətən 465)",
+            "none": "Qorunmayan bağlantı (tövsiyə olunmur)"
+          },
+          "username": "İstifadəçi adı (istəyə bağlı)",
+          "password": "Şifrə",
+          "removePassword": "Saxlanılmış şifrəni sil",
+          "from": "Göndərənin ünvanı",
+          "fromHint": "Məsələn, RDL Ultra <noreply@example.edu.az>",
+          "testTo": "Sınaq məktubunun alıcısı",
+          "testHint": "Sınaq formadakı (hələ yadda saxlanılmamış ola bilən) dəyərlərlə aparılır; şifrə sahəsi boşdursa, saxlanılmış şifrə istifadə edilir.",
+          "test": "Sınaq məktubu göndər",
+          "testOk": "Sınaq məktubu göndərildi ({ms} ms).",
+          "testFailed": "Sınaq məktubu göndərilmədi: {reason}",
+          "codes": {
+            "ok": "Məktub göndərildi.",
+            "smtp_connect_failed": "SMTP serverinə qoşulmaq mümkün olmadı.",
+            "smtp_auth_failed": "Autentifikasiya uğursuz oldu (istifadəçi adı və ya şifrə yanlışdır).",
+            "smtp_tls_failed": "TLS bağlantısı qurulmadı.",
+            "smtp_rejected": "SMTP serveri məktubu rədd etdi.",
+            "smtp_timeout": "SMTP serveri vaxtında cavab vermədi.",
+            "invalid_settings": "Parametrlər natamam və ya yanlışdır."
+          }
+        },
+        "maw": {
+          "title": "MAW ilə bağlantı",
+          "description": "Nəşr və istinad məlumatlarını təqdim edən MAW xidmətinin ünvanı və API açarı.",
+          "baseUrl": "Xidmətin ünvanı",
+          "baseUrlHint": "https:// ilə başlayan ünvan.",
+          "apiKey": "API açarı",
+          "removeApiKey": "Saxlanılmış API açarını sil",
+          "test": "Bağlantını yoxla",
+          "testHint": "Yoxlama formadakı dəyərlərlə aparılır; API açarı sahəsi boşdursa, saxlanılmış açar istifadə edilir.",
+          "testOk": "Bağlantı uğurludur: vəziyyət {status}, sxem versiyası {schema} ({ms} ms).",
+          "testFailed": "Bağlantı qurulmadı: {reason}",
+          "codes": {
+            "ok": "Bağlantı uğurludur.",
+            "maw_unreachable": "MAW xidmətinə qoşulmaq mümkün olmadı.",
+            "maw_unauthorized": "MAW API açarını qəbul etmədi.",
+            "maw_error": "MAW xəta cavabı qaytardı.",
+            "maw_schema_unsupported": "MAW-ın sxem versiyası bu versiya tərəfindən dəstəklənmir.",
+            "invalid_settings": "Parametrlər natamam və ya yanlışdır."
+          }
+        },
+        "general": {
+          "title": "Ümumi",
+          "description": "Saytın ictimai ünvanı, sessiya müddəti və iki mərhələli autentifikasiya siyasəti.",
+          "publicBaseUrl": "Saytın ictimai ünvanı",
+          "publicBaseUrlHint": "Keçidlərdə və e-poçtlarda istifadə edilən kök ünvan, məsələn, https://tedqiqat.example.edu.az",
+          "useSiteUrl": "Sayt ünvanından istifadə et ({url})",
+          "sessionIdle": "Sessiyanın vaxt həddi (dəqiqə)",
+          "sessionIdleHint": "Fəaliyyətsiz sessiyalar bu müddətdən sonra bağlanır; 15 ilə 1440 dəqiqə arasında.",
+          "mfaPolicy": "İki mərhələli autentifikasiya siyasəti",
+          "mfaPolicies": {
+            "privileged": "Yalnız imtiyazlı səlahiyyətləri olan hesablar üçün məcburidir (standart)",
+            "all": "Bütün hesablar üçün məcburidir"
+          },
+          "mfaPolicyHint": "İmtiyazlı səlahiyyətlər üçün iki mərhələli autentifikasiya hər halda məcburidir və söndürülə bilməz.",
+          "mfaAllWarning": "Bu seçimlə iki mərhələli autentifikasiyası olmayan hər hesab növbəti sessiyada onu quraşdırmağa yönəldilir."
+        }
+      },
+      "pack": {
+        "title": "Parametrlər paketi",
+        "description": "İnfrastruktur və tətbiq parametrlərini başqa quraşdırmaya köçürmək və ya arxivləşdirmək üçün paket şəklində endirin. Məxfi dəyərlər (SMTP şifrəsi, MAW API açarı, uzaq nüsxə giriş məlumatları) paketə heç vaxt yazılmır.",
+        "export": "Paketi endir",
+        "importLabel": "Paket faylı (.rdlpack)",
+        "importHint": "İdxal heç nəyi yadda saxlamır: paket təhlil edilir və dəyərlər formalara yüklənir. İnfrastruktur parametrləri önizləmə və tətbiqdən, tətbiq parametrləri hər bölmədə ayrıca yadda saxlanmaqdan keçir; saxlanılmış məxfi dəyərlər dəyişmir.",
+        "analyzing": "Paket təhlil edilir…",
+        "fileInvalid": "Fayl oxunmadı və ya parametrlər paketi deyil.",
+        "analysisTitle": "Paketin təhlili",
+        "checksumValid": "Yoxlama cəmi təsdiqləndi.",
+        "checksumInvalid": "Yoxlama cəmi uyğun gəlmir; paket dəyişdirilmiş ola bilər.",
+        "formatUnsupported": "Paketin formatı bu versiya tərəfindən dəstəklənmir.",
+        "warningsTitle": "Xəbərdarlıqlar",
+        "infrastructure": "İnfrastruktur: {summary}",
+        "application": "Tətbiq: {summary}",
+        "noInfrastructure": "Paketdə infrastruktur parametri yoxdur.",
+        "secretsExcluded": "Paketə daxil edilməyən məxfi dəyərlər: {list}. Onları hədəf quraşdırmada ayrıca daxil edin.",
+        "secretNames": {
+          "mailPassword": "SMTP şifrəsi",
+          "mawApiKey": "MAW API açarı",
+          "offsiteCredentials": "uzaq nüsxə giriş məlumatları"
+        },
+        "load": "Formalara yüklə",
+        "loaded": "Dəyərlər formalara yükləndi. İnfrastruktur parametrlərini önizləyib tətbiq edin; tətbiq parametrlərini hər bölmədə ayrıca yadda saxlayın. Saxlanılmış məxfi dəyərlər dəyişmədi.",
+        "discard": "İmtina et"
+      }
+    },
+    "certificates": {
+      "title": "Sertifikat",
+      "description": "TLS üsulu, ünvanlar üzrə təqdim olunan sertifikatların canlı vəziyyəti, təşkilat sertifikatının yüklənməsi və müddət xəbərdarlıqları.",
+      "checkNow": "İndi yoxla",
+      "checkingTitle": "Sertifikatlar yoxlanılır…",
+      "checkingBody": "Server agenti hər ünvan üçün TLS bağlantısı qurur, təqdim olunan sertifikatı və zənciri yoxlayır.",
+      "checkDone": "Yoxlama başa çatdı: {time}",
+      "stuckTitle": "Sertifikat yenilənmir",
+      "stuckBody": "Avtomatik (ACME) üsulda təqdim olunan sertifikatın müddəti bitməyə yaxınlaşsa da, o yenilənmir. Domen adının DNS qeydinin bu serverə yönəldiyini, 80 və 443 nömrəli portların internetdən əlçatan olduğunu yoxlayın; Caddy xidmətinin jurnalı təfərrüat verir.",
+      "daysLeft": "{days, plural, one {# gün qalıb} other {# gün qalıb}}",
+      "daysUnknown": "Müddət məlum deyil",
+      "expired": "Müddəti bitib",
+      "cert": {
+        "subject": "Subyekt",
+        "issuer": "Verən",
+        "notBefore": "Etibarlılığın başlanğıcı",
+        "notAfter": "Etibarlılığın sonu",
+        "sans": "Əhatə olunan adlar (SAN)",
+        "key": "Açar",
+        "keyValue": "{type}, {bits} bit",
+        "chainLength": "Zəncirdəki sertifikatların sayı",
+        "selfSigned": "Özü tərəfindən imzalanmış",
+        "serial": "Seriya nömrəsi",
+        "fingerprint": "Barmaq izi (SHA-256)"
+      },
+      "settings": {
+        "title": "Cari konfiqurasiya",
+        "description": "Aktiv konfiqurasiya versiyasındakı TLS üsulu və sertifikatın əhatə etməli olduğu ünvanlar.",
+        "mode": "TLS üsulu",
+        "domain": "Domen adı",
+        "noDomain": "Təyin edilməyib (yalnız IP ünvanı)",
+        "additionalDomains": "Əlavə domen adları",
+        "ipAccess": "IP ünvanından giriş",
+        "acmeCa": "Sertifikat mərkəzi",
+        "caRoot": "Təşkilatın kök sertifikatı",
+        "caRootSet": "Təyin edilib",
+        "caRootNotSet": "Təyin edilməyib (ümumi kök sertifikatlar)",
+        "version": "Konfiqurasiya versiyası",
+        "lastCheck": "Son yoxlama",
+        "neverChecked": "Hələ yoxlanılmayıb",
+        "shortest": "Ən qısa qalan müddət",
+        "thresholds": "Sertifikatın qalan müddəti {list} günlük həddlərə çatdıqda sistem administratorlarına bildiriş göndərilir; yoxlama hər gün avtomatik aparılır.",
+        "modeNote": "Avtomatik sertifikat (ACME), yerli sertifikat mərkəzi və öndə tamamlanan TLS arasında keçid Konfiqurasiya səhifəsində edilir; təşkilatın sertifikatı isə aşağıda yüklənir.",
+        "configLink": "Konfiqurasiya səhifəsinə keçin"
+      },
+      "targets": {
+        "title": "Ünvanlar üzrə vəziyyət",
+        "description": "Server agentinin hər ünvana qurduğu TLS bağlantısında təqdim olunan sertifikat və zəncirin yoxlanması.",
+        "unavailable": "Server agentinə qoşulmaq mümkün olmadığı üçün canlı vəziyyət göstərilə bilmir.",
+        "none": "Yoxlanılacaq ünvan yoxdur.",
+        "kinds": {
+          "domain": "Əsas domen adı",
+          "additional": "Əlavə domen adı",
+          "ip": "IP ünvanı"
+        },
+        "reachable": "Bağlantı quruldu",
+        "unreachable": "Bağlantı qurulmadı",
+        "chain": "Zəncir",
+        "chainOk": "Təsdiqləndi",
+        "chainFailed": "Təsdiqlənmədi",
+        "chainFailedHint": "Ziyarətçilərin brauzerləri bu sertifikata etibar etməyə bilər. Aralıq sertifikatların zəncirdə olduğunu və ya təşkilatın kök sertifikatının təyin edildiyini yoxlayın.",
+        "name": "Ad uyğunluğu",
+        "nameOk": "Uyğundur",
+        "nameFailed": "Uyğun deyil",
+        "nameFailedHint": "Sertifikat bu ünvanı əhatə etmir; brauzerlər təhlükəsizlik xəbərdarlığı göstərir.",
+        "chainDetails": "{count, plural, =0 {Yoxlamanın təfərrüatı} one {Zəncir (# sertifikat)} other {Zəncir (# sertifikat)}}",
+        "issuedBy": "Verən: {issuer}",
+        "validUntil": "etibarlılığın sonu {time}"
+      },
+      "installed": {
+        "title": "Quraşdırılmış təşkilat sertifikatı",
+        "description": "Serverdə saxlanılan və təşkilat üsulu ilə istifadə olunan sertifikat. Şəxsi açar serverdən çıxmır və heç yerdə göstərilmir."
+      },
+      "upload": {
+        "title": "Təşkilat sertifikatının yüklənməsi",
+        "description": "Təşkilatınızın sertifikat mərkəzindən aldığınız sertifikat zəncirini və şəxsi açarı yükləyin. Sertifikat əvvəlcə serverdə yoxlanılır, sonra konfiqurasiya versiyası kimi tətbiq edilir.",
+        "flowTitle": "Necə işləyir?",
+        "flowValidate": "Server agenti zənciri, açarın uyğunluğunu, etibarlılıq müddətini və domen adlarının əhatəsini yoxlayır; etibarlı sertifikat serverdə hazırlanır.",
+        "flowPreview": "Tətbiqdən əvvəl dəyişəcək fayllar və yenidən yaradılacaq xidmətlər önizlənir.",
+        "flowApply": "Yazılı səbəblə tətbiq edilir; Caddy yeni sertifikatla yenidən başladılır və sağlamlıq qapısından keçir.",
+        "flowRollback": "Sağlamlıq qapısı uğursuz olarsa, əvvəlki konfiqurasiya və əvvəlki sertifikat avtomatik bərpa edilir.",
+        "agentRequired": "Sertifikat yükləmək üçün server agenti qoşulmalıdır.",
+        "noDomain": "Təşkilat sertifikatı domen adı tələb edir. Əvvəlcə Konfiqurasiya səhifəsində domen adını təyin edin; sertifikat həm onu, həm də əlavə domen adlarını əhatə etməlidir.",
+        "configLink": "Konfiqurasiya səhifəsinə keçin",
+        "certLabel": "Sertifikat zənciri (PEM)",
+        "certHint": "Əvvəlcə server sertifikatı, sonra aralıq sertifikatlar. Kök sertifikatı bura əlavə etməyin.",
+        "certFile": "Fayldan oxu",
+        "keyLabel": "Şəxsi açar (PEM)",
+        "keyHint": "Şifrəsiz PEM formatında olmalıdır. Açar yalnız serverə ötürülür, yoxlamadan sonra bu formadan silinir və bir daha göstərilmir.",
+        "keyFile": "Fayldan oxu",
+        "caLabel": "Təşkilatın kök sertifikatı (CA, istəyə bağlı)",
+        "caHint": "Sertifikatınız ümumi etibar edilən mərkəzdən deyil, təşkilatınızın öz sertifikat mərkəzindən alınıbsa, kök sertifikatı əlavə edin; zəncir onunla yoxlanılır.",
+        "caFile": "Fayldan oxu",
+        "fileError": "Fayl oxuna bilmədi və ya çox böyükdür.",
+        "fieldProblems": {
+          "required": "Bu sahə məcburidir.",
+          "no_certificate": "Mətndə PEM sertifikatı (-----BEGIN CERTIFICATE-----) yoxdur.",
+          "no_private_key": "Mətndə PEM şəxsi açarı (-----BEGIN … PRIVATE KEY-----) yoxdur.",
+          "private_key_in_certificate": "Bu sahədə şəxsi açar var. Şəxsi açarı yalnız öz sahəsinə daxil edin; sertifikat sahələrində yalnız sertifikatlar olmalıdır."
+        },
+        "validate": "Yoxla və serverdə hazırla",
+        "validating": "Sertifikat serverdə yoxlanılır…",
+        "blocksFound": "Tapılmış PEM blokları: {list}",
+        "preview": "Tətbiqi önizlə",
+        "previewTitle": "Təşkilat sertifikatının tətbiqi — konfiqurasiya versiyası {version}",
+        "previewDescription": "Aşağıdakı fayllar yazılacaq və sadalanan xidmətlər yenidən yaradılacaq. Hələ heç bir dəyişiklik edilməyib.",
+        "apply": "Tətbiq et",
+        "applyNote": "Tətbiq tapşırıq kimi icra olunur: fayllar yazılır, Caddy yenidən yaradılır və sağlamlıq qapısı yoxlanılır. Uğursuz olarsa, əvvəlki konfiqurasiya və əvvəlki sertifikat avtomatik bərpa edilir.",
+        "keyDiffNote": "Təhlükəsizlik səbəbindən şəxsi açar faylının məzmunu müqayisədə göstərilmir.",
+        "resultTitle": "Yoxlamanın nəticəsi",
+        "okTitle": "Sertifikat etibarlıdır və serverdə hazırlandı",
+        "okBody": "Sertifikatı aktivləşdirmək üçün tətbiqi önizləyin və yazılı səbəblə tətbiq edin. Şəxsi açar bu formadan silindi.",
+        "failedTitle": "Sertifikat istifadə edilə bilməz",
+        "failedBody": "Aşağıdakı problemləri aradan qaldırın, sertifikatı və şəxsi açarı yenidən yükləyin. Şəxsi açar bu formadan silindi.",
+        "problemsTitle": "Problemlər",
+        "warningsTitle": "Xəbərdarlıqlar",
+        "certTitle": "Yüklənmiş sertifikat",
+        "domains": "Əhatə olunmalı ünvanlar:"
+      },
+      "problems": {
+        "cert_missing": "Sertifikat zənciri boşdur və ya oxuna bilən sertifikat ehtiva etmir.",
+        "cert_invalid": "Sertifikat təhlil edilə bilmədi; onun PEM formatında (-----BEGIN CERTIFICATE-----) olduğunu yoxlayın.",
+        "key_missing": "Şəxsi açar daxil edilməyib.",
+        "key_invalid": "Şəxsi açar təhlil edilə bilmədi; onun PEM formatında olduğunu yoxlayın.",
+        "key_encrypted": "Şəxsi açar şifrə ilə qorunur. Açarın şifrəsiz nüsxəsini yükləyin; açar heç vaxt serverdən çıxmır.",
+        "key_mismatch": "Şəxsi açar sertifikatın açıq açarı ilə uyğun gəlmir.",
+        "key_weak": "Açar kifayət qədər güclü deyil; RSA açarları ən azı 2048 bit olmalıdır.",
+        "key_unsupported": "Açarın növü dəstəklənmir (dəstəklənənlər: ECDSA, RSA, Ed25519).",
+        "chain_order": "Zəncirdəki sertifikatlar düzgün ardıcıllıqda deyil: əvvəlcə server sertifikatı, sonra aralıq sertifikatlar gəlməlidir.",
+        "cert_expired": "Sertifikatın etibarlılıq müddəti bitib.",
+        "cert_not_yet_valid": "Sertifikatın etibarlılıq müddəti hələ başlamayıb.",
+        "san_mismatch": "Sertifikat bu quraşdırmanın bütün domen adlarını əhatə etmir (əhatə olunan adlar, SAN).",
+        "not_server_cert": "Sertifikat serverin autentifikasiyası üçün verilməyib (TLS server istifadəsi yoxdur və ya mərkəz sertifikatıdır).",
+        "ca_root_invalid": "Kök sertifikat təhlil edilə bilmədi və ya sertifikat mərkəzinin sertifikatı deyil.",
+        "too_large": "Yüklənmiş mətn icazə verilən həcmi aşır."
+      },
+      "warnings": {
+        "chain_untrusted": "Zəncir nə ümumi kök sertifikatlarla, nə də verilmiş kök sertifikatla təsdiqlənə bildi. Bu halda tətbiqdəki sağlamlıq qapısı uğursuz olur və əvvəlki sertifikata qayıdılır; təşkilatınızın kök sertifikatını da əlavə edin.",
+        "expires_soon": "Sertifikatın qalan etibarlılıq müddəti 30 gündən azdır; tezliklə yenisini yükləməli olacaqsınız.",
+        "self_signed": "Sertifikat özü tərəfindən imzalanıb; kök sertifikat brauzerlərə tanıdılmadıqca ziyarətçilər təhlükəsizlik xəbərdarlığı görür."
+      },
+      "unknownFinding": "Tanınmayan nəticə: {code}"
+    },
+    "secrets": {
+      "title": "Sirlər",
+      "description": "Şifrələrin və açarların nə vaxt və kim tərəfindən yeniləndiyi, açıq yeniləmə tapşırıqları və təsdiq gözləyən sorğular.",
+      "intro": "Sirlərin dəyərləri heç vaxt göstərilmir; yeni dəyərlər yalnız yazıla bilər. Hər yeniləmə yazılı səbəblə audit jurnalına qeyd olunur.",
+      "savedTitle": "{secret} saxlanıldı",
+      "savedBody": "Yeni dəyər dərhal qüvvəyə mindi və audit jurnalına qeyd olundu.",
+      "unavailableTitle": "Panel qısa müddət cavab vermir",
+      "unavailableBody": "Verilənlər bazasının şifrəsi yenilənərkən API bir dəfə yenidən başlayır (təxminən bir dəqiqə). Səhifə avtomatik yenidən cəhd etməyə davam edir.",
+      "configured": "Təyin edilib",
+      "notConfigured": "Təyin edilməyib",
+      "fourEyes": "Dörd göz təsdiqi",
+      "lastRotated": "Son yeniləmə",
+      "by": "{name} tərəfindən",
+      "neverRotated": "Quraşdırmadan bəri yenilənməyib",
+      "method": "Yeniləmə üsulu",
+      "methods": {
+        "job": "Server agentinin tapşırığı",
+        "settings": "Tətbiq parametrlərində saxlanılır (dərhal qüvvəyə minir)"
+      },
+      "keyId": "Açarın identifikatoru",
+      "lastJob": "Son tapşırıq",
+      "pendingBody": "{name} tərəfindən {time} tarixində sorğu edilib; {expires} tarixinədək təsdiqlənməsə, müddəti bitir.",
+      "openTitle": "Yeniləmə davam edir",
+      "openSince": "Sorğu tarixi: {time}",
+      "configLink": "Konfiqurasiya səhifəsinə keçin",
+      "blocked": {
+        "pending": "Bu sirr üçün təsdiq gözləyən sorğu var.",
+        "open": "Bu sirr üçün növbədə olan və ya icra edilən tapşırıq var.",
+        "agent": "Bu yeniləmə server agenti tələb edir; agent qoşulmayıb."
+      },
+      "kinds": {
+        "smtp": {
+          "title": "SMTP şifrəsi",
+          "description": "Sistemin e-poçtlarını göndərən SMTP serverindəki hesabın şifrəsi.",
+          "action": "Şifrəni yenilə",
+          "dialogTitle": "SMTP şifrəsinin yenilənməsi"
+        },
+        "maw": {
+          "title": "MAW API açarı",
+          "description": "Nəşr məlumatlarının alındığı MAW xidmətinə giriş açarı.",
+          "action": "Açarı yenilə",
+          "dialogTitle": "MAW API açarının yenilənməsi"
+        },
+        "db": {
+          "title": "Verilənlər bazasının şifrəsi",
+          "description": "Tətbiqin PostgreSQL verilənlər bazasına qoşulduğu hesabın şifrəsi.",
+          "action": "Şifrəni yenilə",
+          "dialogTitle": "Verilənlər bazası şifrəsinin yenilənməsi"
+        },
+        "agent": {
+          "title": "Server agentinin açarı",
+          "description": "Panelin server agentinə göndərdiyi sorğuları imzalayan açar.",
+          "action": "Açarı yenilə",
+          "dialogTitle": "Server agenti açarının yenilənməsi"
+        },
+        "kek": {
+          "title": "Açar şifrələmə açarı (KEK)",
+          "description": "Verilənlər bazasında saxlanılan məxfi dəyərləri (şifrələr, iki mərhələli autentifikasiya açarları, şəxsi məlumat açarları) möhürləyən ən yuxarı səviyyəli açar.",
+          "action": "Yeniləmə sorğusu yarat",
+          "dialogTitle": "Açar şifrələmə açarının (KEK) yenilənməsi"
+        }
+      },
+      "rotate": {
+        "save": "Yeni dəyəri saxla",
+        "start": "Yeniləməni başlat",
+        "writeOnly": "Yeni dəyər yalnız serverə ötürülür; saxlanıldıqdan sonra heç yerdə göstərilmir.",
+        "newValueHint": "Dəyəri xidmət təminatçısında dəyişdirdikdən sonra bura daxil edin.",
+        "testTitle": "Saxlamazdan əvvəl sınaqdan keçirin",
+        "testHint": "Sınaq yeni dəyərlə aparılır; saxlanılmış dəyər dəyişmir.",
+        "flowTitle": "Nə baş verəcək?",
+        "smtp": {
+          "description": "Yeni SMTP şifrəsi saxlanılır; server, port, təhlükəsizlik, istifadəçi adı və göndərənin ünvanı dəyişmir.",
+          "effect": "Saxlandıqdan sonra göndərilən ilk e-poçtdan etibarən yeni şifrə istifadə olunur.",
+          "incomplete": "E-poçt parametrləri natamamdır; şifrəni yeniləməzdən əvvəl SMTP parametrlərini tamamlayın.",
+          "current": "Server: {host} · istifadəçi adı: {username}",
+          "newValue": "Yeni SMTP şifrəsi"
+        },
+        "maw": {
+          "description": "Yeni MAW API açarı saxlanılır; xidmətin ünvanı dəyişmir.",
+          "effect": "Saxlandıqdan sonrakı ilk nəşr yeniləməsindən etibarən yeni açar istifadə olunur.",
+          "incomplete": "MAW parametrləri natamamdır; açarı yeniləməzdən əvvəl xidmətin ünvanını təyin edin.",
+          "current": "Xidmətin ünvanı: {url}",
+          "newValue": "Yeni MAW API açarı"
+        },
+        "db": {
+          "description": "Server agenti yeni verilənlər bazası şifrəsi yaradır və API-ni ona keçirir.",
+          "flowNew": "Yeni şifrə serverdə yaradılır; heç yerdə göstərilmir.",
+          "flowRestart": "API və ehtiyat nüsxə xidməti yeni şifrə ilə bir dəfə yenidən başladılır (təxminən bir dəqiqə).",
+          "flowRevert": "API yeni şifrə ilə qoşula bilməzsə, əvvəlki şifrə avtomatik bərpa edilir.",
+          "flowOld": "Uğurlu keçiddən sonra əvvəlki şifrə etibarsız edilir.",
+          "during": "API yenidən başlayarkən panel təxminən bir dəqiqə cavab verməyə bilər; səhifə avtomatik yenidən qoşulur. Bu zaman saytın hamıya açıq bölmələri də qısa müddət təsirlənə bilər."
+        },
+        "agent": {
+          "description": "Panelin server agenti ilə əlaqəsini imzalayan açar yenilənir.",
+          "flowNew": "Server agenti yeni açar yaradır və onu API-yə ötürür.",
+          "flowOverlap": "Keçid müddətində köhnə və yeni açar birlikdə qəbul edilir; əməliyyatlarda fasilə yaranmır.",
+          "flowRetire": "API yeni açara keçdikdən sonra köhnə açar etibarsız edilir."
+        },
+        "kek": {
+          "description": "Yeni açar şifrələmə açarı (KEK) yaradılır və verilənlər bazasındakı bütün məxfi dəyərlər onunla yenidən möhürlənir.",
+          "submit": "Yeniləmə sorğusu yarat",
+          "flowBackup": "Son 26 saat ərzində alınmış etibarlı ehtiyat nüsxə olmalıdır; əks halda tapşırıq başlamazdan əvvəl dayandırılır.",
+          "flowReseal": "Bütün məxfi dəyərlər yeni açarla yenidən möhürlənir; bu zaman sayt işləməyə davam edir.",
+          "flowErased": "Şəxsi məlumatları silinmiş şəxslərin məlumatları oxunmaz qalır; yeniləmə onları geri qaytarmır.",
+          "flowHistory": "Əvvəlki açar KEK tarixçəsində möhürlənmiş halda saxlanılır; beləliklə, əvvəl alınmış ehtiyat nüsxələr bərpa edilə bilər.",
+          "flowLinks": "Əvvəlki açarla imzalanmış e-poçt keçidləri daha {days} gün etibarlı qalır.",
+          "flowApproval": "Dörd göz təsdiqi aktivdirsə, sorğu ikinci administratorun 24 saat ərzindəki təsdiqi ilə başlayır.",
+          "confirmHint": "Böyük və ya kiçik hərf qəbul edilir; ifadə üç dildən istənilən birində yazıla bilər."
+        }
+      },
+      "kek": {
+        "title": "Açar şifrələmə açarının (KEK) təfərrüatları",
+        "description": "Aktiv və hazırlanmış açarlar, istifadədən çıxarılmış açarlar və məxfi dəyərlərin təyinata görə bölgüsü.",
+        "currentKid": "Aktiv açar",
+        "sealingKid": "Yeni dəyərləri möhürləyən açar",
+        "nextKid": "Hazırlanmış növbəti açar",
+        "noNextKid": "Yoxdur",
+        "macGrace": "Köhnə imzalar üçün keçid müddəti",
+        "macGraceValue": "{days, plural, one {# günlük müddət} other {# günlük müddət}}",
+        "resealing": "Yeni dəyərlər yeni açarla möhürlənir; yenidən möhürləmə başa çatdıqda aktiv açar da dəyişir.",
+        "valuesTitle": "Möhürlənmiş dəyərlər",
+        "valuesNone": "Möhürlənmiş dəyər yoxdur.",
+        "valuesHint": "\"Əvvəlki açarla\" sütunundakı dəyərlər oxuna bilər və növbəti yeniləmədə yeni açara keçirilir. Silinmiş dəyərlər şəxsi məlumatları silinmiş şəxslərə məxsusdur və heç bir açarla oxuna bilməz.",
+        "colPurpose": "Təyinat",
+        "colTotal": "Cəmi",
+        "colCurrent": "Aktiv açarla",
+        "colOther": "Əvvəlki açarla",
+        "colShredded": "Silinmiş",
+        "retiredTitle": "İstifadədən çıxarılmış açarlar",
+        "retiredNone": "İstifadədən çıxarılmış açar yoxdur.",
+        "retiredAt": "istifadədən çıxarılıb: {time}",
+        "retiredHint": "İstifadədən çıxarılmış açarlar yalnız köhnə ehtiyat nüsxələrin bərpası üçün möhürlənmiş halda saxlanılır."
+      },
+      "purposes": {
+        "app-setting-mail": "Tətbiq parametrləri: e-poçt (SMTP şifrəsi)",
+        "app-setting-maw": "Tətbiq parametrləri: MAW API açarı",
+        "setup-draft": "Quraşdırma sehrbazının qaralamaları",
+        "ops-offsite": "Uzaq nüsxə hədəfinin giriş məlumatları",
+        "mfa-secret": "İki mərhələli autentifikasiya açarları",
+        "person-data-key": "Şəxsi məlumat açarları",
+        "support-tracking-token": "Dəstək sorğusunun izləmə tokenləri",
+        "erasure-ledger": "Şəxsi məlumatların silinməsi dəftəri"
+      }
+    },
+    "hardening": {
+      "title": "Sərtləşdirmə",
+      "description": "Quraşdırmanın təhlükəsizlik konfiqurasiyasının müntəzəm yoxlanılması: fayl icazələri, şəbəkə, konteynerlər, sertifikatlar, ehtiyat nüsxələr, açarlar və giriş siyasətləri.",
+      "intro": "Sərtləşdirmə yoxlaması hər gün avtomatik işləyir; onu buradan istənilən vaxt başlada bilərsiniz. Yoxlama heç bir parametri dəyişmir, yalnız saxlama müddətini keçmiş açar və şifrə nüsxələrini silir. Hər yoxlama üçün nə etməli olduğunuz izah edilir; texniki təfərrüatlar ingilis dilindədir.",
+      "summaryTitle": "Yoxlamanın xülasəsi",
+      "lastRun": "Son yoxlama: {time} ({origin})",
+      "neverRun": "Hələ yoxlama aparılmayıb.",
+      "neverRunBody": "İlk yoxlamanı başladın; nəticələr bir neçə saniyə ərzində burada görünəcək.",
+      "countsLabel": "Yoxlamaların nəticələrə görə bölgüsü",
+      "newFailuresTitle": "{count, plural, one {Son yoxlamada # yeni uğursuz yoxlama} other {Son yoxlamada # yeni uğursuz yoxlama}}",
+      "newBadge": "Yeni",
+      "agentJob": "Server agentinin tapşırığı: {id}",
+      "run": "Yoxlamanı başlat",
+      "runHint": "Yoxlama server agentində işləyir və adətən bir dəqiqədən az çəkir.",
+      "runTitle": "Sərtləşdirmə yoxlaması başladılsın?",
+      "runDescription": "Quraşdırmanın təhlükəsizlik konfiqurasiyası başdan sona yoxlanılır.",
+      "runPointReadOnly": "Heç bir parametr və ya xidmət dəyişdirilmir.",
+      "runPointPrune": "Saxlama müddətini keçmiş açar və şifrə nüsxələri silinir.",
+      "runPointNotify": "Yeni uğursuz yoxlamalar barədə sistem administratorlarına bildiriş göndərilir.",
+      "runningTitle": "Yoxlama davam edir",
+      "runningBody": "Yoxlama bitdikdə bu bölmədəki nəticələr avtomatik yenilənir.",
+      "finishedTitle": "Yoxlama başa çatdı",
+      "finishedBody": "Cari nəticələr aşağıda göstərilir.",
+      "hostFactsTitle": "Server məlumatları aktual deyil",
+      "hostFactsMissing": "SSH, təhlükəsizlik divarı, dinlənilən portlar və sistem saatı yoxlamaları üçün server məlumatları hələ toplanmayıb.",
+      "hostFactsStale": "SSH, təhlükəsizlik divarı, dinlənilən portlar və sistem saatı yoxlamalarının əsaslandığı server məlumatları {time} tarixində toplanıb.",
+      "hostFactsBody": "Server agenti bu məlumatları konteynerin içindən görə bilmir. Onları yeniləmək üçün serverdə administrator hüquqları ilə bu əmri işə salın:",
+      "checksTitle": "Yoxlamalar",
+      "checksDescription": "Əvvəlcə uğursuz yoxlamalar, sonra xəbərdarlıqlar, buraxılanlar və uğurlu yoxlamalar göstərilir.",
+      "checksEmpty": "Son yoxlamada nəticə yoxdur.",
+      "skippedHostFacts": "Bu yoxlama üçün serverdə sudo ultra audit əmrinin toplayacağı məlumatlar lazımdır.",
+      "technical": "Texniki təfərrüat (ingilis dilində)",
+      "technicalSummary": "Xülasə",
+      "technicalRemediation": "Tövsiyə",
+      "technicalFacts": "Faktlar",
+      "technicalSource": "Yoxlamanın kodu və mənbəyi",
+      "source": {
+        "agent": "server agenti",
+        "api": "tətbiq"
+      },
+      "status": {
+        "fail": "Uğursuz",
+        "warn": "Xəbərdarlıq",
+        "skip": "Buraxıldı",
+        "pass": "Uğurlu"
+      },
+      "origin": {
+        "user": "paneldən başladılıb",
+        "schedule": "gündəlik yoxlama",
+        "cli": "serverin əmr sətri"
+      },
+      "ack": {
+        "action": "Serverdən kənar nüsxəni təsdiqlə",
+        "title": "KEK-in serverdən kənarda saxlandığını təsdiqləyin",
+        "description": "Bu təsdiqlə açar şifrələmə açarının (KEK) və onun tarixçəsinin nüsxəsinin serverdən kənarda təhlükəsiz saxlandığını bəyan edirsiniz.",
+        "pointFiles": "Köçürülmüş fayllar:",
+        "pointWhere": "Nüsxə şifrə seyfində və ya möhürlü zərfdə, serverə çıxışı olmayan yerdə saxlanılmalıdır. Bu nüsxə olmadan serverin itirilməsi bütün ehtiyat nüsxələri oxunmaz edir.",
+        "pointRotation": "Təsdiq cari KEK-ə bağlıdır; KEK yeniləndikdə yeni nüsxə üçün təsdiq yenidən istənilir. Təsdiq adınızla audit jurnalına yazılır.",
+        "noteLabel": "Qeyd (könüllü)",
+        "noteHint": "Məsələn, nüsxənin harada və kimin məsuliyyətində saxlandığı; ən çox 1000 simvol.",
+        "noteTooLong": "Qeyd ən çox 1000 simvol ola bilər.",
+        "confirm": "Təsdiqləyirəm",
+        "acknowledged": "{name} tərəfindən {time} tarixində təsdiqlənib.",
+        "listTitle": "Administrator təsdiqləri"
+      },
+      "leftovers": {
+        "title": "Qalıqlar",
+        "description": "Server agentinin gördüyü, saxlama müddətini keçmiş açar nüsxələri və şifrə snapşotları (yalnız fayl yolları). Onlar yoxlama zamanı avtomatik silinir.",
+        "keyCopies": "Açar nüsxələri",
+        "secretSnapshots": "Şifrə snapşotları",
+        "none": "Yoxdur.",
+        "pruneTitle": "Son təmizləmə (texniki təfərrüat)"
+      },
+      "breakGlass": {
+        "title": "Təcili yol əməliyyatları",
+        "description": "Paneldən kənarda, serverin əmr sətrindən (təcili yol) icra edilən əməliyyatlar. Onların hər biri barədə sistem administratorlarına bildiriş göndərilir və audit jurnalına yazılır.",
+        "empty": "Qeydə alınmış təcili yol əməliyyatı yoxdur.",
+        "colTime": "Vaxt",
+        "colKind": "Əməliyyat",
+        "colTarget": "Təsirlənən hesab",
+        "colActor": "Əmri icra edən",
+        "colJob": "Tapşırığın identifikatoru",
+        "colReason": "Əsaslandırma",
+        "notified": "Bildiriş: {time}",
+        "kind": {
+          "MFA_RESET": "İki mərhələli autentifikasiya sıfırlandı"
+        }
+      },
+      "history": {
+        "title": "Yoxlama tarixçəsi",
+        "description": "Son 30 yoxlamanın nəticələri.",
+        "empty": "Hələ qeydə alınmış yoxlama yoxdur.",
+        "colDate": "Tarix",
+        "colOrigin": "Başladılma üsulu",
+        "colFail": "Uğursuz",
+        "colWarn": "Xəbərdarlıq",
+        "colSkip": "Buraxıldı",
+        "colPass": "Uğurlu",
+        "colNewFailures": "Yeni uğursuz yoxlamalar"
+      },
+      "category": {
+        "access": "Giriş və səlahiyyətlər",
+        "keys": "Açarlar",
+        "backup": "Ehtiyat nüsxələr",
+        "tls": "TLS və HTTPS",
+        "network": "Şəbəkə",
+        "containers": "Konteynerlər",
+        "images": "İmiclər",
+        "files": "Fayllar",
+        "host": "Server",
+        "agent": "Server agenti",
+        "leftovers": "Qalıqlar"
+      },
+      "check": {
+        "secrets_permissions": {
+          "title": "Məxfi faylların icazələri",
+          "fix": "secrets qovluğundakı faylların icazələrini 0600, qovluqların icazələrini 0700 edin və sahibini root təyin edin (məs. sudo chmod 0600 …, sudo chown root:root …); sonra yoxlamanı yenidən işə salın."
+        },
+        "published_ports": {
+          "title": "Xaricə açılan portlar",
+          "fix": "Yalnız caddy xidməti 80 və 443 portlarını dərc etməlidir. Digər xidmətlərin compose təriflərindəki ports girişlərini silin və ya onları yalnız 127.0.0.1 ünvanına bağlayın; sonra konfiqurasiyanı paneldən yenidən tətbiq edin."
+        },
+        "host_ports": {
+          "title": "Serverdə dinlənilən portlar",
+          "fix": "Server yalnız 80, 443 və SSH portlarında dinləməlidir. Gözlənilməyən dinləyiciləri (ss -tlnp ilə görmək olar) təqdim edən xidmətləri dayandırın və ya təhlükəsizlik divarı ilə bağlayın. Bu yoxlama serverdə sudo ultra audit ilə toplanan məlumatlara əsaslanır."
+        },
+        "socket_proxy_policy": {
+          "title": "Docker soket proksisinin siyasəti",
+          "fix": "Docker soket proksisinin (socket-proxy) icazə siyahısı versiya şablonundan fərqlənir. Əl ilə edilmiş dəyişiklikləri ləğv edin və konfiqurasiyanı paneldən yenidən tətbiq edərək şablondakı siyasəti bərpa edin."
+        },
+        "container_hardening": {
+          "title": "Konteynerlərin sərtləşdirilməsi",
+          "fix": "Konteynerlər yalnız oxunan fayl sistemi ilə, bütün Linux imkanları (capabilities) ləğv edilmiş, no-new-privileges seçimi aktiv və mümkün olduqda root olmayan istifadəçi ilə işləməlidir. Compose təriflərindəki əl ilə edilmiş dəyişiklikləri ləğv edin və konfiqurasiyanı yenidən tətbiq edin."
+        },
+        "image_pins": {
+          "title": "İmiclərin sabitlənməsi və imzası",
+          "fix": "Bütün imiclər həş dəyəri (sha256 digest) ilə sabitlənməli, imzalı versiya manifesti isə yoxlanılmış olmalıdır. Teqlə (məs. :latest) işləyən xidmətləri Yeniləmələr bölməsindən rəsmi versiyaya keçirin; imzası yoxlanıla bilməyən versiyanı quraşdırmayın."
+        },
+        "tls": {
+          "title": "TLS sertifikatı",
+          "fix": "Sertifikatın qalan etibarlılıq müddəti qısadır və ya sertifikat etibarsızdır. Avtomatik (ACME) üsulda domen adının bu serverə işarə etdiyini və 80/443 portlarının əlçatan olduğunu yoxlayın; təşkilatın öz sertifikatı istifadə olunursa, yenisini Sertifikat bölməsindən yükləyin."
+        },
+        "hsts": {
+          "title": "HSTS başlığı",
+          "fix": "Saytın cavablarında Strict-Transport-Security başlığı yoxdur və ya müddəti qısadır. Konfiqurasiyanı paneldən yenidən tətbiq edərək Caddy konfiqurasiyasını versiya şablonuna qaytarın."
+        },
+        "backup_fresh": {
+          "title": "Son ehtiyat nüsxənin yaşı",
+          "fix": "Son uğurlu ehtiyat nüsxə 26 saatdan köhnədir (48 saatı keçərsə uğursuz sayılır). Ehtiyat nüsxələr bölməsində ehtiyat nüsxə çıxarın və planlaşdırılmış ehtiyat nüsxənin niyə işləmədiyini tapşırıqlar mərkəzindəki uğursuz tapşırıqlardan araşdırın."
+        },
+        "restore_drill": {
+          "title": "Bərpa təlimi",
+          "fix": "Son 91 gün ərzində uğurlu bərpa təlimi keçirilməyib. Ehtiyat nüsxələr bölməsində ehtiyat nüsxə üçün təlim başladın və ya avtomatik təlim cədvəlini aktivləşdirin."
+        },
+        "kek_history": {
+          "title": "KEK tarixçəsi",
+          "fix": "Açar şifrələmə açarının (KEK) tarixçə faylı oxunmur, cari KEK ilə möhürlənməyib və ya yarımçıq qalmış yeniləmədən hazırlanmış növbəti KEK qalıb. Sirlər bölməsində KEK vəziyyətini nəzərdən keçirin; yarımçıq yeniləməni tamamlayın və ya dəstək alın."
+        },
+        "kept_volumes": {
+          "title": "Saxlanılan köhnə məlumat həcmləri",
+          "fix": "Bərpa və ya yeniləmədən əvvəl ehtiyat tədbiri kimi saxlanılan məlumat həcmlərindən (Docker volume) 7 gündən köhnə olanlar var. Artıq lazım olmadığına əmin olduqdan sonra onları serverdə docker volume rm əmri ilə, həcmin adını verərək silin."
+        },
+        "snapshot_leftovers": {
+          "title": "Açar və şifrə nüsxələri",
+          "fix": "Saxlama müddətini keçmiş açar nüsxələri və ya şifrə snapşotları var. Onlar növbəti yoxlamada avtomatik silinir; qalmağa davam edərlərsə, fayl icazələrini və server agentinin jurnallarını nəzərdən keçirin."
+        },
+        "clock": {
+          "title": "Sistem saatı",
+          "fix": "Server saatı versiya saytına nisbətən sürüşüb (5 saniyədən çox fərq xəbərdarlıq, 60 saniyədən çox fərq uğursuzluq sayılır). NTP sinxronizasiyasını aktivləşdirin (məs. sudo timedatectl set-ntp true) və chrony və ya systemd-timesyncd xidmətinin işlədiyini yoxlayın."
+        },
+        "disk": {
+          "title": "Diskdə boş yer",
+          "fix": "Diskdə boş yer 20 faizdən azdır (10 faizdən az olduqda uğursuz sayılır). Köhnə ehtiyat nüsxələri və saxlanılan həcmləri nəzərdən keçirin, istifadə olunmayan imicləri docker image prune ilə silin və ya diski böyüdün."
+        },
+        "agent_version": {
+          "title": "Server agentinin versiyası",
+          "fix": "Server agentinin versiyası quraşdırılmış versiya ilə eyni deyil. Versiyanı Yeniləmələr bölməsindən yenidən tətbiq edin və ya serverdə quraşdırıcının göstərdiyi agent yeniləmə əmrini işə salın."
+        },
+        "host_actions": {
+          "title": "Gözləyən server əməliyyatları",
+          "fix": "Son yeniləmədən sonra serverdə əl ilə icra edilməli əməliyyat gözləyir. Texniki təfərrüatda göstərilən sudo əmrini serverdə işə salın, sonra yoxlamanı yenidən başladın."
+        },
+        "ssh": {
+          "title": "SSH konfiqurasiyası",
+          "fix": "root hesabı SSH vasitəsilə şifrə ilə daxil ola bilir və ya şifrə ilə autentifikasiya aktivdir. /etc/ssh/sshd_config faylında PermitRootLogin no (və ya prohibit-password) və PasswordAuthentication no təyin edin, açarla girişin işlədiyini yoxladıqdan sonra sudo systemctl reload ssh əmrini işə salın."
+        },
+        "firewall": {
+          "title": "Təhlükəsizlik divarı",
+          "fix": "Serverdə aktiv təhlükəsizlik divarı (firewall) tapılmadı. Yalnız SSH, 80 və 443 portlarına icazə verən ufw və ya nftables qaydalarını aktivləşdirin (məs. sudo ufw allow OpenSSH; sudo ufw allow 80,443/tcp; sudo ufw enable)."
+        },
+        "admins_without_mfa": {
+          "title": "İki mərhələli autentifikasiyası olmayan operatorlar",
+          "fix": "Sistem əməliyyatları səlahiyyəti olan bəzi hesablarda iki mərhələli autentifikasiya aktiv deyil. Bu administratorlardan autentifikator tətbiqini qeydiyyatdan keçirmələrini xahiş edin və ya səlahiyyətlərini ləğv edin."
+        },
+        "mfa_policy": {
+          "title": "İmtiyazlı səlahiyyətlər üçün iki mərhələli autentifikasiya",
+          "fix": "İmtiyazlı səlahiyyətlər üçün iki mərhələli autentifikasiya məcburi deyil. Server konfiqurasiyasında bu tələbi aktivləşdirin (quraşdırmanın standart dəyəri); onun deaktiv qalması yalnız müvəqqəti nasazlıq aradan qaldırılarkən qəbul edilə bilər."
+        },
+        "setup_token": {
+          "title": "Quraşdırma tokeni",
+          "fix": "İlkin quraşdırma tokeni hələ istifadə edilməyib və ya etibarsız edilməyib. Quraşdırma sehrbazını tamamlayın; quraşdırma artıq başa çatıbsa, serverdəki token faylını silin."
+        },
+        "four_eyes": {
+          "title": "Dörd göz təsdiqi siyasəti",
+          "fix": "Dörd göz təsdiqi deaktivdir və ya təsdiq verə biləcək ikinci administrator yoxdur. Diaqnostika bölməsindəki əməliyyat siyasətində dörd göz təsdiqini aktivləşdirin və sistem əməliyyatları səlahiyyətini ən azı iki administratora verin."
+        },
+        "offsite_backup": {
+          "title": "Uzaq nüsxə",
+          "fix": "Ehtiyat nüsxələrin serverdən kənar hədəfə (S3 və ya SFTP) köçürülməsi konfiqurasiya edilməyib və ya son nüsxə aktual deyil. Ehtiyat nüsxələr bölməsində uzaq nüsxə parametrlərini tamamlayın və köçürməni başladın."
+        },
+        "kek_offsite": {
+          "title": "KEK-in serverdən kənar nüsxəsi",
+          "fix": "Açar şifrələmə açarının (KEK) və onun tarixçəsinin serverdən kənarda saxlandığı təsdiqlənməyib. secrets/kek.b64 və secrets/kek_history.json fayllarını şifrə seyfinə və ya möhürlü zərfə köçürün, sonra bu yoxlamada təsdiqləyin. Bu nüsxə olmadan serverin itirilməsi bütün ehtiyat nüsxələri oxunmaz edir."
+        },
+        "erasure_ledger": {
+          "title": "Şəxsi məlumatların silinməsi dəftəri",
+          "fix": "Şəxsi məlumatların silinməsi dəftəri yoxlanıla bilmədi (zəncir qırılıb və ya imza etibarsızdır). Ehtiyat nüsxələr bölməsindəki silinmə dəftəri hissəsini nəzərdən keçirin; qeydləri əl ilə redaktə etməyin və dəstək alın."
+        },
+        "ledger_copies": {
+          "title": "Silinmə dəftərinin köhnə nüsxələri",
+          "fix": "KEK yeniləmələrindən qalan, 30 gündən köhnə silinmə dəftəri nüsxələri var. Yeni dəftərin yoxlanıldığına əmin olduqdan sonra bu nüsxələri serverdən silin."
+        }
+      }
+    },
+    "migration": {
+      "title": "Köçürmə",
+      "description": "Bütün quraşdırmanı yeni serverə köçürmək üçün şifrə ilə qorunan köçürmə paketi və yeni serverdə bərpa.",
+      "intro": "Köçürmə paketi quraşdırmanı eyni və ya daha yeni versiya ilə başqa serverdə tam şəkildə yenidən qurmağa imkan verir. Paketin yaradılması dörd göz prinsipinə tabedir: sorğunu ikinci administrator təsdiqləməlidir.",
+      "pendingTitle": "Serverdə gözləyən paket qeydi var",
+      "contentsTitle": "Paketin məzmunu",
+      "contentsDescription": "Paket quraşdırmanı yeni serverdə işlək vəziyyətə gətirmək üçün lazım olan hər şeyi ehtiva edir:",
+      "contentsBackup": "Verilənlər bazasının və faylların tam ehtiyat nüsxəsi",
+      "contentsConfig": "Quraşdırma konfiqurasiyası və tətbiq parametrləri",
+      "contentsKeys": "Açar şifrələmə açarı (KEK) və onun tarixçəsi daxil olmaqla bütün açarlar və şifrələr",
+      "contentsCerts": "TLS sertifikatları",
+      "contentsLedger": "Şəxsi məlumatların silinməsi dəftəri",
+      "safetyTitle": "Paketi təhlükəsiz saxlayın",
+      "safetyEncrypted": "Paket seçdiyiniz şifrə ilə şifrələnir; şifrə nə serverdə, nə də brauzerdə saxlanılır.",
+      "safetyPassphrase": "Şifrəni paketdən ayrı yerdə (məs. şifrə seyfində) saxlayın. Şifrə unudularsa, paket açıla bilməz.",
+      "safetyDelete": "Köçürmə başa çatdıqdan sonra paketi endirdiyiniz bütün yerlərdən silin; paketi və şifrəsini əldə edən şəxs quraşdırmanın bütün məlumatlarına çıxış əldə edə bilər.",
+      "exportTitle": "Köçürmə paketi sorğusu",
+      "exportDescription": "Sorğu təsdiqləndikdə server agenti əvvəlcə yeni ehtiyat nüsxə çıxarır, sonra paketi hazırlayır. Quraşdırmanın həcmindən asılı olaraq bu, uzun çəkə bilər.",
+      "exportNeedsAgent": "Köçürmə paketini server agenti hazırlayır; agent qoşulmadığı üçün sorğu yaratmaq mümkün deyil.",
+      "openTitle": "Köçürmə paketi hazırlanır",
+      "openBody": "Açıq köçürmə paketi sorğusu var. O başa çatmadan yenisini yaratmaq mümkün deyil.",
+      "passphrase": "Paketin şifrəsi",
+      "passphraseHint": "Ən azı {min} simvol. Bir neçə sözdən ibarət uzun şifrə cümləsi tövsiyə olunur. Şifrə yalnız bu sorğu ilə ötürülür və heç yerdə göstərilmir.",
+      "passphraseRepeat": "Paketin şifrəsi (təkrar)",
+      "passphraseRequired": "Paket üçün şifrə seçin.",
+      "passphraseShort": "Şifrə ən azı {min} simvol olmalıdır.",
+      "passphraseLong": "Şifrə 1024 baytı keçə bilməz.",
+      "passphraseMismatch": "İki şifrə bir-biri ilə eyni deyil.",
+      "strengthLabel": "Şifrənin gücü",
+      "strengthValue": "Şifrənin gücü: {value}",
+      "strength": {
+        "empty": "daxil edilməyib",
+        "weak": "zəif",
+        "fair": "orta",
+        "good": "yaxşı",
+        "strong": "güclü"
+      },
+      "confirmHint": "Böyük və ya kiçik hərflə yaza bilərsiniz. İfadə paketin quraşdırmanın bütün məlumatlarını və açarlarını ehtiva edəcəyini qəbul etdiyinizi göstərir.",
+      "confirmRequired": "Təsdiq ifadəsini yazın.",
+      "submit": "Təsdiqə göndər",
+      "submitDirect": "Paketi yarat",
+      "exportsTitle": "Köçürmə paketləri",
+      "exportsDescription": "Son paket sorğuları. Hazırlanmış paket {hours} saat ərzində endirilə bilər; sonra serverdən avtomatik silinir.",
+      "exportsEmpty": "Hələ köçürmə paketi sorğusu yoxdur.",
+      "download": "Paketi endir",
+      "downloadLabel": "{time} tarixli köçürmə paketini endir",
+      "requestedBy": "Sorğunu verən",
+      "approvedBy": "Təsdiqləyən",
+      "approvalExpires": "Təsdiq üçün son tarix",
+      "expired": "Paketin {hours} saatlıq endirmə müddəti bitib və paket serverdən silinib. Lazım olarsa, yeni sorğu yaradın.",
+      "verifyManually": "Paket brauzerdə yoxlanılmaq üçün çox böyükdür. Endirilmiş faylın SHA-256 həş dəyərini yuxarıdakı dəyərlə müqayisə edin, məsələn, bu əmrlə:",
+      "restoreTitle": "Yeni serverdə bərpa",
+      "restoreDescription": "Paket yeni serverdə quraşdırma skripti ilə bərpa edilir; bərpa paneldən aparılmır.",
+      "restoreStepCopy": "Paketi və quraşdırma skriptini (install.sh) təhlükəsiz kanal ilə (məs. scp) yeni serverə köçürün.",
+      "restoreStepRun": "Yeni serverdə quraşdırmanı paketdən başladın. Domen adı dəyişirsə, yeni domen adını --domain ilə verin:",
+      "restoreStepPassphrase": "Paketin şifrəsi terminalda soruşulur. Avtomatlaşdırma üçün şifrə fayldan və ya standart girişdən də oxuna bilər:",
+      "restoreStepVersion": "Yeni serverdə eyni versiya və ya eyni əsas versiyanın daha yeni buraxılışı quraşdırıla bilər; fərqli əsas versiyaya keçid rədd edilir.",
+      "restoreStepDomain": "Domen adı dəyişibsə, yeni ünvan üçün TLS sertifikatı quraşdırma zamanı yenidən alınır.",
+      "afterTitle": "Bərpadan sonra",
+      "afterShutdown": "Köhnə serveri söndürün. İki quraşdırmanın eyni vaxtda işləməsi məlumatların bir-birindən ayrılmasına və eyni açarların iki yerdə istifadəsinə səbəb olur.",
+      "afterDns": "Domen adının DNS qeydini yeni serverin IP ünvanına yönəldin.",
+      "afterDelete": "Paketi və şifrənin müvəqqəti nüsxələrini silin.",
+      "imported": {
+        "title": "Bu quraşdırma köçürmə paketindən bərpa edilib",
+        "description": "Bərpanın mənbəyi və vaxtı. Köhnə serverin söndürüldüyünə və DNS qeydinin bu serverə işarə etdiyinə əmin olun.",
+        "fields": {
+          "importedAt": "Bərpa vaxtı",
+          "sourceVersion": "Mənbə versiya",
+          "backupId": "Ehtiyat nüsxə",
+          "domain": "Domen adı",
+          "sourceDomain": "Mənbə domen adı"
+        }
+      }
+    },
+    "import": {
+      "title": "İdxal (rdl-sis)",
+      "description": "rdl-sis məlumatlarının Ultra-ya planlı, təsdiqli və hesabatlı şəkildə köçürülməsi: plan → təsdiq → idxal → hesabat.",
+      "introTitle": "İdxal necə işləyir?",
+      "intro": "Sehrbaz rdl-sis verilənlər bazasını bir dəfə oxuyub kriptoqrafik qorunan anlıq görüntü yaradır, Ultra-ya nəyin yazılacağını əvvəlcə planda göstərir və idxala yalnız təsdiqdən sonra başlayır.",
+      "introReadOnly": "Mənbə verilənlər bazası yalnız oxunur; rdl-sis-də heç bir dəyişiklik edilmir.",
+      "introApproval": "İdxal dörd göz təsdiqi tələb edir: sorğunu ikinci inzibatçı təsdiqləməlidir.",
+      "introBackup": "İdxal başlamazdan əvvəl Ultra-nın avtomatik ehtiyat nüsxəsi çıxarılır; lazım olduqda bu nüsxə bərpa edilə bilər.",
+      "sessionTitle": "İdxal sessiyası {id}",
+      "stateHint": {
+        "DRAFT": "Mənbə müəyyənləşdirilib. Bağlantını yoxlayın və anlıq görüntünü çıxarın.",
+        "SNAPSHOT_READY": "Anlıq görüntü hazırdır. İlkin yoxlamaya baxın və planı yaradın.",
+        "PLANNED": "Plan hazırdır. Fərqlərə və kod uyğunlaşdırmalarına baxıb təsdiq sorğusu yaradın.",
+        "APPROVAL_PENDING": "İdxal sorğusu ikinci inzibatçının təsdiqini gözləyir.",
+        "MIGRATING": "İdxal davam edir. Bu səhifədən təhlükəsiz şəkildə çıxa bilərsiniz.",
+        "MIGRATED": "İdxal başa çatdı. Hesabata baxın və sessiyanı bağlayın.",
+        "MIGRATE_FAILED": "İdxal tamamlanmadı. Xətaya baxın; idxalı dayandığı yerdən davam etdirə bilərsiniz.",
+        "ROLLED_BACK": "Ultra idxaldan əvvəlki ehtiyat nüsxəyə bərpa edildi.",
+        "other": "Sessiyanın vəziyyəti yenilənir."
+      },
+      "createdBy": "Yaradan",
+      "createdAt": "Yaradılma vaxtı",
+      "updatedAt": "Son dəyişiklik",
+      "wizard": {
+        "source": "Mənbə",
+        "preflight": "İlkin yoxlama",
+        "plan": "Plan",
+        "approve": "Təsdiq",
+        "migrate": "İdxal",
+        "report": "Hesabat"
+      },
+      "stepperLabel": "İdxal addımları",
+      "stepDone": "{step} (tamamlandı)",
+      "stepCurrent": "{step} (cari addım)",
+      "jobStarted": "Başladı: {time}",
+      "jobRequested": "Tələb olundu: {time}",
+      "jobFinished": "Bitdi: {time}",
+      "countsEmpty": "Say məlumatı yoxdur.",
+      "states": {
+        "DRAFT": "Qaralama",
+        "SNAPSHOT_READY": "Anlıq görüntü hazırdır",
+        "PLANNED": "Planlaşdırılıb",
+        "APPROVAL_PENDING": "Təsdiq gözləyir",
+        "MIGRATING": "İdxal olunur",
+        "MIGRATED": "İdxal olunub",
+        "MIGRATE_FAILED": "İdxal uğursuz oldu",
+        "ROLLED_BACK": "Geri qaytarıldı",
+        "CLOSED": "Bağlanıb"
+      },
+      "severity": {
+        "UNMAPPABLE": "Uyğunlaşdırılmadı",
+        "INCOMPLETE": "Natamam",
+        "DROPPED": "Köçürülmədi",
+        "CONFLICT": "Ziddiyyət",
+        "WARNING": "Xəbərdarlıq",
+        "INFO": "Məlumat"
+      },
+      "steps": {
+        "connect": "Mənbəyə qoşulma",
+        "restore": "Dampın müvəqqəti verilənlər bazasına yüklənməsi",
+        "check": "Mənbənin yoxlanılması",
+        "snapshot": "Anlıq görüntü",
+        "preflight": "İlkin yoxlama",
+        "units": "Struktur bölmələr",
+        "people": "Şəxslər və hesablar",
+        "publications": "Nəşrlər",
+        "records": "CV qeydləri",
+        "rejections": "Rədd edilmiş qeydlər",
+        "baseline": "MAW başlanğıc vəziyyəti",
+        "redirects": "Köhnə ünvanların yönləndirmələri",
+        "report": "Hesabat",
+        "backup": "İdxaldan əvvəlki ehtiyat nüsxə",
+        "maintenance-on": "Texniki xidmət rejimini açmaq",
+        "maintenance-off": "Texniki xidmət rejimini bağlamaq"
+      },
+      "history": {
+        "title": "Əvvəlki sessiyalar",
+        "description": "Bağlanmış idxal sessiyaları; təfərrüatlar audit jurnalında və tapşırıq mərkəzindədir.",
+        "empty": "Hələ bağlanmış sessiya yoxdur."
+      },
+      "create": {
+        "title": "Yeni idxal sessiyası",
+        "description": "rdl-sis mənbəyini və idxal seçimlərini müəyyənləşdirin. Sessiya yaradıldıqdan sonra bağlantını yoxlayıb anlıq görüntünü çıxara bilərsiniz.",
+        "needsAgent": "İdxal server agenti vasitəsilə icra olunur; əvvəlcə server agentini konfiqurasiya edin.",
+        "sourceTitle": "Mənbə",
+        "optionsTitle": "Seçimlər",
+        "submit": "Sessiyanı yarat"
+      },
+      "source": {
+        "title": "Mənbə",
+        "description": "rdl-sis məlumatlarının oxunacağı verilənlər bazası və ya yüklənmiş pg_dump faylı.",
+        "kindLegend": "Mənbə növü",
+        "kind": {
+          "connection": "Verilənlər bazası bağlantısı",
+          "upload": "pg_dump faylı"
+        },
+        "kindHint": {
+          "connection": "Server agenti rdl-sis verilənlər bazasına birbaşa qoşulur və məlumatları bir dəfə oxuyur.",
+          "upload": "rdl-sis verilənlər bazasının pg_dump ilə çıxarılmış dampını yükləyirsiniz; agent onu təcrid olunmuş müvəqqəti verilənlər bazasında oxuyur."
+        },
+        "kindLabel": "Mənbə növü",
+        "readOnlyAdvice": "Yalnız oxuma hüququ olan verilənlər bazası rolundan istifadə edin. Alət mənbəyə yazma cəhdinin rədd edildiyini əlavə olaraq yoxlayır və nəticəni hesabata yazır.",
+        "fields": {
+          "host": "Server ünvanı",
+          "port": "Port",
+          "database": "Verilənlər bazasının adı",
+          "username": "İstifadəçi adı",
+          "password": "Şifrə",
+          "tls": "TLS",
+          "caPem": "Kök sertifikat (CA, PEM)",
+          "file": "pg_dump faylı"
+        },
+        "passwordHint": "Şifrə yalnız serverə göndərilir, bir daha göstərilmir və sessiya bağlandıqda silinir.",
+        "passwordStoredHint": "Şifrə saxlanılıb. Dəyişmək istəmirsinizsə, boş saxlayın; saxlanılmış şifrə qorunur.",
+        "tls": {
+          "disable": "Söndürülüb",
+          "prefer": "Mümkün olduqda",
+          "require": "Məcburi",
+          "verify-full": "Məcburi, sertifikat yoxlanışı ilə"
+        },
+        "tlsHint": {
+          "disable": "Bağlantı qorunmadan qurulur. Yalnız eyni təcrid olunmuş şəbəkədəki serverlər üçün istifadə edin.",
+          "prefer": "Server dəstəkləyirsə TLS istifadə olunur; əks halda qorunmayan bağlantıya keçilir.",
+          "require": "TLS məcburidir; server sertifikatı yoxlanılmır.",
+          "verify-full": "TLS məcburidir; sertifikat və server adı verilmiş kök sertifikatla yoxlanılır."
+        },
+        "caHint": "İstəyə bağlı. Server sertifikatı daxili sertifikat mərkəzi tərəfindən imzalanıbsa, kök sertifikatı PEM formatında yapışdırın.",
+        "fileHint": "Maksimal fayl ölçüsü: {max}. Xüsusi format (pg_dump -Fc) və sadə SQL dampları qəbul olunur.",
+        "fileHintNoLimit": "Xüsusi format (pg_dump -Fc) və sadə SQL dampları qəbul olunur.",
+        "fileChosen": "Seçilmiş fayl: {name} ({size})",
+        "uploading": "Fayl yüklənir",
+        "uploadProgress": "Yüklənir: {percent}%",
+        "errors": {
+          "required": "Bu sahə məcburidir.",
+          "host": "Düzgün server adı və ya IP ünvanı daxil edin.",
+          "port": "1 ilə 65535 arasında port nömrəsi daxil edin.",
+          "name": "Boşluq və dırnaq işarəsi olmayan, ən çoxu 63 simvoldan ibarət ad daxil edin.",
+          "caPem": "Kök sertifikat PEM formatında olmalıdır (-----BEGIN CERTIFICATE----- ilə başlayır).",
+          "fileRequired": "pg_dump faylı seçin.",
+          "fileEmpty": "Seçilmiş fayl boşdur.",
+          "fileTooLarge": "Fayl maksimal ölçünü ({max}) aşır."
+        },
+        "noFileYet": "Hələ fayl yüklənməyib",
+        "size": "Ölçü",
+        "format": "Format",
+        "address": "Ünvan",
+        "caStored": "Saxlanılıb",
+        "caNone": "Yoxdur",
+        "passwordStored": "Saxlanılıb (göstərilmir)",
+        "passwordMissing": "Saxlanılmayıb",
+        "edit": "Mənbəni dəyiş",
+        "replaceFile": "Başqa fayl yüklə",
+        "save": "Mənbəni yadda saxla",
+        "uploadSubmit": "Faylı yüklə",
+        "resnapshotNote": "Mənbəni dəyişsəniz, anlıq görüntünü yenidən çıxarmalı və planı yenidən yaratmalısınız.",
+        "optionsTitle": "İdxal seçimləri",
+        "optionsDescription": "Seçimlər sessiya yaradılarkən müəyyənləşdirilir; onları dəyişmək üçün sessiyanı bağlayıb yenisini başladın.",
+        "checksTitle": "Bağlantı yoxlanışı və anlıq görüntü",
+        "checksDescription": "Yoxlanış mənbəyə qoşulub sxem versiyasını, yalnız oxuma rejimini və qeyd saylarını yoxlayır. Anlıq görüntü məlumatları bir dəfə oxuyub kriptoqrafik qorunan fayla yazır; sonrakı addımlar yalnız bu fayldan istifadə edir.",
+        "test": "Bağlantını yoxla",
+        "snapshot": "Anlıq görüntü çıxar",
+        "resnapshot": "Anlıq görüntünü yenidən çıxar",
+        "busy": "Tapşırıq icra olunur; bitdikdə nəticə burada görünəcək.",
+        "testJob": "Bağlantı yoxlanışı",
+        "snapshotJob": "Anlıq görüntü",
+        "continue": "İlkin yoxlamaya keç",
+        "testTitle": "Bağlantını yoxla",
+        "testDescription": "Server agenti mənbəyə yalnız oxuma rejimində qoşulur, sxemi və hüquqları yoxlayır. Məlumat köçürülmür.",
+        "snapshotTitle": "Anlıq görüntü çıxar",
+        "snapshotDescription": "Server agenti rdl-sis məlumatlarını bir dəfə oxuyur və kriptoqrafik qorunan anlıq görüntüyə yazır. Mənbə verilənlər bazasının ölçüsündən asılı olaraq bir neçə dəqiqə çəkə bilər."
+      },
+      "options": {
+        "locale": "Təşkilatın dili",
+        "locales": {
+          "tr": "Türk dili",
+          "en": "İngilis dili",
+          "az": "Azərbaycan dili"
+        },
+        "localeHint": "rdl-sis-dəki birdilli mətnlər (məs., başlıqlar) Ultra-da bu dildə saxlanılır.",
+        "passwordsLegend": "İstifadəçi şifrələri",
+        "passwords": {
+          "keep": "Təyin edilmiş şifrələri köçür",
+          "invite": "Bütün istifadəçiləri dəvətli et"
+        },
+        "passwordsHint": {
+          "keep": "Şifrəsini özü təyin etmiş istifadəçilər Ultra-ya eyni şifrə ilə daxil olur; digərləri dəvətli vəziyyətində qalır.",
+          "invite": "Heç bir şifrə köçürülmür; hər istifadəçi Ultra-da şifrəsini dəvət keçidi vasitəsilə yenidən təyin edir."
+        },
+        "passwordsNote": "Şifrələr açıq mətn kimi deyil, rdl-sis-in bcrypt xülasələri kimi köçürülür və yalnız istifadəçi şifrəsini həqiqətən təyin edibsə ötürülür; tamamlanmamış dəvətlərin yer tutucu xülasələri köçürülmür. 'Dəvətli' vəziyyəti özbaşına e-poçt göndərmir: dəvətləri idxaldan sonra İstifadəçilər bölməsindən özünüz göndərirsiniz.",
+        "migrationDate": "Köçürmə tarixi",
+        "migrationDateHint": "Birləşdirilən struktur bölmələrin bağlanma tarixi kimi qüvvədəlik tarixlərində istifadə olunur. Boş saxlanılarsa, idxalın aparıldığı gün əsas götürülür.",
+        "migrationDateDefault": "İdxal günü",
+        "maintenance": "İdxal müddətində texniki xidmət rejimi",
+        "maintenanceHint": "Tövsiyə olunur. Sayt idxal boyunca texniki xidmət səhifəsini göstərir və məlumat daxil etmək mümkün olmur; idxal bitdikdə rejim avtomatik söndürülür.",
+        "importSmtp": "rdl-sis e-poçt (SMTP) parametrlərini oxu",
+        "importSmtpHint": "SMTP parametrləri anlıq görüntü ilə birlikdə oxunur; onların Ultra-ya tətbiqini ayrıca təsdiqləyirsiniz."
+      },
+      "check": {
+        "server": "Server",
+        "readOnly": "Yalnız oxuma sessiyası",
+        "writeRejected": "Yazma cəhdi rədd edildi",
+        "schema": "Sxem versiyası",
+        "schemaStatus": {
+          "supported": "Dəstəklənir",
+          "older": "Dəstəklənəndən köhnədir",
+          "newer": "Dəstəklənəndən yenidir",
+          "unknown": "Müəyyən edilmədi",
+          "not_rdlsis": "rdl-sis verilənlər bazası deyil"
+        },
+        "schemaVersions": "Ən yüksək versiya: {max} · dəstəklənən: {supported}",
+        "role": "Verilənlər bazası rolu",
+        "superuser": "superistifadəçi",
+        "writePrivileges": "yazma hüququ var",
+        "smtp": "SMTP parametrləri",
+        "smtpFound": "Tapıldı: {host}:{port}",
+        "smtpNone": "Tapılmadı",
+        "snapshotSize": "Anlıq görüntünün ölçüsü",
+        "snapshotAt": "Anlıq görüntünün vaxtı",
+        "fingerprint": "Barmaq izi",
+        "sha256": "SHA-256",
+        "notReadOnly": "Mənbə sessiyası yalnız oxuma rejimində deyil və ya yazma cəhdi rədd edilmədi. Alət mənbəyə yazmır; buna baxmayaraq, yalnız oxuma hüququ olan roldan istifadə tövsiyə olunur.",
+        "warningsTitle": "Xəbərdarlıqlar",
+        "warnings": {
+          "role_has_write_privileges": "İstifadə olunan verilənlər bazası rolunun yazma hüququ var; yalnız oxuma hüququ olan rol tövsiyə olunur.",
+          "role_superuser": "İstifadə olunan verilənlər bazası rolu superistifadəçidir; yalnız oxuma hüququ olan rol tövsiyə olunur.",
+          "write_not_rejected": "Mənbəyə sınaq məqsədli yazma cəhdi rədd edilmədi.",
+          "schema_newer": "Mənbə sxemi alətin dəstəklədiyindən yenidir; bəzi sahələr köçürülməyə bilər.",
+          "schema_older": "Mənbə sxemi alətin dəstəklədiyindən köhnədir; bəzi sahələr çatışmaya bilər.",
+          "schema_unknown": "Mənbə sxeminin versiyası müəyyən edilmədi."
+        },
+        "countsTitle": "Mənbə cədvəllərindəki qeyd sayları ({count} cədvəl)",
+        "table": "Cədvəl",
+        "rows": "Sətir"
+      },
+      "settings": {
+        "title": "Parametrlərin idxalı",
+        "description": "rdl-sis-in e-poçt (SMTP) parametrlərini və istəyə bağlı olaraq MAW bağlantısını Ultra-ya tətbiq edir.",
+        "smtpAppliedAt": "SMTP parametrləri tətbiq edildi",
+        "mawAppliedAt": "MAW parametrləri tətbiq edildi",
+        "smtp": "SMTP parametrlərini rdl-sis-dən tətbiq et",
+        "smtpHint": "Anlıq görüntüdə tapılan server: {host}. Şifrə serverdə qorunur və brauzerə göndərilmir.",
+        "smtpMissing": "Anlıq görüntüdə SMTP parametri tapılmadı və ya onun oxunması seçilmədi.",
+        "smtpFrom": "Göndərən ünvanı (istəyə bağlı)",
+        "smtpFromHint": "rdl-sis ayrıca göndərən ünvanı saxlamırdı. Boş qalarsa, e-poçt formatında olan rdl-sis istifadəçi adı, o da olmazsa mövcud göndərən ünvanı istifadə olunur.",
+        "smtpFromInvalid": "Düzgün e-poçt ünvanı daxil edin (məs. Tədqiqat Ofisi <rdl@qurum.edu.az>).",
+        "mawLegend": "MAW bağlantısı (istəyə bağlı)",
+        "mawHint": "rdl-sis MAW açarını saxlamır; Ultra-nın MAW-a qoşulması üçün ünvanı və API açarını burada daxil edə bilərsiniz.",
+        "mawUrl": "MAW ünvanı",
+        "mawKey": "MAW API açarı",
+        "mawKeyHint": "Açar yalnız serverə göndərilir və bir daha göstərilmir.",
+        "mawInvalid": "MAW üçün https:// ilə başlayan ünvan və API açarı birlikdə daxil edilməlidir.",
+        "nothing": "Tətbiq ediləcək parametr seçin.",
+        "applied": "Parametrlər tətbiq edildi. Göndərişdən əvvəl e-poçt parametrlərini Konfiqurasiya bölməsində yoxlayın.",
+        "submit": "Parametrləri tətbiq et"
+      },
+      "preflight": {
+        "title": "İlkin yoxlama (Ultra)",
+        "description": "Ultra verilənlər bazasının idxala hazır olub-olmadığı: sxem versiyası, kataloq və mövcud qeydlər.",
+        "unavailable": "İlkin yoxlama məlumatı alınmadı.",
+        "ok": "İdxala hazırdır",
+        "notOk": "İdxala hazır deyil",
+        "resumable": "Yarımçıq qalmış idxal davam etdirilə bilər",
+        "resumableHint": "Əvvəlki idxal yarımçıq qalıb; eyni sessiyada dayandığı yerdən davam etdirilə bilər.",
+        "notEmptyTitle": "Ultra-da artıq məlumat var",
+        "notEmptyBody": "İdxal boş Ultra quraşdırması üçün nəzərdə tutulub. Mövcud qeydlər ziddiyyətlərə və təkrarlanan qeydlərə səbəb ola bilər; davam etməzdən əvvəl bu məlumatların haradan gəldiyini dəqiqləşdirin.",
+        "flywayVersion": "Verilənlər bazasının sxem versiyası",
+        "catalogue": "Kataloq qurulub",
+        "publishedForms": "Dərc edilmiş formaların sayı",
+        "targetTitle": "Ultra-dakı mövcud qeydlər",
+        "target": {
+          "people": "Şəxslər",
+          "publications": "Nəşrlər",
+          "records": "CV qeydləri",
+          "units": "Struktur bölmələr",
+          "accounts": "İstifadəçi hesabları"
+        },
+        "warningsTitle": "İlkin yoxlama xəbərdarlıqları",
+        "warnings": {
+          "target_not_empty": "Ultra verilənlər bazasında artıq qeydlər var.",
+          "catalogue_missing": "Qeyd növləri kataloqu qurulmayıb.",
+          "no_published_forms": "Dərc edilmiş forma yoxdur; CV qeydləri köçürülə bilməz.",
+          "previous_run_failed": "Əvvəlki idxal uğursuz olub.",
+          "flyway_unknown": "Ultra verilənlər bazasının sxem versiyası müəyyən edilmədi."
+        },
+        "previousRuns": "Əvvəlki icralar",
+        "runId": "İcra",
+        "command": "Əmr",
+        "status": "Vəziyyət",
+        "startedAt": "Başlanğıc",
+        "finishedAt": "Son",
+        "continue": "Plana keç"
+      },
+      "plan": {
+        "title": "İdxal planı",
+        "description": "Plan anlıq görüntünü Ultra-ya yazmadan idxalı əvvəldən sona qədər sınaqdan keçirir və nəyin necə köçürüləcəyini, nəyin köçürülə bilməyəcəyini və say fərqlərini hesabata yazır.",
+        "stale": "Kod uyğunlaşdırmaları və ya mənbə dəyişdiyi üçün plan aktual deyil. Təsdiqdən əvvəl planı yenidən yaradın.",
+        "run": "Planı yarat",
+        "rerun": "Planı yenidən yarat",
+        "cannotPlan": "Plan üçün uğurlu anlıq görüntü tələb olunur.",
+        "job": "Plan",
+        "download": "Plan hesabatını endir (zip)",
+        "blockingTitle": "İdxala mane olan vəziyyətlər",
+        "diffTitle": "Say fərqləri",
+        "diffDescription": "rdl-sis ilə Ultra arasındakı say fərqləri; hər fərq səbəb kodu ilə izah olunmalıdır.",
+        "issuesTitle": "İdxal tapıntıları",
+        "issuesDescription": "Ciddilik dərəcəsinə görə tapıntılar və ən çox rast gəlinən kodlar.",
+        "countsTitle": "Mərhələlər üzrə saylar",
+        "continue": "Təsdiq addımına keç",
+        "runTitle": "İdxal planını yarat",
+        "runDescription": "Plan Ultra-ya heç nə yazmır. Mənbənin ölçüsündən asılı olaraq bir neçə dəqiqə çəkə bilər."
+      },
+      "diff": {
+        "unexplainedLabel": "izah olunmamış fərq",
+        "unexplainedZero": "Bütün fərqlər səbəb kodu ilə izah olunub; idxal üçün bu şərt ödənilir.",
+        "unexplainedSome": "İzah olunmamış fərq olduqca idxal təsdiqə təqdim edilə bilməz. Fərqlərin səbəbini plan hesabatında araşdırın.",
+        "summary": "{total} göstəricidən {differing} göstəricidə fərq var.",
+        "noDifferences": "rdl-sis və Ultra sayları bütün göstəricilərdə eynidir.",
+        "caption": "Fərq olan göstəricilər",
+        "metric": "Göstərici",
+        "rdl": "rdl-sis-də",
+        "ultra": "Ultra-da",
+        "reasons": "Səbəblər",
+        "unexplained": "İzah olunmamış"
+      },
+      "issues": {
+        "total": "Cəmi {count} tapıntı",
+        "bySeverity": "Ciddilik dərəcəsinə görə tapıntılar",
+        "topCodes": "Ən çox rast gəlinən kodlar",
+        "severity": "Ciddilik",
+        "entity": "Obyekt",
+        "code": "Kod",
+        "count": "Say"
+      },
+      "codeMap": {
+        "title": "Kod uyğunlaşdırmaları",
+        "description": "rdl-sis-dəki bəzi dəyərlərin Ultra soraq siyahılarında qarşılığı yoxdur. Hər dəyər üçün qarşılıq seçin və ya uyğunlaşdırmadan saxlayın (dəyər köçürülmür və tapıntı kimi hesabata düşür).",
+        "undecided": "{count, plural, one {# dəyər üçün qərar verilməyib.} other {# dəyər üçün qərar verilməyib.}}",
+        "allDecided": "Bütün dəyərlər üçün qərar verilib.",
+        "domain": "Siyahı",
+        "value": "rdl-sis dəyəri",
+        "occurrences": "Rast gəlinmə sayı",
+        "decision": "Ultra qarşılığı",
+        "decisionFor": "{domain} siyahısında {value} dəyərinin qarşılığı",
+        "skip": "Uyğunlaşdırmadan saxla",
+        "choose": "Seçin",
+        "loadingOptions": "Seçimlər yüklənir…",
+        "optionsFailed": "Soraq siyahısı yüklənmədi.",
+        "staleNote": "Uyğunlaşdırmaları yadda saxladıqda plan aktuallığını itirir; təsdiqdən əvvəl planı yenidən yaratmalısınız.",
+        "save": "Uyğunlaşdırmaları yadda saxla",
+        "reset": "Dəyişiklikləri ləğv et"
+      },
+      "blockers": {
+        "no_snapshot": "Hələ uğurlu anlıq görüntü yoxdur.",
+        "snapshot_failed": "Son anlıq görüntü uğursuz oldu.",
+        "plan_missing": "Hələ plan yaradılmayıb.",
+        "plan_stale": "Plan aktual deyil; yenidən yaradılmalıdır.",
+        "plan_failed": "Son plan uğursuz oldu.",
+        "unexplained_differences": "Planda izah olunmamış say fərqləri var.",
+        "unresolved_code_gaps": "Qərar verilməmiş kod uyğunlaşdırmaları var.",
+        "preflight_failed": "Ultra-nın ilkin yoxlaması idxala mane olan vəziyyət aşkar etdi.",
+        "approval_open": "Bu sessiya üçün açıq təsdiq sorğusu var.",
+        "migrate_running": "İdxal artıq davam edir.",
+        "session_closed": "Sessiya bağlanıb və ya köçürmə geri qaytarılıb; yeni köçürmə üçün yeni sessiya açılmalıdır."
+      },
+      "approve": {
+        "title": "İdxal sorğusu",
+        "description": "Sorğu təsdiqləndikdə server agenti əvvəlcə Ultra-nın ehtiyat nüsxəsini çıxarır, sonra anlıq görüntüdəki məlumatları Ultra-ya yazır.",
+        "noBlockers": "İdxala mane olan heç nə yoxdur.",
+        "blockersTitle": "İdxal sorğusu yaradıla bilməz",
+        "lastApproval": "Son təsdiq sorğusu",
+        "viewRequest": "Sorğuya bax",
+        "approvalState": "Vəziyyət",
+        "requestedBy": "Sorğu verən",
+        "approvedBy": "Təsdiqləyən",
+        "expiresAt": "Təsdiqin son vaxtı",
+        "waitingBody": "Digər inzibatçılara bildiriş göndərildi. Sorğu təsdiqləndikdə idxal avtomatik başlayır.",
+        "whatHappensTitle": "Təsdiqdən sonra nə baş verir?",
+        "fourEyes": "Sorğunu sorğu verəndən fərqli inzibatçı 24 saat ərzində təsdiqləməlidir (dörd göz təsdiqi).",
+        "fourEyesOff": "Dörd göz təsdiqi təşkilatın siyasəti ilə söndürülüb: sorğu tək təsdiqlə icraya götürülür və audit jurnalına 'tək təsdiq' kimi yazılır.",
+        "backupFirst": "İdxaldan dərhal əvvəl Ultra-nın avtomatik ehtiyat nüsxəsi çıxarılır; geri qaytarma bu nüsxənin bərpası ilə aparılır.",
+        "maintenanceOn": "Sayt idxal müddətində texniki xidmət rejimində qalır; idxal bitdikdə rejim söndürülür.",
+        "maintenanceOff": "Texniki xidmət rejimi açılmır; idxal zamanı istifadəçilər sistemdən istifadəyə davam edə bilər.",
+        "passwordsKeep": "Şifrəsini təyin etmiş istifadəçilər eyni şifrə ilə daxil ola bilər; digərləri dəvətli vəziyyətində qalır.",
+        "passwordsInvite": "Bütün istifadəçilər dəvətli vəziyyətinə keçirilir; dəvət məktubları avtomatik göndərilmir.",
+        "rollbackNote": "İdxal yarımçıq qalarsa, eyni təsdiqlə dayandığı yerdən davam etdirilə bilər.",
+        "mfaNote": "Sorğu verən və təsdiqləyən inzibatçıların iki mərhələli autentifikasiya ilə açılmış sessiyası olmalıdır.",
+        "confirmHint": "Türk dilində (İÇE AKTAR), ingilis dilində (IMPORT) və ya Azərbaycan dilində (İDXAL ET) ifadəni təşkilatın qısa adı ilə yaza bilərsiniz; böyük-kiçik hərf fərq etmir.",
+        "confirmRequired": "Təsdiq ifadəsini yazın.",
+        "submit": "İdxal sorğusu yarat",
+        "submitDirect": "İdxalı başlat",
+        "cannotApprove": "Yuxarıdakı maneələr aradan qaldırılmadan sorğu yaradıla bilməz."
+      },
+      "migrate": {
+        "title": "İdxal",
+        "description": "Addımlar və canlı jurnal tapşırıq mərkəzindəki qeydlə eynidir; bu səhifədən təhlükəsiz şəkildə çıxa bilərsiniz.",
+        "notStarted": "İdxal hələ başlamayıb. Təsdiq sorğusu təsdiqləndikdə onu burada izləyə bilərsiniz.",
+        "running": "İdxal davam edir. Gedişat bir neçə saniyədən bir yenilənir.",
+        "job": "İdxal tapşırığı",
+        "attempts": "Cəhdlərin sayı",
+        "maintenance": "Texniki xidmət rejimi",
+        "backup": "İdxaldan əvvəlki ehtiyat nüsxə",
+        "maintenanceStillOn": "İdxaldan sonra texniki xidmət rejimi söndürülə bilmədi.",
+        "maintenanceLink": "Texniki xidmət rejimi bölməsinə keç",
+        "failedTitle": "İdxal tamamlanmadı",
+        "failedBody": "Xətaya və jurnala baxın. Problemi aradan qaldırdıqdan sonra idxalı eyni təsdiqlə dayandığı yerdən davam etdirə və ya Hesabat addımından idxaldan əvvəlki ehtiyat nüsxəyə qayıda bilərsiniz.",
+        "resume": "Dayandığı yerdən davam et",
+        "resumeTitle": "İdxalı dayandığı yerdən davam etdir",
+        "resumeDescription": "İdxal son tamamlanmış mərhələdən davam edir. İdxaldan əvvəl çıxarılmış ehtiyat nüsxə yenidən istifadə olunur; yeni təsdiq tələb olunmur.",
+        "doneTitle": "İdxal başa çatdı",
+        "doneBody": "Nəticələrə, tapıntılara və hesabların vəziyyətinə Hesabat addımında baxın.",
+        "toReport": "Hesabata keç"
+      },
+      "report": {
+        "title": "İdxal hesabatı",
+        "description": "Köçürülmüş qeydlər, tapıntılar, yönləndirmələr və hesabların vəziyyəti.",
+        "notMigrated": "Bu sessiyada hələ idxal aparılmayıb.",
+        "migrated": "İdxal başa çatıb",
+        "notComplete": "İdxal tamamlanmayıb",
+        "rolledBack": "Geri qaytarıldı",
+        "download": "Yekun hesabatı endir (zip)",
+        "accountsTitle": "İstifadəçi hesabları",
+        "accountsDescription": "Köçürülmüş hesabların vəziyyəti. Dəvətlər avtomatik göndərilmir.",
+        "accountsActive": "Aktiv",
+        "accountsPasswordsKept": "Şifrəsi köçürülən",
+        "accountsInvited": "Dəvətli",
+        "accountsDisabled": "Deaktiv",
+        "invitedNote": "Dəvətli istifadəçilər dəvət məktubu almayınca daxil ola bilməz. E-poçt parametrlərini yoxladıqdan sonra dəvətləri İstifadəçilər bölməsindən göndərin.",
+        "openUsers": "İstifadəçilər bölməsinə keç",
+        "openMail": "E-poçt parametrlərinə keç",
+        "redirectsTitle": "Yönləndirmələr",
+        "redirectsDescription": "rdl-sis-in köhnə ünvanları Ultra-dakı qarşılıqlarına yönləndirilir.",
+        "redirectsCount": "{count, plural, one {# yönləndirmə yaradıldı.} other {# yönləndirmə yaradıldı.}}",
+        "redirectsTo": "yönləndirildiyi ünvan:",
+        "redirectsOpen": "Yönləndirmələrə bax",
+        "baselineTitle": "MAW başlanğıc vəziyyəti",
+        "baselineDescription": "MAW sinxronizasiyasının köçürülmüş şəxslər üçün ilk çəkimi tam çəkim saymaması üçün hazırlanan başlanğıc vəziyyəti.",
+        "baselineSeeded": "Başlanğıc vəziyyəti hazırlanan şəxslər",
+        "baselinePeople": "Köçürülmüş şəxslər",
+        "diffTitle": "Say fərqləri",
+        "countsTitle": "Tapıntılar və saylar",
+        "issuesTitle": "Tapıntıların siyahısı",
+        "issuesDescription": "İdxal zamanı qeydə alınan bütün tapıntılar; qeyd Ultra-da yaradılıbsa, ona keçid verilir.",
+        "allSeverities": "Hamısı",
+        "filter": "Süz",
+        "issuesEmpty": "Seçilmiş meyarlara uyğun tapıntı yoxdur.",
+        "colDetail": "Təfərrüat",
+        "colRecord": "Ultra qeydi",
+        "openRecord": "Qeydi aç",
+        "pagination": "Tapıntı səhifələri",
+        "pageInfo": "Səhifə {page} / {pages} · cəmi {total} tapıntı",
+        "previous": "Əvvəlki",
+        "next": "Növbəti"
+      },
+      "rollback": {
+        "title": "Geri qaytarma",
+        "description": "Ultra-nı idxaldan dərhal əvvəl çıxarılmış ehtiyat nüsxəyə bərpa edir. Bu, bərpa sorğusudur və dörd göz təsdiqi tələb edir.",
+        "backup": "İdxaldan əvvəlki ehtiyat nüsxə",
+        "point": "Bərpa nöqtəsi (ehtiyat nüsxənin sonu)",
+        "requestTitle": "Bərpa sorğusu",
+        "viewJob": "Tapşırığa bax",
+        "expires": "Təsdiqin son vaxtı: {time}",
+        "done": "Ultra idxaldan əvvəlki vəziyyətinə bərpa edildi.",
+        "unavailable": "Bu sessiya üçün bərpa edilə bilən idxaldan əvvəlki ehtiyat nüsxə yoxdur.",
+        "consequencesTitle": "Geri qaytarmadan əvvəl",
+        "consequenceData": "Köçürülmüş bütün məlumatlar və idxaldan sonra Ultra-da edilmiş bütün dəyişikliklər itəcək.",
+        "consequenceAfter": "Sayt bərpa müddətində texniki xidmət rejimində qalır; əməliyyat bitdikdə rejim avtomatik söndürülür.",
+        "submit": "Bərpa sorğusu yarat"
+      },
+      "close": {
+        "button": "Sessiyanı bağla",
+        "title": "İdxal sessiyasını bağla",
+        "description": "Sessiya bağlandıqdan sonra yeni idxal sessiyası başladıla bilər.",
+        "confirm": "Sessiyanı bağla",
+        "consequenceCleanup": "Anlıq görüntü və serverdəki iş faylları silinir.",
+        "consequenceSecrets": "Mənbə verilənlər bazasının şifrəsi və anlıq görüntü açarı silinir.",
+        "consequenceKeep": "Ultra-ya köçürülmüş məlumatlar və hesabatlar qorunur; audit jurnalı dəyişmir.",
+        "consequenceNoData": "Ultra-ya hələ məlumat köçürülməyibsə, heç bir qeyd dəyişmir."
+      }
     }
   }
 }

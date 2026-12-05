@@ -9,9 +9,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * In-memory snapshot of the rdl-sis tables the migration needs, read in one read-only
@@ -37,59 +35,33 @@ public final class SourceData {
     public final List<Map<String, Object>> pendingUsers;
     public final String fingerprint;
 
-    private SourceData(Connection c) throws SQLException {
-        c.commit();
-        c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
-        units = select(c, "academic_units", "id");
-        users = select(c, "users", "id");
+    /** Builds the in-memory view from raw tables (read live or restored from an encrypted snapshot). */
+    public SourceData(SourceTables t) {
+        units = t.rows("academic_units");
+        users = t.rows("users");
         profilesByUser = new LinkedHashMap<>();
-        for (Map<String, Object> p : select(c, "researcher_profiles", "user_id")) {
+        for (Map<String, Object> p : t.rows("researcher_profiles")) {
             profilesByUser.put(Db.uuid(p.get("user_id")), p);
         }
-        formEntries = select(c, "form_entries", "user_id, category, sort_order, created_at, id");
+        formEntries = t.rows("form_entries");
         formEntries.forEach(r -> r.put("data", parseJson(r.get("data"))));
-        staged = select(c, "staged_publications", "user_id, created_at, id", Set.of("raw_data"));
+        staged = t.rows("staged_publications");
         staged.forEach(r -> r.put("metrics_ext", Json.map(str(r.get("metrics_ext")))));
-        authors = select(c, "publication_authors", "staged_publication_id, author_order, id");
-        rejected = select(c, "rejected_publications", "user_id, created_at, id");
-        harvests = select(c, "external_harvest_requests", "user_id, created_at, id");
+        authors = t.rows("publication_authors");
+        rejected = t.rows("rejected_publications");
+        harvests = t.rows("external_harvest_requests");
         harvests.forEach(r -> {
             r.put("payload_snapshot", Json.map(str(r.get("payload_snapshot"))));
             r.put("source_progress", Json.map(str(r.get("source_progress"))));
         });
-        metricSnapshots = select(c, "researcher_metric_snapshots", "user_id, source, snapshot_at, id");
-        externalIdentifiers = select(c, "external_identifier", "owner_type, owner_id, scheme, id", Set.of("value_enc"));
-        pendingUsers = select(c, "pending_users", "id");
-        fingerprint = Db.scalar(c, "select md5(string_agg(t, '|' order by t)) from ("
-                + "select 'u' || count(*) || max(id::text) as t from users union all "
-                + "select 'f' || count(*) || coalesce(max(updated_at)::text, '') from form_entries union all "
-                + "select 's' || count(*) || coalesce(max(updated_at)::text, '') from staged_publications) x");
-        c.commit();
+        metricSnapshots = t.rows("researcher_metric_snapshots");
+        externalIdentifiers = t.rows("external_identifier");
+        pendingUsers = t.rows("pending_users");
+        fingerprint = t.fingerprint();
     }
 
     public static SourceData read(Connection readOnlySource) throws SQLException {
-        return new SourceData(readOnlySource);
-    }
-
-    private static List<Map<String, Object>> select(Connection c, String table, String order) throws SQLException {
-        return select(c, table, order, Set.of());
-    }
-
-    /** Selects all existing columns except {@code skip}; empty list when the table is absent. */
-    private static List<Map<String, Object>> select(Connection c, String table, String order, Set<String> skip)
-            throws SQLException {
-        Set<String> cols = Db.columns(c, table);
-        if (cols.isEmpty()) {
-            return new ArrayList<>();
-        }
-        String list = cols.stream().filter(x -> !skip.contains(x)).sorted()
-                .map(x -> cols.contains(x) ? "\"" + x + "\"" : x).collect(Collectors.joining(", "));
-        String safeOrder = java.util.Arrays.stream(order.split(","))
-                .map(String::strip).filter(o -> cols.contains(o)).collect(Collectors.joining(", "));
-        List<Map<String, Object>> rows = Db.rows(c, "select " + list + " from " + table
-                + (safeOrder.isEmpty() ? "" : " order by " + safeOrder));
-        rows.forEach(r -> r.replaceAll((k, v) -> v instanceof org.postgresql.util.PGobject pg ? pg.getValue() : v));
-        return new ArrayList<>(rows);
+        return new SourceData(SourceTables.read(readOnlySource));
     }
 
     private static Object parseJson(Object v) {

@@ -23,6 +23,11 @@ class OpsMirror {
         service.expireDue();
         if (service.agentConfigured()) {
             service.syncOpen();
+            try {
+                service.adoptRestores();
+            } catch (RuntimeException e) {
+                org.slf4j.LoggerFactory.getLogger(OpsMirror.class).debug("ops mirror: restore adoption skipped: {}", e.toString());
+            }
         }
     }
 }

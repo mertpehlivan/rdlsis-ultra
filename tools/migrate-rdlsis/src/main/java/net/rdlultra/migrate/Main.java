@@ -3,6 +3,7 @@ package net.rdlultra.migrate;
 import net.rdlultra.migrate.extract.Extractor;
 import net.rdlultra.migrate.migrate.Mapping;
 import net.rdlultra.migrate.migrate.Migrator;
+import net.rdlultra.migrate.panel.Panel;
 import net.rdlultra.migrate.report.DiffReport;
 import net.rdlultra.migrate.source.SourceData;
 
@@ -36,12 +37,32 @@ public final class Main {
         }
         int code;
         try {
-            code = run(args[0], Settings.from(args, System.getenv()));
+            Settings s = Settings.from(args, System.getenv());
+            if (s.secretsStdin) {
+                s.applySecrets(readSecrets());
+            }
+            code = PANEL.contains(args[0]) || (s.secretsStdin && (args[0].equals("plan") || args[0].equals("migrate")))
+                    ? Panel.run(args[0], s) : run(args[0], s);
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.err.println("error: " + e.getMessage());
             code = e instanceof IllegalStateException ? 2 : 1;
         }
         System.exit(code);
+    }
+
+    private static final java.util.Set<String> PANEL = java.util.Set.of("check-source", "snapshot");
+
+    /** One JSON object on stdin (panel import: the agent writes it to the container's stdin and closes it). */
+    static Map<String, Object> readSecrets() throws java.io.IOException {
+        byte[] in = System.in.readNBytes(1 << 20);
+        Object o = Json.parse(new String(in, java.nio.charset.StandardCharsets.UTF_8));
+        java.util.Arrays.fill(in, (byte) 0);
+        if (!(o instanceof Map<?, ?> m)) {
+            throw new IllegalArgumentException("--secrets-stdin: stdin must hold one JSON object");
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> secrets = (Map<String, Object>) m;
+        return secrets;
     }
 
     public static int run(String command, Settings s) throws Exception {
@@ -121,6 +142,11 @@ public final class Main {
                   plan                    dry run into the Ultra target (single transaction, rolled back) → out/plan/
                   migrate                 idempotent, resumable migration → out/migrate/
                   report                  difference report for the current target → out/report/
+
+                panel import wizard (run by the ultra-agent; secrets as one JSON object on stdin, --secrets-stdin):
+                  check-source            read-only checks of the rdl-sis connection → <out>/result.json
+                  snapshot                checks + encrypted snapshot (--snapshot <file>, or --from-dump <pg_dump file>)
+                  plan|migrate --snapshot <file> [--code-map <file.json>]   from the snapshot → <out>/result.json
 
                 connections (environment or --flag):
                   RDLSIS_JDBC_URL / RDLSIS_JDBC_USER / RDLSIS_JDBC_PASSWORD   (--source-url/--source-user/--source-password)

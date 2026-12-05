@@ -5,13 +5,13 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { Providers } from "@/components/providers";
+import { ThemeScript } from "@/components/theme-script";
 import { BASE_CLIENT_NAMESPACES, pickMessages, type Messages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 import { getPublicConfig } from "@/lib/api/public-config";
 import { accentStyle } from "@/lib/color";
 import { resolveText } from "@/lib/localized";
 import { getSiteInfo } from "@/lib/public/seo";
-import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import "../globals.css";
 
 // latin-ext covers Turkish (ğ ı ş İ) and Azerbaijani (ə U+0259, ğ, ı, ş, ç, ö, ü).
@@ -74,7 +74,7 @@ export default async function LocaleLayout({
     <html lang={locale} suppressHydrationWarning className={`${inter.variable} ${serif.variable}`} style={style}>
       <head>
         {/* Pre-paint theme class; allowed by hash in the strict CSP (lib/csp.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <ThemeScript />
       </head>
       <body className="min-h-dvh antialiased">
         <NextIntlClientProvider messages={pickMessages(messages as Messages, BASE_CLIENT_NAMESPACES)}>

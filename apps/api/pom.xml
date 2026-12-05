@@ -212,6 +212,11 @@
                 <directory>../../catalog</directory>
                 <targetPath>catalog</targetPath>
             </resource>
+            <!-- K28 heartbeat schema shared with the agent and the fleet board (one file, agent-protocol §5.11). -->
+            <resource>
+                <directory>../../agent/internal/heartbeat/schema</directory>
+                <targetPath>heartbeat</targetPath>
+            </resource>
         </resources>
         <plugins>
             <plugin>

@@ -41,7 +41,8 @@ func validateDiag(raw json.RawMessage) (json.RawMessage, error) {
 
 // diagConfigFiles is the closed list of configuration files a bundle may contain (relative to the config dir).
 // Secrets live in another directory and are never read here.
-var diagConfigFiles = []string{"compose.yaml", "ultra.env", "caddy/Caddyfile", "install-state", "release-manifest.json"}
+// caddy/Caddyfile is the rendered file (O3); settings.json the installed settings document (no secrets).
+var diagConfigFiles = []string{"compose.yaml", "ultra.env", "caddy/Caddyfile", "settings.json", "install-state", "release-manifest.json"}
 
 var entrySafeRe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
@@ -63,6 +64,7 @@ type zipWriter struct {
 	zw      *zip.Writer
 	entries []string
 	now     time.Time
+	red     *diagRedactor // strict redaction of every entry (nil: pattern rules of addJSON only)
 }
 
 func (z *zipWriter) add(name string, data []byte) error {
@@ -72,6 +74,9 @@ func (z *zipWriter) add(name string, data []byte) error {
 	w, err := z.zw.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate, Modified: z.now})
 	if err != nil {
 		return err
+	}
+	if z.red != nil {
+		data = []byte(z.red.Text(string(data)))
 	}
 	if _, err := w.Write(data); err != nil {
 		return err
@@ -132,7 +137,7 @@ func redactEnv(s string) string {
 }
 
 // BuildDiagBundle writes the redacted bundle to path and returns the entry names.
-func (s *Service) BuildDiagBundle(ctx context.Context, path string, logLines int, logf func(string, ...any)) ([]string, error) {
+func (s *Service) BuildDiagBundle(ctx context.Context, jc runner, path string, logLines int, logf func(string, ...any)) ([]string, error) {
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return nil, err
@@ -144,12 +149,17 @@ func (s *Service) BuildDiagBundle(ctx context.Context, path string, logLines int
 			_ = os.Remove(path)
 		}
 	}()
-	z := &zipWriter{zw: zip.NewWriter(f), now: s.Now()}
+	red := &diagRedactor{lits: s.secretLiterals(), names: s.personNames(ctx, jc)}
+	if red.names == nil {
+		logf("warn: person names could not be read from the database; name redaction relies on the pattern rules only")
+	}
+	z := &zipWriter{zw: zip.NewWriter(f), now: s.Now(), red: red}
 	add := func(err error) {
 		if err != nil {
 			logf("warn: %v", err)
 		}
 	}
+	s.addDiagExtras(ctx, jc, z, add)
 	add(z.addJSON("status.json", s.Status(ctx)))
 	if bl, err := s.Backups(); err == nil {
 		add(z.addJSON("backups.json", bl))
@@ -167,6 +177,21 @@ func (s *Service) BuildDiagBundle(ctx context.Context, path string, logLines int
 			js = append(js, jobSummary{j.ID, j.Type, string(j.State), j.Source, j.CreatedAt, j.Error})
 		}
 		add(z.addJSON("jobs.json", js))
+		// log tails of the 20 most recent jobs (already redacted when written; redacted again here)
+		for _, j := range s.Engine.Store.List(jobs.Filter{Limit: 20}) {
+			lines, err := s.Engine.Store.ReadLogs(j.ID, 0, 100000)
+			if err != nil {
+				continue
+			}
+			if len(lines) > 200 {
+				lines = lines[len(lines)-200:]
+			}
+			var b strings.Builder
+			for _, l := range lines {
+				fmt.Fprintf(&b, "%s %s %s %s\n", l.TS.UTC().Format(time.RFC3339), l.Level, l.Step, l.Msg)
+			}
+			add(z.add("jobs/"+SafeEntryName(j.ID)+".log", []byte(b.String())))
+		}
 	}
 	if names, err := s.ServiceNames(ctx); err == nil {
 		for _, n := range names {
@@ -192,8 +217,8 @@ func (s *Service) BuildDiagBundle(ctx context.Context, path string, logLines int
 	}
 	add(z.addJSON("manifest.json", map[string]any{
 		"schema": "rdlultra.diag/v1", "generatedAt": s.Now().UTC(), "agentVersion": version.Version,
-		"release": s.Cfg.Version, "entries": z.entries,
-		"note": "Redacted automatically. Secrets, database contents and backups are never included.",
+		"release": s.Version(), "entries": z.entries,
+		"note": "Redacted automatically (secret values, keys, tokens, e-mail addresses, ids and the names of people and users). Secrets, database contents and backups are never included.",
 	}))
 	if err := z.zw.Close(); err != nil {
 		return nil, err
@@ -217,7 +242,7 @@ func (s *Service) runDiag(ctx context.Context, jc *jobs.JobContext) (any, error)
 	var entries []string
 	if err := jc.Step("collect", func(ctx context.Context) error {
 		var err error
-		entries, err = s.BuildDiagBundle(ctx, path, p.LogLines, func(f string, a ...any) { jc.Logf("warn", f, a...) })
+		entries, err = s.BuildDiagBundle(ctx, jc, path, p.LogLines, func(f string, a ...any) { jc.Logf("warn", f, a...) })
 		return err
 	}); err != nil {
 		return nil, err

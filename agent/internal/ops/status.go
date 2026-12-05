@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 
@@ -129,7 +128,7 @@ func (s *Service) Status(ctx context.Context) *Status {
 	st.Agent.Version = version.Version
 	st.Agent.StartedAt = s.StartedAt.UTC().Truncate(time.Second)
 	st.Agent.UptimeSeconds = int64(now.Sub(s.StartedAt).Seconds())
-	st.Release = map[string]string{"version": s.Cfg.Version, "channel": s.Cfg.Channel}
+	st.Release = map[string]string{"version": s.Version(), "channel": s.Channel()}
 	if info, err := s.D.Info(ctx); err == nil {
 		st.Host = map[string]any{"os": info.OperatingSystem, "kernel": info.KernelVersion, "dockerVersion": info.ServerVersion, "cpus": info.NCPU, "memTotalBytes": info.MemTotal}
 	} else {
@@ -162,16 +161,30 @@ func (s *Service) Status(ctx context.Context) *Status {
 	return st
 }
 
+// Domain is the installed site domain (ultra.env, kept current by config.apply; else ULTRA_DOMAIN).
+func (s *Service) Domain() string {
+	if v, ok := readEnv(s.EnvFile())["DOMAIN"]; ok {
+		return v // empty = no domain (https://<server-ip>)
+	}
+	return s.Cfg.Domain
+}
+
+// RetentionDays is the local backup retention (ultra.env BACKUP_RETENTION_DAYS; else ULTRA_BACKUP_RETENTION_DAYS).
+func (s *Service) RetentionDays() string {
+	return s.envValue("BACKUP_RETENTION_DAYS", s.Cfg.RetentionDays)
+}
+
 // certState reads the newest certificate Caddy stored for the configured domain (caddy data volume, read-only).
 func (s *Service) certState() *CertState {
-	if s.Cfg.Domain == "" {
+	domain := s.Domain()
+	if domain == "" {
 		return nil
 	}
 	var best *CertState
 	root := filepath.Join(s.Cfg.CaddyDataDir(), "caddy", "certificates")
 	issuers, _ := os.ReadDir(root)
 	for _, iss := range issuers {
-		p := filepath.Join(root, iss.Name(), s.Cfg.Domain, s.Cfg.Domain+".crt")
+		p := filepath.Join(root, iss.Name(), domain, domain+".crt")
 		b, err := os.ReadFile(p)
 		if err != nil {
 			continue
@@ -185,65 +198,8 @@ func (s *Service) certState() *CertState {
 			continue
 		}
 		if best == nil || c.NotAfter.After(best.NotAfter) {
-			best = &CertState{Domain: s.Cfg.Domain, NotAfter: c.NotAfter.UTC(), DaysLeft: int(time.Until(c.NotAfter).Hours() / 24)}
+			best = &CertState{Domain: domain, NotAfter: c.NotAfter.UTC(), DaysLeft: int(time.Until(c.NotAfter).Hours() / 24)}
 		}
 	}
 	return best
 }
-
-// HeartbeatPayload is exactly what O8 will send (K28). Changing it requires updating the schema test.
-type HeartbeatPayload struct {
-	Schema         string            `json:"schema"`
-	InstallationID string            `json:"installationId"`
-	Version        string            `json:"version"`
-	Channel        string            `json:"channel"`
-	SentAt         time.Time         `json:"sentAt"`
-	Components     map[string]string `json:"components"`
-	Certificate    struct {
-		DaysLeft *int `json:"daysLeft"`
-	} `json:"certificate"`
-	Backup struct {
-		LastSuccessAgeHours *int `json:"lastSuccessAgeHours"`
-	} `json:"backup"`
-	Disk struct {
-		UsedPercent *int `json:"usedPercent"`
-	} `json:"disk"`
-}
-
-// HeartbeatPreview builds the payload without sending it.
-func (s *Service) HeartbeatPreview(ctx context.Context) map[string]any {
-	p := HeartbeatPayload{Schema: "rdlultra.heartbeat/v1", Version: s.Cfg.Version, Channel: s.Cfg.Channel,
-		SentAt: s.Now().UTC().Truncate(time.Second), Components: map[string]string{}}
-	if b, err := os.ReadFile(filepath.Join(s.Cfg.ConfigDir(), "installation-id")); err == nil {
-		p.InstallationID = strings.TrimSpace(string(b))
-	}
-	if svcs, err := s.Services(ctx, false); err == nil {
-		for _, sv := range svcs {
-			if !allowedComponent[sv.Name] {
-				continue // only the fixed component set; nothing institution-specific
-			}
-			v := sv.State
-			if sv.State == "running" && sv.Health != "none" {
-				v = sv.Health
-			}
-			p.Components[sv.Name] = v
-		}
-	}
-	p.Components["agent"] = "healthy"
-	if c := s.certState(); c != nil {
-		d := c.DaysLeft
-		p.Certificate.DaysLeft = &d
-	}
-	if bs := s.backupSummary(); bs != nil && bs.LatestAgeSeconds != nil && bs.LatestStatus == "valid" {
-		h := int(*bs.LatestAgeSeconds / 3600)
-		p.Backup.LastSuccessAgeHours = &h
-	}
-	if du, err := diskUsage(s.Cfg.Home); err == nil {
-		u := int(math.Round(du.UsedPercent))
-		p.Disk.UsedPercent = &u
-	}
-	_, disabledErr := os.Stat(filepath.Join(s.Cfg.ConfigDir(), "heartbeat.disabled"))
-	return map[string]any{"enabled": disabledErr != nil, "endpoint": s.Cfg.HeartbeatURL, "payload": p}
-}
-
-var allowedComponent = map[string]bool{"api": true, "web": true, "postgres": true, "valkey": true, "s3": true, "caddy": true}

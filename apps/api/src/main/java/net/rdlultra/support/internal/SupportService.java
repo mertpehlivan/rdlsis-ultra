@@ -59,13 +59,14 @@ class SupportService {
     private final ApplicationEventPublisher events;
     private final JdbcTemplate jdbc;
     private final Clock clock;
-    private final String publicBaseUrl;
+    /** Public base URL: database setting (AppSettings), read at use — environment value only as a first-boot seed. */
+    private final net.rdlultra.platform.AppSettings appSettings;
     private final Map<SupportTicket.Priority, Duration> sla;
 
     SupportService(SupportTicketRepository tickets, SupportMessageRepository messages, ReferenceData reference,
                    AccessService access, Mailer mailer, MasterKey masterKey, AuditLog audit,
                    ApplicationEventPublisher events, JdbcTemplate jdbc, Clock clock,
-                   @Value("${app.public-base-url}") String publicBaseUrl,
+                   net.rdlultra.platform.AppSettings appSettings,
                    @Value("${app.support.sla.urgent:PT4H}") Duration slaUrgent,
                    @Value("${app.support.sla.high:PT24H}") Duration slaHigh,
                    @Value("${app.support.sla.normal:PT72H}") Duration slaNormal,
@@ -80,7 +81,7 @@ class SupportService {
         this.events = events;
         this.jdbc = jdbc;
         this.clock = clock;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        this.appSettings = appSettings;
         this.sla = Map.of(SupportTicket.Priority.URGENT, slaUrgent, SupportTicket.Priority.HIGH, slaHigh,
                 SupportTicket.Priority.NORMAL, slaNormal, SupportTicket.Priority.LOW, slaLow);
     }
@@ -229,7 +230,7 @@ class SupportService {
         audit.record(AuditEntry.of("support.contact.submit", "SupportTicket", t.getId())
                 .withChanges(Map.of("channel", t.channel.name(), "category", cat)));
         mailer.send("support.contact_verify", t.locale, t.requesterEmail, Map.of(
-                "link", publicBaseUrl + "/" + t.locale + "/contact/verify/" + token,
+                "link", appSettings.publicBaseUrl() + "/" + t.locale + "/contact/verify/" + token,
                 "expires", EXPIRES.format(t.verificationExpiresAt)));
         return t;
     }
@@ -425,10 +426,10 @@ class SupportService {
     }
 
     private String portalLink(SupportTicket t) {
-        return publicBaseUrl + "/" + t.locale + "/panel/support/" + t.getId();
+        return appSettings.publicBaseUrl() + "/" + t.locale + "/panel/support/" + t.getId();
     }
 
     private String trackingLink(String locale, String token) {
-        return publicBaseUrl + "/" + locale + "/support/track/" + token;
+        return appSettings.publicBaseUrl() + "/" + locale + "/support/track/" + token;
     }
 }

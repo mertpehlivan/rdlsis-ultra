@@ -29,12 +29,18 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6380}
   session:
+    # First-boot seed of the session idle lifetime (application settings, module platform: Sistem → Yapılandırma);
+    # the value in app_setting(general) wins once it exists and is applied at sign-in.
     timeout: ${SESSION_TIMEOUT:8h}
     redis:
       namespace: rdlultra:session
+  # SMTP: first-boot seeds only (kurulum-yonetimi §3). The mail section of app_setting is seeded from these once and
+  # then edited in the panel; MailTransport builds the sender from the database, never from these properties.
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1026}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
   jackson:
     deserialization:
       fail-on-null-for-primitives: false
@@ -63,10 +69,19 @@ management:
     web:
       exposure:
         include: health,info,prometheus
+  health:
+    # The SMTP server is an application setting in the database (MailTransport); the auto-configured sender only
+    # carries the first-boot seed, so its health indicator would test a stale address.
+    mail:
+      enabled: false
   endpoint:
     health:
       probes:
         enabled: true
+      group:
+        # update health gate (O5): synthetic sign-in (account lookup, password hash, Valkey failure counter) + DB
+        signin:
+          include: signinProbe,db,redis
   metrics:
     distribution:
       percentiles-histogram:
@@ -86,18 +101,36 @@ springdoc:
 app:
   security:
     kek-base64: ${APP_KEK_BASE64:}
+    # O6 KEK rotation: directory re-read live for APP_KEK_BASE64, APP_KEK_NEXT_BASE64 (staged next KEK) and
+    # APP_KEK_HISTORY (retired KEKs sealed with the current one); empty = the single key above. MACs of retired KEKs
+    # (unsubscribe links, contact-form tokens) stay valid for the grace window.
+    kek-dir: ${APP_KEK_DIR:}
+    kek-mac-grace: P90D
     setup-token: ${APP_SETUP_TOKEN:}
+    # First-boot seed of the MFA policy (privileged | all), then edited in the panel (app_setting general)
+    mfa-policy: ${MFA_POLICY:privileged}
     login:
       max-failures: 10
       window: 15m
+  # First-boot seed (§3): the public base URL lives in institution_settings.public_base_url (Sistem → Yapılandırma)
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:3000}
+  # KVKK erasure ledger outside the database (append-only, HMAC-chained with a KEK-derived key): a database restore
+  # from an older backup re-applies erasures at start-up and every replay-interval. Production: a persistent volume
+  # (prod profile below); dev: a temp directory.
+  erasure-ledger:
+    dir: ${APP_ERASURE_LEDGER_DIR:${java.io.tmpdir}/rdlultra-erasure-ledger}
+    replay-interval: PT10M
+    reconcile-grace: PT5M
   public:
     # Shared secret of the web server (apps/web sends it as X-Ultra-Internal with X-Ultra-Client-IP on server-side
     # /api/v1/public/** calls): only then is the hinted visitor address used for per-client budgets. Unset = the hint
     # is ignored (budgets count the remote address). Config-tree file name in prod: PUBLIC_INTERNAL_TOKEN.
     internal-token: ${PUBLIC_INTERNAL_TOKEN:}
   mail:
+    # Seeds of the mail section (see spring.mail): sender address and transport security (starttls | tls | none;
+    # empty = derived from the port: 465 tls, 587 starttls, otherwise none)
     from: ${MAIL_FROM:RDL Ultra <no-reply@localhost>}
+    security: ${SMTP_SECURITY:}
   ops:
     # Read-only mount of BACKUP_DIR (infra/compose.prod.yaml); unset = backup status reports configured:false
     backup-dir: ${BACKUP_DIR_MOUNT:}
@@ -107,10 +140,20 @@ app:
     agent:
       base-url: ${ULTRA_AGENT_URL:}
       hmac-key: ${ULTRA_AGENT_HMAC_KEY:}
+      # O6 agent key rotation: directory re-read live for ULTRA_AGENT_HMAC_KEY and ULTRA_AGENT_HMAC_KEY_NEXT
+      key-dir: ${ULTRA_AGENT_KEY_DIR:}
       connect-timeout: PT3S
       request-timeout: PT20S
     # API job records follow the agent's job state; four-eyes requests expire after 24 h (K30)
     mirror-interval: PT15S
+    # Backup panel (O4): system jobs (quarterly drill, nightly offsite copy) are checked this often; the backup
+    # retention shown in the panel; plain-http offsite endpoints only for throw-away test targets
+    backup-schedule-interval: PT15M
+    backup-retention-days: ${BACKUP_RETENTION_DAYS:35}
+    offsite-allow-http: ${ULTRA_OFFSITE_ALLOW_HTTP:false}
+    # Updates (O5): the daily check, updates scheduled into the maintenance window and the optional patch
+    # auto-update are evaluated this often (the window itself is a panel setting)
+    update-schedule-interval: PT5M
     actions-per-minute: 30
   communication:
     bulk-rate-per-minute: ${MAIL_BULK_RATE_PER_MINUTE:60}
@@ -129,6 +172,7 @@ app:
       normal: PT72H
       low: PT168H
   maw:
+    # First-boot seeds of the MAW connection (app_setting maw; the key is KEK-sealed there). Edited in the panel.
     base-url: ${MAW_BASE_URL:}
     api-key: ${MAW_API_KEY:}
     poll-interval: ${MAW_POLL_INTERVAL:PT45S}
@@ -162,7 +206,7 @@ spring:
     # ULTRA_AGENT_HMAC_KEY, PUBLIC_INTERNAL_TOKEN. Optional so that a plain environment-variable deployment still starts.
     import: optional:configtree:/run/secrets/ultra/
 server:
-  # Behind Caddy (infra/caddy/Caddyfile) the remote address is the proxy. Security review (Forwarded trust): the
+  # Behind Caddy (infra/caddy/Caddyfile.tmpl, rendered by the agent) the remote address is the proxy. Security review (Forwarded trust): the
   # "native" strategy uses Tomcat's RemoteIpValve, which honours X-Forwarded-For / X-Forwarded-Proto ONLY when the
   # direct peer is an internal proxy (private / loopback ranges below: the compose networks) and takes the right-most
   # untrusted address — a client talking to the API directly (or spoofing Forwarded:) cannot fake its address for
@@ -177,6 +221,15 @@ server:
     session:
       cookie:
         secure: true
+app:
+  erasure-ledger:
+    dir: ${APP_ERASURE_LEDGER_DIR:/var/lib/rdlultra/erasure-ledger}
+  security:
+    # the config tree is re-read for KEK rotation (O6); see app.security.kek-dir
+    kek-dir: ${APP_KEK_DIR:/run/secrets/ultra}
+  ops:
+    agent:
+      key-dir: ${ULTRA_AGENT_KEY_DIR:/run/secrets/ultra}
 springdoc:
   # L8: no public OpenAPI description in production
   api-docs:

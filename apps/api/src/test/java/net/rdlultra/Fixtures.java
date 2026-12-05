@@ -57,7 +57,7 @@ public final class Fixtures {
         p.put("givenName", given);
         p.put("familyName", family);
         return json(admin.post("/api/v1/admin/people", Map.of("person", p, "unitId", unitId, "staffPosition", position,
-                "startDate", LocalDate.now().minusYears(3).toString())).andExpect(status().isCreated()));
+                "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(3).toString())).andExpect(status().isCreated()));
     }
 
     /** Invites the person, accepts the invitation from the outbox mail and logs in (no MFA). */

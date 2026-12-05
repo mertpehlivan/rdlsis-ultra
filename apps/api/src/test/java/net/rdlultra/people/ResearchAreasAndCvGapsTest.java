@@ -65,7 +65,7 @@ class ResearchAreasAndCvGapsTest {
         admin.post("/api/v1/admin/people/" + id + "/degrees", Map.of("levelCode", "core:master", "thesisStatus", "core:nope"))
                 .andExpect(jsonPath("$.code").value("unknown_reference"));
         admin.post("/api/v1/admin/people/" + id + "/affiliations", Map.of("unitId", faculty, "staffPosition", "core:professor",
-                "primary", false, "startDate", LocalDate.now().minusYears(1).toString(), "employmentType", "core:visiting",
+                "primary", false, "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(1).toString(), "employmentType", "core:visiting",
                 "specialty", "Yapay zekâ")).andExpect(status().isOk());
         self.post("/api/v1/people/" + id + "/languages", Map.of("languageCode", "en", "examCode", "tr:yds", "examScore", "90",
                 "examPeriod", "YDS 2021/1")).andExpect(status().isCreated());

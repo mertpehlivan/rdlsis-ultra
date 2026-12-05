@@ -48,12 +48,12 @@ class PublicSiteFlowTest {
                 "person", Map.of("givenName", "Elif", "familyName", family, "publicProfile", true,
                         "biography", Map.of("tr", "Malzeme bilimci.", "en", "Materials scientist.")),
                 "unitId", unit, "staffPosition", "core:professor",
-                "startDate", LocalDate.now().minusYears(2).toString())).andExpect(status().isCreated()));
+                "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(2).toString())).andExpect(status().isCreated()));
         String personId = (String) person.get("id");
         String hidden = (String) json(admin.post("/api/v1/admin/people", Map.of(
                 "person", Map.of("givenName", "Gizli", "familyName", "Kişi" + n, "publicProfile", false),
                 "unitId", unit, "staffPosition", "core:professor",
-                "startDate", LocalDate.now().minusYears(2).toString())).andExpect(status().isCreated())).get("id");
+                "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(2).toString())).andExpect(status().isCreated())).get("id");
 
         String doi = "10.5555/public." + n;
         Map<String, Object> work = json(admin.post("/api/v1/people/" + personId + "/publications", Map.of("recordTypeCode", type,

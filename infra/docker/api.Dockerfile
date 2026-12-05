@@ -8,6 +8,8 @@ WORKDIR /src
 COPY apps/api/pom.xml apps/api/pom.xml
 RUN mvn -B -q -f apps/api/pom.xml dependency:go-offline
 COPY catalog catalog
+# K28 heartbeat schema shared with the agent and the fleet board (packed into the jar)
+COPY agent/internal/heartbeat/schema agent/internal/heartbeat/schema
 COPY apps/api/src apps/api/src
 RUN mvn -B -q -f apps/api/pom.xml -DskipTests package \
  && cp apps/api/target/rdlultra-api-*.jar /app.jar \
@@ -15,7 +17,7 @@ RUN mvn -B -q -f apps/api/pom.xml -DskipTests package \
 
 FROM eclipse-temurin:21-jre-alpine
 # no curl: the health check uses busybox wget
-RUN addgroup -S -g 10001 ultra && adduser -S -D -H -u 10001 -G ultra ultra
+RUN addgroup -S -g 10001 ultra && adduser -S -D -H -u 10001 -G ultra ultra  && install -d -o 10001 -g 10001 -m 0700 /var/lib/rdlultra/erasure-ledger
 WORKDIR /app
 COPY --from=build /layers/dependencies/ ./
 COPY --from=build /layers/spring-boot-loader/ ./

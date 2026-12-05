@@ -3,6 +3,11 @@
 //	ultra-agent serve          run the agent (inside its container)
 //	ultra-agent healthcheck    container healthcheck
 //	ultra-agent version
+//	ultra-agent templates export <dir>   copy the release's deployment templates (update.run reads them, O5)
+//	ultra-agent config bootstrap --templates DIR --config-dir DIR --server-ip IP [--domain D --email E] [--http-proxy URL]
+//	                           render the first configuration (install.sh, O3; same code as config.apply)
+//	ultra-agent release verify <release.json> <release.json.sigstore.json> <cosign.pub>
+//	                           verify a signed release manifest exactly as update.check does (release CI, O5)
 //	ultra-agent ultra <cmd>    host CLI (also when the binary is installed/called as "ultra")
 package main
 
@@ -27,6 +32,7 @@ import (
 	"rdlultra.net/agent/internal/fsutil"
 	"rdlultra.net/agent/internal/jobs"
 	"rdlultra.net/agent/internal/ops"
+	"rdlultra.net/agent/internal/release"
 	"rdlultra.net/agent/internal/server"
 	"rdlultra.net/agent/internal/version"
 )
@@ -49,12 +55,85 @@ func main() {
 		os.Exit(healthcheck())
 	case "version":
 		fmt.Println(version.Version)
+	case "templates":
+		if len(os.Args) != 4 || os.Args[2] != "export" {
+			fmt.Fprintln(os.Stderr, "usage: ultra-agent templates export <dir>")
+			os.Exit(2)
+		}
+		if err := exportTemplates(templatesDir, os.Args[3]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	case "release":
+		if len(os.Args) != 6 || os.Args[2] != "verify" {
+			fmt.Fprintln(os.Stderr, "usage: ultra-agent release verify <release.json> <release.json.sigstore.json> <cosign.pub>")
+			os.Exit(2)
+		}
+		os.Exit(verifyRelease(os.Args[3], os.Args[4], os.Args[5]))
 	case "ultra":
 		os.Exit(cli.Main(os.Args[2:]))
+	case "config":
+		// `ultra-agent config bootstrap …` (install.sh, from the verified image) is `ultra config bootstrap …`
+		os.Exit(cli.Main(os.Args[1:]))
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command %q\n", os.Args[1])
 		os.Exit(2)
 	}
+}
+
+// verifyRelease runs the agent's own manifest verification (signature, optional transparency-log entry, schema,
+// digests) on files, so release CI proves that the agent accepts exactly what it signed.
+func verifyRelease(manifestPath, bundlePath, keyPath string) int {
+	var b [3][]byte
+	for i, p := range []string{manifestPath, bundlePath, keyPath} {
+		v, err := os.ReadFile(p)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		b[i] = v
+	}
+	m, info, err := release.VerifyManifest(b[0], b[1], b[2])
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "release manifest rejected: %v\n", err)
+		return 1
+	}
+	keyMatch := "not stated"
+	if info.KeyMatches != nil {
+		keyMatch = fmt.Sprint(*info.KeyMatches)
+	}
+	fmt.Printf("ok %s %s minFrom=%s tlog=%v keyMatches=%s platforms=%s\n", m.Version, m.Channel, m.MinFromVersion,
+		info.TlogEntry, keyMatch, strings.Join(m.Platforms, ","))
+	return 0
+}
+
+// templatesDir holds the deployment templates inside the agent image (infra/docker/agent.Dockerfile).
+const templatesDir = "/usr/share/rdlultra/templates"
+
+// exportTemplates copies regular files and directories of src into dst (no links, nothing outside dst).
+func exportTemplates(src, dst string) error {
+	return filepath.WalkDir(src, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, p)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		switch {
+		case d.IsDir():
+			return os.MkdirAll(target, 0o755)
+		case d.Type().IsRegular():
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(target, b, 0o644)
+		default:
+			return nil
+		}
+	})
 }
 
 func healthcheck() int {
@@ -116,6 +195,9 @@ func serve() error {
 		return err
 	}
 	svc := ops.New(cfg, dc, now)
+	usage := &auth.KeyUsage{}
+	svc.KeyUsage = usage
+	svc.KeyIDs = keys.Keys
 	engine := jobs.NewEngine(store, lock, svc.Ops(), now)
 	engine.ArtifactsDir = cfg.ArtifactsDir()
 	engine.Cleanup = svc.Cleanup
@@ -123,14 +205,16 @@ func serve() error {
 	if n := store.Prune(now().Add(-180*24*time.Hour), cfg.ArtifactsDir()); n > 0 {
 		slog.Info("pruned old jobs", "count", n)
 	}
-	go pruneArtifacts(cfg.ArtifactsDir())
+	go pruneArtifacts(cfg.ArtifactsDir(), svc)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
 	engine.Recover(ctx)
+	// O8 fleet heartbeat (K28): daily, only when the installed settings say so; failures never affect the agent
+	go svc.RunHeartbeat(ctx)
 
 	srv := &server.Server{Ops: svc, Engine: engine, Verifier: &auth.Verifier{
-		Keys: keys, Window: auth.DefaultWindow, Nonces: auth.NewNonceCache(2*auth.DefaultWindow, 100000), Now: now, NotBefore: now(),
+		Keys: keys, Window: auth.DefaultWindow, Nonces: auth.NewNonceCache(2*auth.DefaultWindow, 100000), Now: now, NotBefore: now(), Usage: usage,
 	}}
 	h := srv.Handler()
 
@@ -208,14 +292,28 @@ func resolveListen(ctx context.Context, cfg *config.Config, dc *docker.Client) (
 	}
 }
 
-func pruneArtifacts(dir string) {
+// pruneArtifacts removes job artifacts after 7 days, migration packages (they hold every key) after 24 hours, and
+// applies the snapshot retention of the agent state (O7, ops.PruneState); every hour.
+func pruneArtifacts(dir string, svc *ops.Service) {
 	for {
 		entries, _ := os.ReadDir(dir)
 		for _, e := range entries {
-			if info, err := e.Info(); err == nil && time.Since(info.ModTime()) > 7*24*time.Hour {
+			info, err := e.Info()
+			if err != nil {
+				continue
+			}
+			ttl := 7 * 24 * time.Hour
+			if m, _ := filepath.Glob(filepath.Join(dir, e.Name(), "*.ultra")); len(m) > 0 {
+				ttl = ops.MigrationArtifactTTL
+			}
+			if time.Since(info.ModTime()) > ttl {
 				_ = os.RemoveAll(filepath.Join(dir, e.Name()))
 			}
 		}
-		time.Sleep(6 * time.Hour)
+		if rep := svc.PruneState(); rep.Removed() > 0 || len(rep.Errors) > 0 {
+			slog.Info("retention", "keyCopies", len(rep.KeyCopies), "configSnapshots", len(rep.ConfigSnapshots),
+				"secretSnapshots", len(rep.SecretSnapshots), "errors", len(rep.Errors))
+		}
+		time.Sleep(time.Hour)
 	}
 }

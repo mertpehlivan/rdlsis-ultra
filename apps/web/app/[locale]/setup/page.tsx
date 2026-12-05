@@ -35,6 +35,8 @@ export default async function SetupPage({ params }: { params: Promise<{ locale: 
             "setup",
             "institutionForm",
             "adminAccount",
+            // Domain & TLS fields, render preview, config.apply progress, offsite and test labels (O3).
+            "system",
           ])}
         >
           <SetupWizard />

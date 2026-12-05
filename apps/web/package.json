@@ -9,7 +9,7 @@
     "start": "next start --port 3000",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test lib/safe-url.test.mjs lib/visitor-ip.test.mjs"
+    "test": "node --test lib/safe-url.test.mjs lib/visitor-ip.test.mjs lib/backup-time.test.mjs lib/update-window.test.mjs lib/config-settings.test.mjs lib/cert-secrets.test.mjs lib/hardening.test.mjs lib/import-wizard.test.mjs lib/heartbeat-fields.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "5.9.2",

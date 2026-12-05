@@ -478,6 +478,10 @@
         "term": "parola",
         "forbidden": [
           "şifre"
+        ],
+        "allow": [
+          "anahtar şifreleme anahtar",
+          "Anahtar şifreleme anahtar"
         ]
       },
       "en": {
@@ -1521,6 +1525,181 @@
         "term": "əməliyyat kilidi"
       },
       "note": "Single lock for destructive operations; a stale lock may be broken with a written reason."
+    },
+    {
+      "id": "update",
+      "domain": "system",
+      "tr": {
+        "term": "güncelleme"
+      },
+      "en": {
+        "term": "update"
+      },
+      "az": {
+        "term": "yeniləmə",
+        "forbidden": [
+          "güncelleme"
+        ]
+      },
+      "note": "Installing a newer release through the host agent (kurulum-yonetimi §6)."
+    },
+    {
+      "id": "release",
+      "domain": "system",
+      "tr": {
+        "term": "sürüm"
+      },
+      "en": {
+        "term": "release"
+      },
+      "az": {
+        "term": "versiya",
+        "forbidden": [
+          "sürüm"
+        ]
+      },
+      "note": "A published, signed version of the platform (X.Y.Z); a patch release changes only Z."
+    },
+    {
+      "id": "releaseChannel",
+      "domain": "system",
+      "tr": {
+        "term": "sürüm kanalı"
+      },
+      "en": {
+        "term": "release channel"
+      },
+      "az": {
+        "term": "versiya kanalı"
+      },
+      "note": "stable or lts; the host agent reads the signed manifest of the chosen channel."
+    },
+    {
+      "id": "maintenanceWindow",
+      "domain": "system",
+      "tr": {
+        "term": "bakım penceresi"
+      },
+      "en": {
+        "term": "maintenance window"
+      },
+      "az": {
+        "term": "texniki xidmət pəncərəsi"
+      },
+      "note": "Weekly time slot in the institution time zone in which scheduled and automatic updates run."
+    },
+    {
+      "id": "rollback",
+      "domain": "system",
+      "tr": {
+        "term": "geri alma"
+      },
+      "en": {
+        "term": "rollback"
+      },
+      "az": {
+        "term": "geri qaytarma",
+        "forbidden": [
+          "geri alma"
+        ]
+      },
+      "note": "Return to the previous release after an update (offered for 7 days); distinct from a restore from a backup."
+    },
+    {
+      "id": "changelog",
+      "domain": "system",
+      "tr": {
+        "term": "değişiklik notları"
+      },
+      "en": {
+        "term": "release notes",
+        "forbidden": [
+          "changelog"
+        ]
+      },
+      "az": {
+        "term": "dəyişiklik qeydləri"
+      },
+      "note": "Per-release notes in tr/en/az from the signed release manifest."
+    },
+    {
+      "id": "tlsCertificate",
+      "domain": "system",
+      "tr": {
+        "term": "sertifika"
+      },
+      "en": {
+        "term": "certificate"
+      },
+      "az": {
+        "term": "sertifikat"
+      },
+      "note": "TLS server certificate of the site; obtained automatically (ACME), issued by the local authority or uploaded by the institution (O6)."
+    },
+    {
+      "id": "privateKey",
+      "domain": "system",
+      "tr": {
+        "term": "özel anahtar"
+      },
+      "en": {
+        "term": "private key"
+      },
+      "az": {
+        "term": "şəxsi açar"
+      },
+      "note": "Write-only: staged on the host, never returned or shown."
+    },
+    {
+      "id": "keyEncryptionKey",
+      "domain": "system",
+      "tr": {
+        "term": "anahtar şifreleme anahtarı (KEK)",
+        "forbidden": [
+          "ana anahtar"
+        ]
+      },
+      "en": {
+        "term": "key-encryption key (KEK)",
+        "forbidden": [
+          "master key"
+        ]
+      },
+      "az": {
+        "term": "açar şifrələmə açarı (KEK)",
+        "forbidden": [
+          "əsas şifrələmə açarı"
+        ]
+      },
+      "note": "Top-level key that seals the secret values in the database; rotated with four-eyes approval. The Turkish term is allowed by the password rule (see password.tr.allow)."
+    },
+    {
+      "id": "secret",
+      "domain": "system",
+      "tr": {
+        "term": "sır"
+      },
+      "en": {
+        "term": "secret"
+      },
+      "az": {
+        "term": "sirr"
+      },
+      "note": "A password or key the platform keeps (SMTP password, MAW key, database password, agent key, KEK); values are never shown."
+    },
+    {
+      "id": "keyRotation",
+      "domain": "system",
+      "tr": {
+        "term": "anahtar yenileme"
+      },
+      "en": {
+        "term": "key rotation"
+      },
+      "az": {
+        "term": "açarın yenilənməsi"
+      },
+      "note": "Replacing a secret with a new value (secret.rotate)."
     }
   ],
   "styleRules": {

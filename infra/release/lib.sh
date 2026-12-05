@@ -5,8 +5,11 @@
 
 RELEASE_SCHEMA=rdlultra.release/v1
 # Our images (install.sh resolve_release: .images.<key>) and third-party images (.thirdParty.<key>), in install.sh order.
-OUR_IMAGES=(api web agent backup)
+OUR_IMAGES=(api web agent backup migrate)
 THIRD_PARTY=(postgres valkey seaweedfs caddy socketProxy)
+# Vendor-side images built and signed with the release but NOT part of the institution bundle (not in the release
+# manifest, not in the offline bundle): the K28 fleet board (fleet/README.md).
+VENDOR_IMAGES=(fleet)
 RELEASE_ARCHES=(amd64 arm64)
 CHANNELS=(stable lts)
 

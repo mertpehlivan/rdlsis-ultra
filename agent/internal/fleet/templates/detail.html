@@ -1,0 +1,50 @@
+{{template "head" .}}
+{{$labels := .ProblemLabels}}
+{{with .Row}}
+<p><a href="/">← all installations</a></p>
+<h1>{{if .Label}}{{.Label}}{{else}}Installation <code>{{short .ID}}</code>{{end}}</h1>
+<dl class="facts">
+  <dt>Installation id</dt><dd><code>{{.ID}}</code></dd>
+  <dt>Signing key</dt><dd>{{if .Fingerprint}}<code>{{.Fingerprint}}</code>, enrolled {{time .EnrolledAt}} (trust on first use){{else}}not enrolled: the next valid heartbeat enrolls its key{{end}}</dd>
+  <dt>Last seen</dt><dd>{{time .LastSeen}} · {{.Accepted}} heartbeats accepted</dd>
+  <dt>Problems</dt><dd>{{range .Problems}}<span class="badge b-{{.}}">{{index $labels .}}</span> {{else}}none{{end}}</dd>
+</dl>
+{{end}}
+
+<section class="card">
+  <h2>Board label</h2>
+  <p class="muted">The label (for example the institution's name) is stored only on this board, in <code>labels.json</code>.
+    It is never part of a heartbeat and never sent anywhere.</p>
+  {{if .Saved}}<p class="ok" role="status">Label saved.</p>{{end}}
+  <form method="post" action="/i/{{.Row.ID}}/label" class="inline">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>Label <input name="label" value="{{.Row.Label}}" maxlength="{{.MaxLabel}}"></label>
+    <button type="submit">Save label</button>
+  </form>
+</section>
+
+<section>
+  <h2>History</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Received</th><th>Sent at</th><th>Version</th><th>Cert (d)</th><th>Backup (h)</th><th>Drill (d)</th><th>Disk %</th><th>Hardening p/w/f</th><th>Stored payload</th></tr></thead>
+    <tbody>
+    {{range .History}}
+      <tr>
+        <td>{{time .ReceivedAt}}</td>
+        {{with .P}}
+        <td>{{.SentAt}}</td><td>{{.Release.Version}}</td><td>{{int .TLS.CertDaysLeft}}</td><td>{{int .Backup.LastSuccessAgeHours}}</td>
+        <td>{{int .Backup.LastDrillAgeDays}}</td><td>{{int .Disk.UsedPercent}}</td><td>{{with .Hardening}}{{.Pass}}/{{.Warn}}/{{.Fail}}{{else}}–{{end}}</td>
+        {{else}}<td colspan="7" class="muted">unreadable</td>{{end}}
+        <td><details><summary>sha256 <code>{{slice (sha256 .Payload) 0 16}}…</code></summary>
+          <p class="muted">sha256 <code>{{sha256 .Payload}}</code> · exact bytes as received:</p>
+          <pre>{{.Payload}}</pre></details></td>
+      </tr>
+    {{else}}
+      <tr><td colspan="9" class="muted">No heartbeat stored.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+</section>
+{{template "foot" .}}

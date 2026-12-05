@@ -72,7 +72,7 @@ class ContactFormGuard {
             throw new DomainException.Invalid("invalid_form_token", "format");
         }
         String payload = token.substring(0, last);
-        if (!Hashing.constantTimeEquals(key.mac(PURPOSE, payload), token.substring(last + 1))) {
+        if (!key.macMatches(PURPOSE, payload, token.substring(last + 1))) {
             throw new DomainException.Invalid("invalid_form_token", "signature");
         }
         long issued;

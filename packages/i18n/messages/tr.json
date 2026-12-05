@@ -300,7 +300,12 @@
     "catalogue_install_failed": "Varsayılan kayıt türü kataloğu kurulamadı.",
     "report_failed": "Rapor üretilemedi. Bir süre sonra yeniden deneyin; sorun sürerse destek talebi oluşturun.",
     "retryInSeconds": "Çok sayıda deneme yapıldı. {seconds} saniye sonra yeniden deneyin.",
-    "retryInMinutes": "Çok sayıda deneme yapıldı. {minutes} dakika sonra yeniden deneyin."
+    "retryInMinutes": "Çok sayıda deneme yapıldı. {minutes} dakika sonra yeniden deneyin.",
+    "config_apply_running": "Başka bir yapılandırma sürümü şu anda uygulanıyor. İş bitince yeniden deneyin.",
+    "invalid_settings": "Ayarlar geçersiz; işaretli alanları düzeltin.",
+    "pack_kind_invalid": "Bu dosya bir ayar paketi değil.",
+    "ror_unreachable": "ROR hizmetine ulaşılamadı. Kurum bilgilerini elle girebilirsiniz.",
+    "first_backup_started": "İlk yedek zaten başlatıldı."
   },
   "validation": {
     "required": "Bu alan zorunludur.",
@@ -394,7 +399,102 @@
     "nextStep1": "Yönetici hesabıyla oturum açın.",
     "nextStep2": "Hesap → Güvenlik sayfasında parolanızı ve bu anahtarı girerek iki aşamalı doğrulamayı kurun.",
     "nextStep3": "Yönetim bölümleri iki aşamalı doğrulama etkinleştirildikten sonra açılır.",
-    "goToMfaSetup": "Oturum aç ve iki aşamalı doğrulamayı kur"
+    "goToMfaSetup": "Oturum aç ve iki aşamalı doğrulamayı kur",
+    "siteStep": "Alan adı ve TLS",
+    "siteStepDescription": "Sitenin yayımlanacağı alan adını ve sertifika yöntemini belirleyin. Değişiklik önizlenir, uygulanır ve sağlık kapısından geçer; başarısız olursa önceki yapılandırma geri yüklenir.",
+    "mailStep": "E-posta",
+    "mailStepDescription": "Sistem iletilerinin gönderileceği SMTP sunucusunu tanımlayın. Bu adım atlanabilir; ayarlar daha sonra Sistem → Yapılandırma bölümünden yapılabilir.",
+    "mawStep": "MAW bağlantısı",
+    "mawStepDescription": "Yayın ve atıf verilerini sağlayan MAW hizmetine bağlantıyı tanımlayın. Bu adım atlanabilir.",
+    "backupStep": "Yedekleme politikası",
+    "backupStepDescription": "Gecelik yedeğin saatini ve saklama süresini belirleyin. Felakete karşı korunmak için yedeklerin başka bir konuma kopyalanması önerilir.",
+    "catalogueStep": "Katalog raporu",
+    "catalogueStepDescription": "Kurulumla birlikte yüklenen varsayılan kayıt türü kataloğunun sonucu.",
+    "summaryStep": "Özet ve ilk yedek",
+    "summaryStepDescription": "Kurulum denetim listesini gözden geçirin, ilk yedeği alın ve yönetici hesabıyla oturum açın.",
+    "optional": "İsteğe bağlı",
+    "skip": "Bu adımı atla",
+    "skippedBadge": "Atlandı",
+    "resumed": "Kaydedilmiş kurulum taslağı yüklendi; kaldığınız adımdan devam edebilirsiniz.",
+    "draftFailed": "Adım sunucuya kaydedilemedi: {message}",
+    "agentMissing": "Sunucu ajanı yapılandırılmamış; bu adım şimdi uygulanamaz. Adımı atlayıp ayarı daha sonra panelden yapabilirsiniz.",
+    "ror": {
+      "title": "ROR kaydından doldur",
+      "hint": "Kurumun adını ya da ROR kimliğini yazın; seçilen kayıt ROR kimliğini ve ad alanlarını doldurur.",
+      "query": "Kurum adı ya da ROR kimliği",
+      "search": "Ara",
+      "noResults": "Eşleşen kayıt bulunamadı.",
+      "use": "Bu kaydı kullan",
+      "applied": "ROR kaydı uygulandı: {name}",
+      "results": "ROR arama sonuçları"
+    },
+    "logoNote": "Kurum logosu kurulumdan sonra Yönetim → Kurum ayarları bölümünden yüklenebilir.",
+    "site": {
+      "serverIp": "Sunucu adresi: {ip}. Alan adının DNS kaydı (A/AAAA) bu adrese yönlendirilmiş olmalıdır.",
+      "dnsCheck": "DNS kaydını denetle",
+      "dnsOk": "DNS kaydı doğru: {domain} → {addresses}",
+      "dnsMismatch": "DNS kaydı beklenen adrese yönlenmiyor. Bulunan: {addresses}; beklenen: {expected}. Kayıt yeni değiştirildiyse yayılması zaman alabilir.",
+      "dnsNone": "bulunamadı",
+      "preview": "Önizle",
+      "apply": "Uygula",
+      "applying": "Yapılandırma uygulanıyor; sertifikanın alınması birkaç dakika sürebilir.",
+      "applied": "Alan adı ve TLS yapılandırması uygulandı.",
+      "live": "Site yeni adresinde yayında: {url}",
+      "redirecting": "Yeni adrese geçiliyor…",
+      "go": "Yeni adrese geç",
+      "redirectNote": "Yeni adreste kurulum anahtarını yeniden girmeniz gerekir; girdiğiniz bilgiler sunucuda saklandı.",
+      "notReachable": "Yeni adres açılmazsa (DNS yayılımı ya da deneme sertifikası nedeniyle olabilir) bu adreste devam edebilirsiniz; uygulanan yapılandırma geçerli kalır.",
+      "continueHere": "Bu adreste devam et",
+      "skip": "Alan adını şimdilik atla",
+      "skipWarning": "Alan adı olmadan site yalnız IP adresinden ve kendinden imzalı sertifikayla yayımlanır; tarayıcılar güvenlik uyarısı gösterir. Alan adı daha sonra Sistem → Yapılandırma bölümünden tanımlanabilir.",
+      "skipConfirm": "Yine de atla",
+      "domainRequired": "Bu adımda uygulamak için bir alan adı girin ya da adımı atlayın.",
+      "stagingTip": "İpucu: Önce Let's Encrypt deneme ortamıyla uygulayarak alan adını ve bağlantı noktalarını sınayabilir, ardından gerçek sertifikaya geçebilirsiniz.",
+      "redirectIn": "{seconds} saniye içinde yeni adrese geçilecek.",
+      "previewHint": "Önizleme hiçbir dosyayı değiştirmez. Uygulama sırasında site kısa bir süre yanıt vermeyebilir.",
+      "stayHere": "Bu adreste kalınıyor."
+    },
+    "test": {
+      "running": "Sınanıyor…",
+      "ok": "Sınama başarılı.",
+      "notRun": "Henüz sınanmadı."
+    },
+    "backup": {
+      "offsiteEnable": "Uzak kopya hedefi tanımla (önerilir)",
+      "offsiteHint": "Erişim bilgileri sunucuda kriptografik olarak korunarak saklanır ve yeniden gösterilmez. Yazma-okuma testi hedefe küçük bir dosya yazar, okur ve siler.",
+      "offsiteTest": "Yazma-okuma testini başlat",
+      "offsiteOk": "Uzak hedefe yazma ve okuma başarılı.",
+      "offsiteFailed": "Uzak kopya testi başarısız oldu.",
+      "offsiteSkip": "Uzak kopyayı şimdilik atla",
+      "offsiteSkipped": "Uzak kopya atlandı. Yedekler yalnız bu sunucuda duracak; hedef daha sonra Sistem → Yedekler → Uzak kopya bölümünden tanımlanabilir.",
+      "appliedOnComplete": "Yedek saati ve saklama süresi, kurulum tamamlandığında yeni bir yapılandırma sürümü olarak uygulanır."
+    },
+    "summary": {
+      "checklistTitle": "Kurulum denetim listesi",
+      "checks": {
+        "dns": "DNS kaydı",
+        "tls": "Alan adı ve TLS sertifikası",
+        "smtp": "E-posta gönderimi",
+        "maw": "MAW bağlantısı",
+        "offsite": "Uzak kopya"
+      },
+      "states": {
+        "ok": "Başarılı",
+        "failed": "Başarısız",
+        "skipped": "Atlandı",
+        "notRun": "Denenmedi"
+      },
+      "siteUrl": "Site adresi: {url}",
+      "unavailable": "Özet bilgileri alınamadı (kurulum bileti geçersiz ya da süresi dolmuş olabilir). Oturum açtıktan sonra durumu Sistem bölümünden izleyebilirsiniz.",
+      "configJob": "Yedek politikasının uygulanması",
+      "firstBackupTitle": "İlk yedek",
+      "firstBackupBody": "Kurulumdan hemen sonra tam bir yedek alınması önerilir; böylece ilk geri dönüş noktası oluşur.",
+      "firstBackupRun": "İlk yedeği şimdi al",
+      "firstBackupRunning": "Yedek alınıyor…",
+      "firstBackupDone": "İlk yedek alındı.",
+      "firstBackupFailed": "İlk yedek alınamadı. Oturum açtıktan sonra Sistem → Yedekler bölümünden yeniden deneyin.",
+      "continue": "Özete geç"
+    }
   },
   "institutionForm": {
     "name": "Kurumun resmî adı",
@@ -498,7 +598,8 @@
     "cvCardTitle": "Akademik özgeçmiş",
     "cvCardBody": "Yayınlarınızı, projelerinizi ve diğer akademik etkinliklerinizi özgeçmişinizden yönetin; kaynaklardan gelen yeni yayınlar gelen kutunuzda onayınızı bekler.",
     "cvCardNoPerson": "Hesabınız henüz bir kişi kaydına bağlı değil. Özgeçmiş için kurumunuzun sistem yöneticisine başvurun.",
-    "cvCardAction": "Özgeçmişe git"
+    "cvCardAction": "Özgeçmişe git",
+    "mfaBannerBodyPolicy": "Kurum politikası gereği tüm hesaplar için iki aşamalı doğrulama zorunludur. Devam etmek için kurulumu tamamlayın."
   },
   "account": {
     "title": "Hesabım",
@@ -554,7 +655,8 @@
     "sendTokenNeedsPassword": "Önce mevcut parolanızı girin.",
     "linkTitle": "İki aşamalı doğrulama kurulumu",
     "linkDescription": "E-postanızdaki kayıt anahtarıyla iki aşamalı doğrulamayı kurun.",
-    "replayHint": "Her kod yalnız bir kez kullanılabilir. Kod reddedilirse uygulamanın ürettiği bir sonraki kodu bekleyin."
+    "replayHint": "Her kod yalnız bir kez kullanılabilir. Kod reddedilirse uygulamanın ürettiği bir sonraki kodu bekleyin.",
+    "requiredNoticePolicy": "Kurum politikası gereği iki aşamalı doğrulamayı kurmanız gerekiyor."
   },
   "institution": {
     "title": "Kurum ayarları",
@@ -2863,7 +2965,12 @@
       "JOIN_REQUEST": "Bir araştırmacı kaydınıza eklenmek istiyor: {title}",
       "OPS_JOB_DONE": "Sistem işi tamamlandı: {title}",
       "OPS_JOB_FAILED": "Sistem işi başarıyla tamamlanamadı: {title}",
-      "OPS_APPROVAL_REQUESTED": "İkinci yönetici onayı bekleyen sistem işlemi: {title}"
+      "OPS_APPROVAL_REQUESTED": "İkinci yönetici onayı bekleyen sistem işlemi: {title}",
+      "OPS_UPDATE_AVAILABLE": "Yeni sürüm kurulmaya hazır: {title}",
+      "OPS_CERT_EXPIRING": "{title} için TLS sertifikasının geçerlilik süresinin dolmasına {days} gün kaldı.",
+      "OPS_CERT_RENEWAL_STUCK": "{title} için sertifika yenilenmiyor; geçerlilik süresinin dolmasına {days} gün kaldı.",
+      "OPS_HARDENING_FAILED": "{count, plural, one {Sertleştirme denetiminde # yeni başarısız kontrol: {title}} other {Sertleştirme denetiminde # yeni başarısız kontrol: {title}}}",
+      "OPS_BREAK_GLASS": "Sunucunun komut satırından acil durum yoluyla (break-glass) bir yöneticinin iki aşamalı doğrulaması sıfırlandı; etkilenen yönetici yeni bir kimlik doğrulayıcı uygulama kaydetmelidir."
     },
     "typeNames": {
       "INBOX_PENDING": {
@@ -2921,6 +3028,26 @@
       "OPS_APPROVAL_REQUESTED": {
         "label": "Onay bekleyen sistem işlemi",
         "hint": "Dört göz ilkesine bağlı bir işlem ikinci bir yöneticinin onayını beklediğinde (sistem işletmecileri)."
+      },
+      "OPS_UPDATE_AVAILABLE": {
+        "label": "Yeni sürüm kurulmaya hazır",
+        "hint": "Sürüm kanalında bu sunucuya kurulabilecek yeni bir sürüm doğrulandığında (sistem yöneticileri)."
+      },
+      "OPS_CERT_EXPIRING": {
+        "label": "Sertifikanın süresi doluyor",
+        "hint": "Sunulan TLS sertifikasının kalan süresi 30, 14, 7 ve 1 gün eşiklerine ulaştığında (sistem yöneticileri)."
+      },
+      "OPS_CERT_RENEWAL_STUCK": {
+        "label": "Sertifika yenilenmiyor",
+        "hint": "Otomatik (ACME) yöntemde sertifika, süresi yaklaştığı hâlde yenilenmediğinde (sistem yöneticileri)."
+      },
+      "OPS_HARDENING_FAILED": {
+        "label": "Sertleştirme denetiminde yeni sorun",
+        "hint": "Günlük ya da elle başlatılan sertleştirme denetiminde önceki denetimde olmayan başarısız bir kontrol çıktığında (sistem yöneticileri)."
+      },
+      "OPS_BREAK_GLASS": {
+        "label": "Acil durum işlemi",
+        "hint": "Sunucunun komut satırından acil durum yoluyla bir işlem (ör. iki aşamalı doğrulamanın sıfırlanması) yapıldığında (sistem yöneticileri)."
       }
     },
     "prefs": {
@@ -2983,7 +3110,11 @@
       "config_apply": "yapılandırmanın uygulanması",
       "cert_upload": "sertifika yükleme",
       "secret_rotate": "anahtar yenileme",
-      "diag_bundle": "tanılama paketi"
+      "diag_bundle": "tanılama paketi",
+      "hardening_audit": "sertleştirme denetimi",
+      "admin_reset_mfa": "iki aşamalı doğrulamanın sıfırlanması",
+      "migration_export": "taşıma paketi oluşturma",
+      "migration_import": "taşıma paketinden kurulum"
     }
   },
   "unsubscribe": {
@@ -3659,9 +3790,17 @@
       "services": "Servisler ve loglar",
       "maintenance": "Bakım modu",
       "backups": "Yedekler",
+      "updates": "Güncellemeler",
       "diagnostics": "Tanılama",
+      "fleet": "Filo bildirimi",
       "jobs": "İş merkezi",
-      "approvals": "Onaylar"
+      "approvals": "Onaylar",
+      "config": "Yapılandırma",
+      "certificates": "Sertifika",
+      "secrets": "Sırlar",
+      "hardening": "Sertleştirme",
+      "migration": "Taşınma",
+      "import": "İçe aktarma (rdl-sis)"
     },
     "mfa": {
       "title": "İki aşamalı doğrulama gerekli",
@@ -3846,7 +3985,7 @@
       },
       "not_four_eyes_operation": {
         "title": "Bu işlem onay akışına uygun değil",
-        "what": "Dört göz onayı yalnız geri yükleme, sürüm geri alma ve ana anahtar (KEK) yenileme için kullanılır.",
+        "what": "Dört göz onayı yalnız geri yükleme, sürüm geri alma ve anahtar şifreleme anahtarının (KEK) yenilenmesi için kullanılır.",
         "did": "Talep kaydedilmedi.",
         "todo": "İşlemi kendi ekranından başlatın."
       },
@@ -4005,6 +4144,422 @@
         "what": "Sunucu ajanı bu işlem türünü tanımıyor.",
         "did": "İşlem başlatılmadı.",
         "todo": "API ile ajan sürümlerinin uyumlu olduğunu denetleyin."
+      },
+      "restore_failed": {
+        "title": "Geri yükleme başarısız oldu",
+        "what": "Yedekten geri yükleme tamamlanamadı.",
+        "did": "Geri yükleme durduruldu. Mevcut veri değiştirilmişse sistem onu otomatik olarak geri getirir; adımlar bölümü işin hangi aşamada durduğunu gösterir.",
+        "todo": "İş logunda başarısızlığın nedenine bakın. Sorunu giderdikten sonra yeni bir geri yükleme talebi oluşturabilirsiniz."
+      },
+      "rollback_failed": {
+        "title": "Önceki durum geri getirilemedi",
+        "what": "İşlem (geri yükleme, güncelleme ya da geri alma) başarısız oldu ve önceki durumun otomatik olarak geri getirilmesi de tamamlanamadı.",
+        "did": "Hiçbir veri silinmedi: önceki veri, iş logunda adı yazılı ayrı bir birimde (volume) saklanıyor. Site bakım modunda kalıyor.",
+        "todo": "Bakım modunu kapatmayın. Kurtarma yönergelerini izleyin ya da teknik destek alın ve iş logundaki birim adını bildirin."
+      },
+      "target_out_of_range": {
+        "title": "Seçilen an geçerli aralığın dışında",
+        "what": "Seçilen an, yedeğin tamamlandığı andan önce, arşivlenmiş en yeni WAL kesitinden sonra ya da gelecekte.",
+        "did": "Talep oluşturulmadı.",
+        "todo": "Geri yükleme penceresinde gösterilen aralıktan bir an seçin ya da yedeğin sonuna dönmeyi seçin."
+      },
+      "drill_failed": {
+        "title": "Geri yükleme tatbikatı başarısız oldu",
+        "what": "Yedek geçici veritabanına yüklenemedi ya da sonuç denetimlerden (süre, şema sürümü, kayıt sayıları) geçmedi.",
+        "did": "Geçici veritabanı silindi; üretim verisine dokunulmadı.",
+        "todo": "İş logunda nedenine bakın; yedeği doğrulayın, gerekirse yeni bir yedek alıp tatbikatı yineleyin."
+      },
+      "offsite_failed": {
+        "title": "Uzak kopya alınamadı",
+        "what": "Yedek uzak hedefe kopyalanamadı ya da kopya denetimden geçmedi.",
+        "did": "Yerel yedek korunuyor; yöneticilere bildirim gönderildi.",
+        "todo": "Uzak hedefin ayarlarını ve erişim bilgilerini denetleyin, yazma-okuma testini çalıştırın ve kopyalamayı yineleyin."
+      },
+      "offsite_not_configured": {
+        "title": "Uzak kopya hedefi tanımlanmamış",
+        "what": "Uzak kopya için bir hedef (S3 uyumlu depolama ya da SFTP sunucusu) yapılandırılmamış ya da etkin değil.",
+        "did": "İşlem başlatılmadı.",
+        "todo": "Yedekler sayfasındaki 'Uzak kopya' bölümünden hedefi tanımlayıp etkinleştirin."
+      },
+      "secrets_missing": {
+        "title": "Erişim bilgileri artık kullanılamıyor",
+        "what": "Sunucu ajanı yeniden başladığı için uzak kopya işinin bellekte tutulan erişim bilgileri silindi.",
+        "did": "İş durduruldu. Erişim bilgileri sunucu ajanında hiçbir zaman diske yazılmaz.",
+        "todo": "İşi yeniden başlatın."
+      },
+      "confirmation_mismatch": {
+        "title": "Onay ifadesi eşleşmedi",
+        "what": "Yazılan onay ifadesi beklenen ifadeyle aynı değil.",
+        "did": "Talep oluşturulmadı.",
+        "todo": "Pencerede gösterilen ifadeyi aynen yazıp yeniden deneyin."
+      },
+      "backup_not_restorable": {
+        "title": "Bu yedek kullanılamaz",
+        "what": "Seçilen yedek geçerli değil, eksik ya da doğrulanamadı; bu yedekle geri yükleme ya da indirme yapılamaz.",
+        "did": "İşlem başlatılmadı.",
+        "todo": "Yedeği doğrulayın ya da durumu 'geçerli' olan başka bir yedek seçin."
+      },
+      "download_link_invalid": {
+        "title": "İndirme bağlantısı geçersiz",
+        "what": "Bağlantı daha önce kullanılmış ya da 15 dakikalık geçerlilik süresi dolmuş.",
+        "did": "Dosya gönderilmedi.",
+        "todo": "Yedekler sayfasından yeni bir indirme bağlantısı oluşturun."
+      },
+      "offsite_secrets_required": {
+        "title": "Hedefin erişim bilgileri eksik",
+        "what": "S3 uyumlu bir hedef için erişim anahtarı kimliği ve gizli erişim anahtarı, SFTP hedefi için parola ya da özel anahtar gereklidir.",
+        "did": "Ayarlar kaydedilmedi.",
+        "todo": "Hedefin erişim bilgilerini girip yeniden kaydedin."
+      },
+      "invalid_offsite_target": {
+        "title": "Uzak kopya hedefi geçerli değil",
+        "what": "Hedefin bir alanı (uç nokta, kova, önek, sunucu, kapı, kullanıcı adı, yol ya da sunucu anahtarı) beklenen biçimde değil. Uç noktalar HTTPS kullanmalıdır; SFTP sunucu anahtarı sabitlenir.",
+        "did": "Ayarlar kaydedilmedi.",
+        "todo": "İletide belirtilen alanı düzeltip yeniden kaydedin."
+      },
+      "offsite_disabled": {
+        "title": "Uzak kopyalama kapalı",
+        "what": "Bir hedef tanımlı, ancak uzak kopyalama etkin değil.",
+        "did": "İşlem başlatılmadı.",
+        "todo": "'Uzak kopya' bölümünde uzak kopyalamayı etkinleştirip yeniden deneyin."
+      },
+      "download_link_not_yours": {
+        "title": "İndirme bağlantısı başka bir yöneticiye ait",
+        "what": "Bir indirme bağlantısını yalnızca onu oluşturan yönetici kullanabilir.",
+        "did": "İndirme reddedildi ve denetim kaydına işlendi.",
+        "todo": "Kendiniz için yeni bir indirme bağlantısı oluşturun."
+      },
+      "backup_not_downloadable": {
+        "title": "Bu yedek indirilemez",
+        "what": "Yalnızca sunucu aracısının geçerli ve kriptografik korumalı olarak doğruladığı bir yedek indirilebilir.",
+        "did": "İndirme bağlantısı oluşturulmadı.",
+        "todo": "Önce yedeği doğrulayın ya da başka bir yedek seçin."
+      },
+      "backup_unencrypted": {
+        "title": "Yedek kriptografik koruma altında değil",
+        "what": "Kriptografik korumasız yedekler sunucudan çıkmaz (indirme ya da uzak kopya).",
+        "did": "İşlem başlatılmadı.",
+        "todo": "Yedeklerin kriptografik korumasını (age alıcıları) yapılandırıp yeni bir yedek alın."
+      },
+      "invalid_interval": {
+        "title": "Tatbikat aralığı sınırların dışında",
+        "what": "Geri yükleme tatbikatları arasındaki süre 30 ile 366 gün arasında olmalıdır.",
+        "did": "Takvim değiştirilmedi.",
+        "todo": "30 ile 366 gün arasında bir değer girin."
+      },
+      "invalid_retention": {
+        "title": "Saklama süresi sınırların dışında",
+        "what": "Uzak hedefteki saklama süresi 0 ile 3650 gün arasında olmalıdır (0 her kopyayı saklar).",
+        "did": "Ayarlar kaydedilmedi.",
+        "todo": "0 ile 3650 gün arasında bir değer girin."
+      },
+      "agent_rehearsal_failed": {
+        "title": "Yeni sunucu ajanı denenemedi",
+        "what": "Yeni sürümün sunucu ajanı, geçişten önceki denemede beklenen biçimde başlamadı ya da beklenen sürümü bildirmedi.",
+        "did": "Güncelleme, sistemde değişiklik yapılmadan durduruldu; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "İş logunu inceleyin ve tanılama paketini indirin. Sorun sürerse teknik desteğe başvurun."
+      },
+      "digest_mismatch": {
+        "title": "İmaj özeti imzayla eşleşmiyor",
+        "what": "İndirilen ya da paketten yüklenen bir imajın özeti (digest), imzalı sürüm manifestindeki özetle aynı değil. İmaj değiştirilmiş ya da bozulmuş olabilir.",
+        "did": "Bu imajla hiçbir servis başlatılmadı; güncelleme durduruldu ve kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "Güncellemeleri yeniden denetleyip tekrar deneyin. Sorun sürerse imaj deposunun ve ağ yolundaki vekil sunucuların güvenilirliğini denetleyin ve teknik desteğe bildirin."
+      },
+      "health_gate_failed": {
+        "title": "Sağlık kapısı geçilemedi",
+        "what": "Yeni sürüm başlatıldı, ancak sağlık denetimlerinden biri (API, web, örnek genel sayfa ya da örnek giriş akışı) başarısız oldu.",
+        "did": "Sistem önceki imajlara ve güncelleme öncesi veritabanına otomatik olarak döndü; site önceki sürümde çalışıyor. Tanılama paketi işe eklendi.",
+        "todo": "Tanılama paketini indirip iş loguyla birlikte inceleyin ya da teknik desteğe iletin. Neden giderilmeden güncellemeyi yeniden denemeyin."
+      },
+      "image_load_failed": {
+        "title": "Çevrim dışı paketteki imajlar yüklenemedi",
+        "what": "Çevrim dışı sürüm paketindeki imaj arşivi okunamadı ya da Docker'a yüklenemedi.",
+        "did": "Hiçbir servis değiştirilmedi; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "Paketin eksiksiz kopyalandığını denetleyin; gerekirse paketi yeniden indirip /opt/rdlultra/updates dizinine koyun ve yeniden deneyin."
+      },
+      "image_missing": {
+        "title": "Gerekli imaj bulunamadı",
+        "what": "Dönülecek sürümün bir imajı sunucuda artık bulunmuyor ve imzalı özetiyle yeniden indirilemiyor.",
+        "did": "Hiçbir servis değiştirilmedi; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "Çevrim dışı kurulumda o sürümün paketini /opt/rdlultra/updates dizinine yeniden koyup tekrar deneyin; çevrim içi kurulumda imaj deposuna erişimi denetleyin."
+      },
+      "image_pull_failed": {
+        "title": "İmaj indirilemedi",
+        "what": "Yeni sürümün imajlarından biri imaj deposundan indirilemedi (ağ, depo erişimi ya da disk alanı sorunu).",
+        "did": "Hiçbir servis değiştirilmedi; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "Sunucunun imaj deposuna erişimini ve boş disk alanını denetleyip yeniden deneyin. İnternet erişimi olmayan sunucularda çevrim dışı paket kullanın."
+      },
+      "not_eligible": {
+        "title": "Sürüm bu kuruluma uygun değil",
+        "what": "Sunucu ajanı, istenen sürüme kurulu sürümden doğrudan geçilemeyeceğini belirledi (sürüm penceresi, asgari kaynak sürüm ya da otomatik güncellemede yama sürümü olmayan bir sürüm).",
+        "did": "Güncelleme, sistemde değişiklik yapılmadan durduruldu.",
+        "todo": "Güncellemeler sayfasında sürümün uygunluk açıklamasına bakın; gerekiyorsa önce ara sürümü kurun."
+      },
+      "precheck_failed": {
+        "title": "Ön kontroller başarısız",
+        "what": "Güncelleme başlarken ön kontrollerden en az biri (son yedek, disk alanı, çalışan iş, Docker erişimi) başarısız oldu.",
+        "did": "Güncelleme, sistemde değişiklik yapılmadan durduruldu.",
+        "todo": "Güncellemeler sayfasındaki ön kontrol listesinde başarısız maddeyi giderip yeniden deneyin."
+      },
+      "prechecks_failed": {
+        "title": "Ön kontroller başarısız",
+        "what": "Ön kontrollerden en az biri (son yedek, disk alanı, çalışan iş, Docker erişimi) başarısız olduğu için güncelleme başlatılamaz.",
+        "did": "Güncelleme başlatılmadı.",
+        "todo": "Ön kontrol listesindeki başarısız maddeyi giderin, 'Güncellemeleri denetle' ile durumu yenileyip yeniden deneyin."
+      },
+      "rehearsal_failed": {
+        "title": "Veritabanı geçiş provası başarısız",
+        "what": "Yeni sürümün veritabanı geçişleri (migration), güncelleme öncesi yedekten açılan geçici bir veritabanında denendi ve başarısız oldu.",
+        "did": "Üretim verisine ve servislere dokunulmadı; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "İş logundaki geçiş hatasını ve sürümün veri taşıma uyarılarını inceleyin; tanılama paketiyle birlikte teknik desteğe başvurun."
+      },
+      "release_unknown": {
+        "title": "Sürüm bilgisi bulunamadı",
+        "what": "Sunucu ajanında istenen sürüm için doğrulanmış bir sürüm manifesti yok.",
+        "did": "İşlem başlatılmadı.",
+        "todo": "'Güncellemeleri denetle' ile sürüm listesini yenileyip yeniden deneyin."
+      },
+      "rollback_unavailable": {
+        "title": "Geri alma sunulmuyor",
+        "what": "Sunucu ajanı bu geri almayı artık sunmuyor: son güncellemenin üzerinden 7 gün geçmiş, kurulu sürüm değişmiş ya da güncelleme öncesi anlık görüntü bulunamıyor olabilir.",
+        "did": "Geri alma başlatılmadı; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "Güncellemeler sayfasındaki geri alma bölümüne bakın. Önceki bir duruma dönmek gerekiyorsa yedekten geri yüklemeyi değerlendirin."
+      },
+      "rollback_not_available": {
+        "title": "Geri alma sunulmuyor",
+        "what": "Geri alma yalnız son başarılı güncellemeden sonraki 7 gün içinde ve kurulu sürüm o zamandan beri değişmediyse sunulur; şu anda bu koşullar sağlanmıyor.",
+        "did": "Talep oluşturulmadı.",
+        "todo": "Güncellemeler sayfasındaki geri alma bölümüne bakın. Önceki bir duruma dönmek gerekiyorsa yedekten geri yüklemeyi değerlendirin."
+      },
+      "signature_invalid": {
+        "title": "Sürüm imzası doğrulanamadı",
+        "what": "Sürüm manifestinin ya da çevrim dışı paketin imzası, kurulumda tanımlı yayımcı anahtarıyla doğrulanamadı; içerik değiştirilmiş ya da başka bir yayımcıya ait olabilir.",
+        "did": "İmzası doğrulanamayan sürüm listeye alınmadı ve kurulmadı.",
+        "todo": "Sürüm kaynağının adresini ve ağ yolundaki vekil sunucuları denetleyin; çevrim dışı paketi güvenilir kaynaktan yeniden indirin. Sorun sürerse teknik desteğe bildirin."
+      },
+      "window_closed": {
+        "title": "Bakım penceresi kapandı",
+        "what": "Planlanmış güncelleme, bakım penceresi kapanmadan güvenle tamamlanamayacağı için geçiş adımına geçmedi.",
+        "did": "Servisler değiştirilmedi; kurulu sürüm çalışmaya devam ediyor.",
+        "todo": "Güncellemeyi sonraki pencereye yeniden planlayın ya da bakım penceresinin süresini uzatın."
+      },
+      "unreachable": {
+        "title": "Sürüm kaynağına ulaşılamadı",
+        "what": "Sunucu ajanı imzalı sürüm listesini sürüm kaynağından indiremedi (ağ, DNS ya da güvenlik duvarı sorunu).",
+        "did": "Önceki denetimde doğrulanan sürüm bilgileri korunuyor; hiçbir şey kurulmadı.",
+        "todo": "Sunucunun sürüm kaynağına HTTPS erişimini denetleyin; internet erişimi yoksa çevrim dışı paket kullanın. Denetim kendiliğinden yinelenir."
+      },
+      "update_not_available": {
+        "title": "Sürüm bulunamadı",
+        "what": "İstenen sürüm, sunucu ajanının doğruladığı sürümler arasında yok.",
+        "did": "İşlem başlatılmadı.",
+        "todo": "'Güncellemeleri denetle' ile sürüm listesini yenileyip yeniden deneyin."
+      },
+      "update_not_eligible": {
+        "title": "Sürüm bu sunucuya kurulamaz",
+        "what": "İstenen sürüme kurulu sürümden doğrudan geçilemez (sürüm penceresi, asgari kaynak sürüm ya da sunucu mimarisi).",
+        "did": "İşlem başlatılmadı.",
+        "todo": "Sürümün uygunluk açıklamasına bakın; gerekiyorsa önce ara sürümü kurun."
+      },
+      "update_in_progress": {
+        "title": "Başka bir güncelleme sürüyor",
+        "what": "Onay bekleyen, sırada olan ya da çalışan bir güncelleme veya geri alma var.",
+        "did": "Yeni işlem başlatılmadı.",
+        "todo": "Mevcut işin sonuçlanmasını bekleyin; durumunu iş merkezinden ya da onaylar ekranından izleyebilirsiniz."
+      },
+      "update_scheduled": {
+        "title": "Planlanmış bir güncelleme var",
+        "what": "Bakım penceresine planlanmış bir güncelleme bekliyor.",
+        "did": "Yeni işlem başlatılmadı.",
+        "todo": "Şimdi güncellemek ya da başka bir sürümü planlamak için önce mevcut planı iptal edin."
+      },
+      "schedule_not_pending": {
+        "title": "Plan artık iptal edilemez",
+        "what": "Planlanmış güncelleme başlamış, iptal edilmiş ya da penceresi kaçırılmış.",
+        "did": "Plan değiştirilmedi.",
+        "todo": "Başlamış bir güncellemeyi iş merkezinden izleyin; gerekirse iptal işlemini oradan yapın."
+      },
+      "invalid_version": {
+        "title": "Geçersiz sürüm numarası",
+        "what": "Sürüm numarası X.Y.Z biçiminde olmalıdır (ör. 1.4.2).",
+        "did": "İşlem başlatılmadı.",
+        "todo": "Sayfayı yenileyip listeden bir sürüm seçin."
+      },
+      "invalid_channel": {
+        "title": "Geçersiz sürüm kanalı",
+        "what": "Sürüm kanalı yalnız 'stable' ya da 'lts' olabilir.",
+        "did": "Ayarlar kaydedilmedi.",
+        "todo": "Listeden bir kanal seçip yeniden kaydedin."
+      },
+      "invalid_window": {
+        "title": "Bakım penceresi geçerli değil",
+        "what": "Gün Pazartesi ile Pazar arasında, başlangıç saati SS:DD biçiminde ve süre 30 ile 360 dakika arasında olmalıdır.",
+        "did": "Değişiklik kaydedilmedi; işlem başlatılmadı.",
+        "todo": "Bakım penceresi ayarlarını düzeltip yeniden deneyin."
+      },
+      "invalid_time_zone": {
+        "title": "Geçersiz saat dilimi",
+        "what": "Saat dilimi IANA biçiminde bir bölge adı olmalıdır (ör. Europe/Istanbul, Asia/Baku). Bakım penceresi yaz saati geçişlerini izlediği için sabit saat farkları (ör. +03:00) kabul edilmez.",
+        "did": "Ayarlar kaydedilmedi.",
+        "todo": "Geçerli bir saat dilimi girip yeniden kaydedin."
+      },
+      "config_conflict": {
+        "title": "Yapılandırma önizlemeden sonra değişti",
+        "what": "Sunucudaki yapılandırma dosyaları önizleme alındıktan sonra değişti (başka bir uygulama ya da güncelleme yapılmış olabilir).",
+        "did": "Hiçbir dosya değiştirilmedi.",
+        "todo": "Sayfayı yenileyip değişiklikleri yeniden önizleyin ve uygulayın."
+      },
+      "config_invalid": {
+        "title": "Yapılandırma doğrulanamadı",
+        "what": "Oluşturulan Caddy yapılandırması ya da servis tanımları doğrulama denetiminden geçemedi.",
+        "did": "Hiçbir dosya değiştirilmedi; site önceki yapılandırmayla çalışıyor.",
+        "todo": "Teknik ayrıntıyı inceleyin, değerleri düzeltin ve yeniden önizleyin."
+      },
+      "recreate_failed": {
+        "title": "Servisler yeniden oluşturulamadı",
+        "what": "Yeni yapılandırmayla yeniden oluşturulan servislerden biri başlatılamadı ya da sağlıklı duruma gelmedi.",
+        "did": "Önceki yapılandırma dosyaları geri yüklendi ve servisler yeniden oluşturuldu.",
+        "todo": "İş logunu inceleyin; kaynak sınırlarının yeterli olduğunu denetleyin."
+      },
+      "config_apply_running": {
+        "title": "Başka bir yapılandırma uygulanıyor",
+        "what": "Başka bir yapılandırma sürümü şu anda uygulanıyor.",
+        "did": "Yeni sürüm oluşturulmadı.",
+        "todo": "Çalışan işin bitmesini bekleyin, ardından yeniden önizleyip uygulayın."
+      },
+      "invalid_settings": {
+        "title": "Ayarlar geçersiz",
+        "what": "Gönderilen ayar belgesi beklenen biçime uymuyor.",
+        "did": "Hiçbir değişiklik kaydedilmedi.",
+        "todo": "İşaretli alanları düzeltip yeniden deneyin."
+      },
+      "secret_rotation_running": {
+        "title": "Bu anahtar için açık bir yenileme var",
+        "what": "Aynı sır için onay bekleyen, sırada olan ya da çalışan bir yenileme işi bulunuyor.",
+        "did": "Yeni bir yenileme başlatılmadı.",
+        "todo": "Açık işin sonuçlanmasını bekleyiniz; ilerlemeyi iş merkezinden ya da onaylar bölümünden izleyebilirsiniz."
+      },
+      "rotation_failed": {
+        "title": "Yenileme tamamlanamadı",
+        "what": "Yeni değer üretildi ya da uygulanmaya başlandı, ancak işlem bir adımda başarısız oldu.",
+        "did": "Sunucu ajanı önceki değere geri döndü; sistem önceki değerle çalışmayı sürdürüyor.",
+        "todo": "İş logundaki ayrıntıyı inceleyip işlemi yeniden başlatınız. Sorun sürerse tanılama paketiyle teknik destek alınız."
+      },
+      "api_not_switched": {
+        "title": "API yeni değere geçmedi",
+        "what": "Veritabanı parolası değiştirildi, ancak API yeniden başladıktan sonra yeni parolayla bağlandığını doğrulayamadı.",
+        "did": "Veritabanındaki parola önceki değerine döndürüldü ve API önceki parolayla yeniden başlatıldı.",
+        "todo": "API servis logunu inceleyiniz ve işlemi yeniden başlatınız."
+      },
+      "reseal_failed": {
+        "title": "Değerler yeniden mühürlenemedi",
+        "what": "Gizli değerlerin yeni anahtar şifreleme anahtarıyla (KEK) yeniden mühürlenmesi sırasında bir hata oluştu.",
+        "did": "Önceki anahtar etkin kaldı; henüz yeniden mühürlenmemiş değerler önceki anahtarla okunmaya devam eder, hiçbir değer kaybolmadı.",
+        "todo": "İş logundaki ayrıntıyı inceleyiniz ve yeni bir yenileme talebi oluşturunuz."
+      },
+      "reseal_timeout": {
+        "title": "Yeniden mühürleme zaman aşımına uğradı",
+        "what": "Gizli değerlerin yeni anahtarla yeniden mühürlenmesi öngörülen süre içinde tamamlanmadı.",
+        "did": "Önceki anahtar etkin kaldı; tamamlanan değerler yeni, kalanlar önceki anahtarla okunabilir durumda.",
+        "todo": "Sistem yükünü denetleyip yeni bir yenileme talebi oluşturunuz."
+      },
+      "secret_rotate": {
+        "precheck_failed": {
+          "title": "Ön koşul sağlanmadı",
+          "what": "Anahtar şifreleme anahtarının (KEK) yenilenmesi, son 26 saat içinde alınmış geçerli bir yedek gerektirir; böyle bir yedek bulunamadı ya da başka bir ön kontrol başarısız oldu.",
+          "did": "Yenileme, sistemde değişiklik yapılmadan durduruldu.",
+          "todo": "Yedekler sayfasından yeni bir yedek alınız; yedek doğrulandıktan sonra yeni bir yenileme talebi oluşturunuz."
+        },
+        "rolled_back": {
+          "title": "Yenileme geri alındı",
+          "what": "Yenileme bir adımda başarısız oldu ve önceki değer otomatik olarak geri getirildi.",
+          "did": "Sistem önceki değerle çalışmayı sürdürüyor; geçerli bağlantılar ve oturumlar etkilenmedi.",
+          "todo": "Başarısızlığın nedenini iş logundan inceleyip işlemi yeniden başlatınız."
+        },
+        "rollback_failed": {
+          "title": "Önceki değer geri getirilemedi",
+          "what": "Yenileme başarısız oldu ve önceki değerin otomatik olarak geri getirilmesi de tamamlanamadı.",
+          "did": "İlgili servisler önceki ya da yeni değerle tutarsız durumda olabilir; ayrıntılar iş logunda yer alıyor.",
+          "todo": "Kurtarma yönergelerini izleyiniz ya da iş logundaki ayrıntılarla birlikte teknik destek alınız."
+        },
+        "interrupted": {
+          "title": "Yenileme yarıda kesildi",
+          "what": "Yenileme sürerken sunucu ajanı yeniden başladı.",
+          "did": "Ajan açılışta yarım kalan işi buldu, önceki değeri geçerli kıldı, işi başarısız olarak işaretledi ve kilidi bıraktı.",
+          "todo": "Sırrın durumunu Sırlar sayfasından denetleyip işlemi yeniden başlatınız."
+        }
+      },
+      "hardening_not_run": {
+        "title": "Henüz sertleştirme denetimi yapılmadı",
+        "what": "Onay, son denetimin bildirdiği geçerli anahtar şifreleme anahtarına (KEK) bağlanır; kayıtlı bir denetim yok.",
+        "did": "Onay kaydedilmedi.",
+        "todo": "Önce sertleştirme denetimini başlatın, tamamlandıktan sonra onayı yeniden verin."
+      },
+      "not_acknowledgeable": {
+        "title": "Bu kontrol onaylanamaz",
+        "what": "Yönetici onayıyla kapatılabilen tek kontrol, KEK'in sunucu dışı kopyasıdır.",
+        "did": "Onay kaydedilmedi.",
+        "todo": "Kontrolün önerisindeki adımları uygulayın ve denetimi yeniden çalıştırın."
+      },
+      "passphrase_too_short": {
+        "title": "Paket parolası çok kısa",
+        "what": "Taşıma paketinin parolası, baştaki ve sondaki boşluklar dışında en az 12 karakter olmalıdır.",
+        "did": "Talep oluşturulmadı.",
+        "todo": "Daha uzun bir parola (tercihen birkaç sözcükten oluşan bir parola cümlesi) belirleyip yeniden deneyin."
+      },
+      "passphrase_too_long": {
+        "title": "Paket parolası çok uzun",
+        "what": "Taşıma paketinin parolası 1024 baytı aşamaz.",
+        "did": "Talep oluşturulmadı.",
+        "todo": "Daha kısa bir parola belirleyip yeniden deneyin."
+      },
+      "migration_export_open": {
+        "title": "Açık bir taşıma paketi talebi var",
+        "what": "Aynı anda yalnız bir taşıma paketi talebi açık olabilir.",
+        "did": "Yeni talep oluşturulmadı.",
+        "todo": "Açık talebin onaylanmasını ya da sonuçlanmasını bekleyin; gerekmiyorsa Onaylar sayfasından geri çekin."
+      },
+      "import_failed": {
+        "title": "İçe aktarma aracı hatayla sonlandı",
+        "what": "Aktarım aracı işi tamamlayamadı.",
+        "did": "İş başarısız olarak kapatıldı; ayrıntılar iş kaydında ve araç raporunda yer alır.",
+        "todo": "Teknik ayrıntıyı ve iş logunu inceleyin, sorunu giderip adımı yeniden başlatın. Aktarım sırasında oluştuysa kaldığı yerden sürdürebilirsiniz."
+      },
+      "preflight_blocking": {
+        "title": "Ön denetim aktarımı engelliyor",
+        "what": "Ultra veritabanının ön denetimi aktarıma engel bir durum buldu (ör. katalog kurulu değil ya da Ultra'da zaten veri var).",
+        "did": "Ultra'ya hiçbir şey yazılmadı.",
+        "todo": "Ön denetim adımındaki uyarıları giderin ve planı yeniden oluşturun."
+      },
+      "import_session_open": {
+        "title": "Açık bir içe aktarma oturumu var",
+        "what": "Aynı anda yalnız bir içe aktarma oturumu açık olabilir.",
+        "did": "Yeni oturum oluşturulmadı.",
+        "todo": "Açık oturumu tamamlayın ya da gerekçe yazarak kapatın; ardından yeni oturum başlatın."
+      },
+      "import_invalid_state": {
+        "title": "Bu adım oturumun şu anki durumunda yapılamaz",
+        "what": "İstenen işlem, içe aktarma oturumunun bulunduğu aşamaya uygun değil.",
+        "did": "İşlem yapılmadı.",
+        "todo": "Sayfayı yenileyin ve sihirbazın gösterdiği adımdan devam edin."
+      },
+      "import_restored_since": {
+        "title": "Bu göç başladıktan sonra veritabanı geri yüklendi",
+        "what": "Kesilen göç başladıktan sonra bir geri yükleme (örneğin bu aktarımın geri alınması) veritabanını değiştirdi. Göçe devam etmek veriyi geri yüklenen durumun üzerine yeniden aktarır.",
+        "did": "Göçe devam edilmedi.",
+        "todo": "Aktarım hâlâ isteniyorsa bu oturumu kapatın ve yeni bir oturum başlatın."
+      },
+      "upload_too_large": {
+        "title": "Dosya izin verilen boyutu aşıyor",
+        "what": "Yüklenen pg_dump dosyası sunucunun kabul ettiği en büyük boyuttan büyük.",
+        "did": "Dosya kaydedilmedi.",
+        "todo": "Dökümü sıkıştırılmış özel biçimde (pg_dump -Fc) yeniden alın ya da doğrudan veritabanı bağlantısını kullanın."
+      },
+      "checksum_mismatch": {
+        "title": "Dosya bütünlük denetiminden geçmedi",
+        "what": "Sunucuya ulaşan dosyanın SHA-256 özeti, gönderilen dosyanınkiyle eşleşmiyor.",
+        "did": "Dosya silindi; kaynak değiştirilmedi.",
+        "todo": "Dosyayı yeniden yükleyin. Sorun sürerse ağ bağlantısını ve dosyanın kendisini denetleyin."
       }
     },
     "states": {
@@ -4039,7 +4594,36 @@
       "health": "Sağlık denetimi",
       "switch": "Geçiş",
       "collect": "Bilgi toplama",
-      "package": "Paketleme"
+      "package": "Paketleme",
+      "maintenance": "Bakım modu",
+      "stop": "Servisleri durdurma",
+      "keep": "Mevcut veriyi saklama",
+      "restore": "Geri yükleme",
+      "recover": "WAL arşivinin uygulanması",
+      "finalize": "Sonlandırma",
+      "start": "Servisleri başlatma",
+      "rollback": "Önceki duruma dönüş",
+      "drill": "Geri yükleme tatbikatı",
+      "verify": "Doğrulama",
+      "copy": "Kopyalama",
+      "check": "Uzak kopyanın denetimi",
+      "retention": "Süresi dolan kopyaların silinmesi",
+      "test": "Yazma-okuma testi",
+      "checks": "Ön kontroller",
+      "images": "İmajların hazırlanması ve doğrulanması",
+      "rehearsal": "Veritabanı geçiş provası",
+      "snapshot": "Yapılandırma ve verinin anlık görüntüsü",
+      "swap": "İmajların değiştirilmesi",
+      "maintenance-off": "Bakım modunu kapatma",
+      "agent": "Sunucu ajanının güncellenmesi",
+      "render": "Oluşturma ve kural denetimi",
+      "validate": "Caddy ve servis tanımlarının doğrulanması",
+      "write": "Dosyaların yazılması",
+      "recreate": "Servislerin yeniden oluşturulması",
+      "prune": "Süresi dolan kopyaların temizlenmesi",
+      "store": "Sonuçların kaydedilmesi",
+      "database": "Veritabanı bağlantısı",
+      "lookup": "Hesabın bulunması"
     },
     "operations": {
       "status": "Durum sorgusu",
@@ -4061,7 +4645,21 @@
       "cert_upload": "Sertifika yükleme",
       "secret_rotate": "Anahtar yenileme",
       "diag_bundle": "Tanılama paketi",
-      "heartbeat_preview": "Kalp atışı önizlemesi"
+      "heartbeat_preview": "Kalp atışı önizlemesi",
+      "backup_offsite": "Uzak kopya",
+      "backup_download": "Yedek indirme",
+      "withSecret": "{operation}: {secret}",
+      "hardening_audit": "Sertleştirme denetimi",
+      "hardening_latest": "Son sertleştirme sonucu",
+      "admin_reset_mfa": "İki aşamalı doğrulamanın sıfırlanması (acil durum)",
+      "migration_export": "Taşıma paketi oluşturma",
+      "migration_import": "Taşıma paketinden kurulum",
+      "migration_status": "Taşıma paketi durumu",
+      "import_source": "rdl-sis kaynağının okunması",
+      "import_plan": "İçe aktarma planı",
+      "import_migrate": "rdl-sis verisinin içe aktarılması",
+      "import_cleanup": "İçe aktarma çalışma alanının temizlenmesi",
+      "import_upload": "pg_dump dosyası yükleme"
     },
     "components": {
       "api": "API sunucusu",
@@ -4167,7 +4765,21 @@
       "comingLater": "Sonraki fazlarda",
       "comingInPhase": "{phase} fazında",
       "fourEyesTag": "ikinci yönetici onayı",
-      "destructiveTag": "işlem kilidi alır"
+      "destructiveTag": "işlem kilidi alır",
+      "updateTitle": "Bekleyen güncelleme",
+      "updateReady": "Kurulmaya hazır: sürüm {version}",
+      "updateNotEligible": "Yeni sürüm {version} yayımlandı, ancak bu sunucuya doğrudan kurulamaz.",
+      "updateUpToDate": "Sistem güncel: kanalda daha yeni bir sürüm yok.",
+      "updateNotChecked": "Sürüm kanalı henüz denetlenmedi.",
+      "updateCheckFailed": "Son denetim başarısız oldu: {problem}",
+      "updateLastCheck": "Son denetim: {time}",
+      "updateScheduled": "Sürüm {version} bakım penceresine planlandı: {start}",
+      "updateOpen": "Bir güncelleme ya da geri alma sürüyor veya onay bekliyor.",
+      "updateSettings": "Sürüm kanalı: {channel} · Otomatik yama güncellemesi: {auto}",
+      "autoOn": "açık",
+      "autoOff": "kapalı",
+      "viewUpdates": "Güncellemelere git",
+      "viewCertificates": "Sertifika ayrıntıları"
     },
     "services": {
       "title": "Servisler ve loglar",
@@ -4302,7 +4914,27 @@
       "walTitle": "Sürekli WAL arşivi",
       "walNewest": "Son kesit: {time}",
       "filesTitle": "Yedek dizini (salt okunur görünüm)",
-      "filesDescription": "API sunucusuna salt okunur bağlanan yedek dizininin doğrudan okunması; sunucu ajanı olmadan da çalışır."
+      "filesDescription": "API sunucusuna salt okunur bağlanan yedek dizininin doğrudan okunması; sunucu ajanı olmadan da çalışır.",
+      "colOffsite": "Uzak kopya",
+      "offsiteState": {
+        "copied": "Kopyalandı",
+        "failed": "Kopyalanamadı",
+        "running": "Kopyalanıyor",
+        "none": "Kopyalanmadı",
+        "notConfigured": "Hedef tanımlı değil",
+        "disabled": "Uzak kopya kapalı"
+      },
+      "moreActions": "Diğer işlemler: {backup}",
+      "more": "Diğer",
+      "drill": "Tatbikat başlat",
+      "download": "İndir",
+      "copyOffsite": "Uzak hedefe kopyala",
+      "drillTitle": "{backup} yedeğiyle geri yükleme tatbikatı başlatılsın mı?",
+      "drillDescription": "Yedeğin mantıksal dökümü geçici bir veritabanına yüklenir; kurtarma süresi (RTO), şema sürümü ve kayıt sayıları ölçülür. Üretim veritabanına dokunulmaz ve geçici veritabanı iş sonunda silinir. Sonuç iş merkezinde ve tatbikat bölümünde görünür.",
+      "drillConfirm": "Tatbikatı başlat",
+      "copyTitle": "{backup} yedeği uzak hedefe kopyalansın mı?",
+      "copyDescription": "Yedek, kriptografik korumasıyla birlikte olduğu gibi uzak hedefe kopyalanır ve kopya denetlenir. Yeni yedekler her gece zaten otomatik olarak kopyalanır; bu işlem bir yedeği hemen kopyalamak içindir.",
+      "copyConfirm": "Kopyala"
     },
     "restore": {
       "title": "Geri yükleme talebi",
@@ -4310,8 +4942,7 @@
       "fourEyesOn": "Bu işlem ikinci bir yöneticinin onayını gerektirir (dört göz ilkesi). Talep 24 saat içinde onaylanmazsa süresi dolar.",
       "fourEyesOff": "Dört göz onayı kurum politikasıyla kapatılmış: talep hemen tek onayla işleme alınır ve denetim kaydına 'tek onay' olarak yazılır.",
       "notYet": "Geri yükleme {phase} fazında kullanılabilir olacak. Talep bugün kaydedilir ve onay akışından geçer; ancak onaylandığında sunucu ajanı işlemi henüz yapamadığı için iş 'başlatılamadı' olarak kapanır. Acil durumda sunucudaki kurtarma yönergelerini izleyin.",
-      "targetTime": "Belirli bir ana dön (isteğe bağlı)",
-      "targetTimeHint": "Boş bırakılırsa yedeğin alındığı ana dönülür. Saat, tarayıcınızın saat diliminde girilir ({zone}).",
+      "targetTime": "Geri dönülecek an",
       "targetInvalid": "Geçerli bir tarih ve saat girin.",
       "confirmLabel": "Onaylamak için {phrase} yazın",
       "confirmHint": "Büyük ya da küçük harfle yazabilirsiniz.",
@@ -4320,13 +4951,252 @@
       "submit": "Geri yükleme talebi oluştur",
       "pendingTitle": "Talep ikinci yöneticinin onayını bekliyor",
       "pendingBody": "Diğer yöneticilere bildirim gönderildi. Talep {expires} tarihine kadar onaylanmazsa süresi dolar.",
-      "openApprovals": "Onaylara git"
+      "openApprovals": "Onaylara git",
+      "modeLegend": "Geri dönülecek nokta",
+      "modeEnd": "Yedeğin sonuna dön",
+      "modeEndHint": "Veri, yedeğin tamamlandığı andaki ({time}) durumuna döner.",
+      "modePoint": "Belirli bir ana dön (zamana göre geri yükleme)",
+      "modePointHint": "Yedek yüklendikten sonra WAL arşivi seçilen ana kadar uygulanır.",
+      "modePointUnavailable": "Bu yedekten sonra arşivlenmiş WAL kesiti olmadığı için belirli bir ana dönülemez.",
+      "rangeHint": "İzin verilen aralık: {min} – {max}. Saati tarayıcınızın saat diliminde ({zone}) girin.",
+      "rangeNoWal": "Arşivlenmiş en yeni WAL kesitinin zamanı bilinmiyor; üst sınır olarak şimdiki an alındı. Sunucu talebi ayrıca denetler.",
+      "pointRequired": "Bir tarih ve saat seçin.",
+      "pointBefore": "Seçilen an, yedeğin tamamlandığı andan önce olamaz.",
+      "pointAfter": "Seçilen an, arşivlenmiş en yeni WAL kesitinden sonra olamaz.",
+      "consequencesTitle": "Geri yükleme sırasında ne olur?",
+      "consequenceMaintenance": "Site geri yükleme süresince bakım modunda kalır; ziyaretçiler bakım sayfasını görür ve veri girişi yapılamaz.",
+      "consequenceKeep": "Mevcut veri silinmez, ayrı bir adla saklanır. Herhangi bir adım başarısız olursa sistem bu veriyi otomatik olarak geri getirir.",
+      "consequenceLost": "Seçilen noktadan sonra yapılan değişiklikler (yeni kayıtlar ve düzenlemeler) geri yüklenen veride yer almaz.",
+      "consequenceErasure": "Yedek tarihinden sonra yapılmış KVKK kapsamında silme işlemleri, geri yüklemeden sonra otomatik olarak yeniden uygulanır.",
+      "consequenceApproval": "Dört göz onayı açıksa, talebi 24 saat içinde ikinci bir yönetici onaylamalıdır.",
+      "consequenceProgress": "İlerleme ve adımlar iş merkezinden izlenebilir; işlem bitince bakım modu kendiliğinden kapanır.",
+      "notValid": "Bu yedeğin durumu: {status}. Geri yüklemeden önce yedeği doğrulayın; sunucu geçerli olmayan yedeklerle geri yüklemeyi reddeder."
+    },
+    "updates": {
+      "title": "Güncellemeler",
+      "description": "Sürüm kanalındaki imzalı sürümler, ön kontroller, bakım penceresi, geri alma ve güncelleme geçmişi.",
+      "checkNow": "Güncellemeleri denetle",
+      "checkingTitle": "Sürüm kanalı denetleniyor…",
+      "checkingBody": "Sunucu ajanı imzalı sürüm listesini indirip doğruluyor. Bu işlem iki dakikaya kadar sürebilir; sayfadan ayrılırsanız denetim sunucuda tamamlanır.",
+      "checkDone": "Denetim tamamlandı: {time}",
+      "currentTitle": "Kurulu sürüm",
+      "currentDescription": "Sunucuda çalışan sürüm ve sürüm kanalının son denetimi.",
+      "version": "Sürüm {version}",
+      "channelLabel": "Sürüm kanalı",
+      "channels": {
+        "stable": "Kararlı (stable)",
+        "lts": "Uzun süreli destek (LTS)"
+      },
+      "channelHints": {
+        "stable": "Yeni özellikler ve düzeltmeler düzenli aralıklarla yayımlanır.",
+        "lts": "Daha seyrek yayımlanan, uzun süre desteklenen sürümler; arada yalnız güvenlik ve hata düzeltmeleri yama sürümü olarak gelir."
+      },
+      "arch": "Sunucu mimarisi",
+      "lastCheck": "Son denetim",
+      "neverChecked": "Henüz denetlenmedi",
+      "releasesUrl": "Sürüm kaynağı",
+      "lastCheckFailed": "Son denetim başarısız oldu",
+      "lastUpdateTitle": "Son geçiş",
+      "kinds": {
+        "update": "Güncelleme",
+        "rollback": "Geri alma"
+      },
+      "agentNotUpdated": "Sunucu ajanı önceki sürümde kaldı; güncellemeyi yeniden başlattığınızda ajan da güncellenir.",
+      "runningTitle": "Bir güncelleme sürüyor",
+      "runningBody": "{operation} işi çalışıyor. Bu sırada site birkaç dakika bakım modunda kalabilir; ilerlemeyi iş merkezinden izleyebilirsiniz.",
+      "openTitle": "Bekleyen bir güncelleme ya da geri alma var",
+      "openBody": "Onay bekleyen ya da sırada olan bir güncelleme veya geri alma talebi var. Yeni bir güncelleme bu talep sonuçlandıktan sonra başlatılabilir.",
+      "latestTitle": "En yeni sürüm",
+      "selectedTitle": "Seçilen sürüm",
+      "upToDate": "Sistem güncel",
+      "upToDateBody": "Kanalda kurulu sürümden daha yeni, doğrulanmış bir sürüm yok.",
+      "notChecked": "Sürüm kanalı henüz denetlenmedi",
+      "notCheckedBody": "'Güncellemeleri denetle' düğmesiyle imzalı sürüm listesini şimdi indirebilirsiniz. Sunucu ajanı kanalı günde bir kez kendiliğinden de denetler.",
+      "releasedAt": "Yayım tarihi",
+      "minFrom": "Asgari kaynak sürüm",
+      "patch": "Yama sürümü",
+      "offlineSource": "Çevrim dışı paket",
+      "eligible": "Bu sunucuya kurulabilir",
+      "notEligible": "Bu sunucuya doğrudan kurulamaz",
+      "ineligible": {
+        "not_newer": "Bu sürüm kurulu sürümden yeni değil.",
+        "version_window": "Bu sürüme kurulu sürümden doğrudan geçilemez: yalnız bir önceki ara sürümden (N-1) yükseltme desteklenir. Önce ara sürümü kurun.",
+        "min_from": "Bu sürüm en az {min} sürümünden yükseltme gerektirir. Önce ara sürümü kurun.",
+        "platform": "Bu sürümün imajları sunucunun mimarisi ({arch}) için yayımlanmamış.",
+        "current_unknown": "Kurulu sürüm belirlenemediği için uygunluk değerlendirilemedi."
+      },
+      "signatureVerified": "İmza doğrulandı",
+      "signatureTlog": "Şeffaflık kaydında",
+      "signatureNotVerified": "İmza doğrulanmadı",
+      "signatureHint": "Sürüm manifesti yayımcının anahtarıyla imzalanmıştır; sunucu ajanı imzayı ve imajların özetlerini (digest) doğrular. İmzası doğrulanmayan sürüm kurulmaz.",
+      "changelogTitle": "Değişiklik notları",
+      "changelogEmpty": "Bu sürüm için değişiklik notu yayımlanmamış.",
+      "notesFallback": "Notlar bu dilde yayımlanmadığı için başka bir dilde gösteriliyor.",
+      "migrationTitle": "Veri taşıma (migration) uyarıları",
+      "changedTitle": "Değişen bileşenler",
+      "changedNone": "İmajı değişen bileşen yok.",
+      "imagesTitle": "İmajlar ve özetleri (digest)",
+      "otherReleasesTitle": "Kanaldaki sürümler",
+      "releasesCaption": "Sunucu ajanının doğruladığı sürümler",
+      "colVersion": "Sürüm",
+      "colReleased": "Yayım tarihi",
+      "colEligible": "Uygunluk",
+      "colSource": "Kaynak",
+      "onlineSource": "Sürüm kanalı",
+      "showRelease": "Ayrıntılar",
+      "showReleaseLabel": "Ayrıntıları göster: sürüm {version}",
+      "shown": "Gösteriliyor",
+      "checksTitle": "Ön kontroller",
+      "checksDescription": "Güncelleme başlamadan önce sunucu ajanı bu koşulları denetler; biri sağlanmıyorsa güncelleme başlatılmaz.",
+      "checksEmpty": "Ön kontrol sonucu yok.",
+      "checkOk": "Uygun",
+      "checkFailed": "Uygun değil",
+      "checks": {
+        "last_backup": {
+          "label": "Son yedek başarılı",
+          "hint": "Geçerli ya da henüz doğrulanmamış bir yedek bulunmalıdır; güncelleme ayrıca kendi ön yedeğini alır."
+        },
+        "disk": {
+          "label": "Yeterli disk alanı",
+          "hint": "Boş alan bir yedeğe ve yeni imajlara yetmelidir."
+        },
+        "no_running_jobs": {
+          "label": "Çalışan iş yok",
+          "hint": "Yedek alma ya da geri yükleme gibi bir iş çalışırken güncelleme başlatılmaz."
+        },
+        "docker": {
+          "label": "Docker erişimi",
+          "hint": "Sunucu ajanı Docker'a erişebilmelidir."
+        }
+      },
+      "actionsTitle": "Güncellemeyi başlat",
+      "runNow": "Şimdi güncelle",
+      "scheduleWindow": "Bakım penceresinde güncelle",
+      "blocked": {
+        "notEligible": "Bu sürüm bu sunucuya doğrudan kurulamaz (gerekçesi yukarıda).",
+        "prechecks": "Ön kontrollerden en az biri başarısız; sorunu giderip 'Güncellemeleri denetle' ile yeniden deneyin.",
+        "open": "Onay bekleyen, sırada olan ya da çalışan bir güncelleme veya geri alma var.",
+        "scheduled": "Bakım penceresine planlanmış bir güncelleme var; şimdi güncellemek ya da başka bir sürümü planlamak için önce planı iptal edin.",
+        "noWindow": "Sonraki bakım penceresi hesaplanamadı; aşağıdaki ayarları denetleyin."
+      },
+      "windowRange": "{start} – {end} ({zone})",
+      "nextWindow": "Sonraki bakım penceresi (kurumun saatiyle): {range}",
+      "nextWindowLocal": "Tarayıcınızın saatiyle: {range}",
+      "inWindow": "Şu anda bakım penceresinin içindeyiz.",
+      "runTitle": "Sürüm {version} şimdi kurulsun mu?",
+      "runDescription": "Güncelleme sunucu ajanında bir iş olarak yürütülür; panel kapansa da sürer. Kurulu sürüm: {current}.",
+      "flowTitle": "Güncelleme sırasında ne olur?",
+      "flowBackup": "Güncellemeden önce tam yedek alınır ve doğrulanır.",
+      "flowRehearsal": "Bu yedekten açılan geçici bir veritabanında yeni sürümün veritabanı geçişleri denenir; üretim verisine dokunulmaz.",
+      "flowMaintenance": "Site birkaç dakika bakım modunda kalır; ziyaretçiler bakım sayfasını görür ve veri girişi yapılamaz.",
+      "flowSwap": "Servis imajları imzalı özetleriyle (digest) değiştirilir.",
+      "flowHealth": "Sağlık kapısı denetlenir: API, web, örnek bir genel sayfa ve örnek bir giriş akışı.",
+      "flowRollback": "Bir adım başarısız olursa önceki imajlar ve güncelleme öncesi veritabanı otomatik olarak geri getirilir; size bildirim gönderilir ve tanılama paketi işe eklenir.",
+      "runConfirm": "Şimdi güncelle",
+      "scheduleTitle": "Sürüm {version} bakım penceresinde kurulsun mu?",
+      "scheduleDescription": "Güncelleme sonraki bakım penceresi açıldığında kendiliğinden başlar. Pencere açılana kadar planı iptal edebilirsiniz.",
+      "scheduleChecksNote": "Ön kontroller pencere açıldığında işin ilk adımında yeniden denetlenir; biri sağlanmıyorsa iş sistemde değişiklik yapılmadan başarısız olarak kapanır ve size bildirim gönderilir.",
+      "scheduleConfirm": "Planla",
+      "scheduledTitle": "Planlanmış güncelleme",
+      "scheduledNone": "Planlanmış güncelleme yok.",
+      "scheduledBy": "Planlayan: {name} · {time}",
+      "cancelSchedule": "Planı iptal et",
+      "cancelTitle": "Planlanmış güncelleme iptal edilsin mi?",
+      "cancelDescription": "Sürüm {version} için yapılan plan iptal edilir; güncelleme başlatılmaz.",
+      "cancelConfirm": "Planı iptal et",
+      "scheduledNoticeTitle": "Güncelleme planlandı",
+      "scheduledNoticeBody": "Sürüm {version}, {start} tarihinde açılan bakım penceresinde kurulacak.",
+      "cancelledNotice": "Plan iptal edildi.",
+      "scheduleStates": {
+        "SCHEDULED": "Planlandı",
+        "STARTED": "Başlatıldı",
+        "CANCELLED": "İptal edildi",
+        "MISSED": "Kaçırıldı"
+      },
+      "missedHint": "Kaçırılan plan: pencere, güncelleme başlatılamadan kapandı (ör. o sırada başka bir güncelleme sürüyordu ya da sistem çalışmıyordu).",
+      "schedulesTitle": "Önceki planlar",
+      "schedulesCaption": "Bakım penceresi planları",
+      "colWindow": "Pencere",
+      "colState": "Durum",
+      "colBy": "Planlayan",
+      "cancelledBy": "İptal eden: {name} · {time}",
+      "rollbackTitle": "Önceki sürüme geri al",
+      "rollbackDescription": "Son başarılı güncellemeden sonra 7 gün boyunca önceki sürüme dönülebilir. Geri alma, ikinci bir yöneticinin onayını gerektirir.",
+      "rollbackAvailable": "Sürüm {version} sürümüne geri alınabilir. Bu olanak {until} tarihine kadar geçerlidir.",
+      "rollbackModeImages": "Yalnız servis imajları değişir; veritabanı olduğu gibi kalır ve güncellemeden sonra yapılan değişiklikler korunur.",
+      "rollbackModeData": "Bu güncelleme veritabanı şemasını değiştirdi: geri almada güncellemeden önce saklanan veritabanı kopyası geri yüklenir. Güncellemeden sonra yapılan tüm yazımlar (yeni kayıtlar, düzenlemeler, silmeler) kaybolur.",
+      "rollbackAction": "Geri al",
+      "rollbackReasons": {
+        "no_update": "Geri alınabilecek bir güncelleme yok.",
+        "expired": "Son güncellemenin geri alma süresi doldu.",
+        "version_changed": "Kurulu sürüm son güncellemeden sonra değiştiği için geri alma sunulmuyor.",
+        "snapshot_missing": "Güncelleme öncesi anlık görüntü (yapılandırma ya da veritabanı kopyası) bulunamadığı için geri alma sunulmuyor."
+      },
+      "rollbackDialogTitle": "Sürüm {version} sürümüne geri alma talebi",
+      "rollbackDialogDescription": "Kurulu sürüm {current}; geri almadan sonra sürüm {version} çalışır.",
+      "rollbackConfirmWord": "GERİ AL",
+      "rollbackFlowTitle": "Geri alma sırasında ne olur?",
+      "rollbackFlowMaintenance": "Site geri alma süresince bakım modunda kalır.",
+      "rollbackFlowImages": "Servis imajları önceki sürümün imzalı özetlerine döndürülür.",
+      "rollbackFlowData": "Güncelleme öncesi veritabanı kopyası geri yüklenir ve sonraki yazımlar kaybolur. Mevcut veri silinmez, ayrı bir adla saklanır.",
+      "rollbackFlowHealth": "Sağlık kapısı denetlenir; başarısız olursa sistem kurulu sürüme geri döner.",
+      "rollbackFlowApproval": "Dört göz onayı açıksa talebi 24 saat içinde ikinci bir yönetici onaylamalıdır.",
+      "rollbackSubmit": "Geri alma talebi oluştur",
+      "offlineTitle": "Çevrim dışı paketler",
+      "offlineDescription": "İnternet erişimi olmayan sunucular için imzalı sürüm paketleri sunucuda /opt/rdlultra/updates dizinine konur. Geçerli paketlerdeki sürümler sürüm listesinde 'çevrim dışı paket' kaynağıyla görünür.",
+      "offlineEmpty": "Dizinde paket yok.",
+      "offlineCaption": "Çevrim dışı sürüm paketleri",
+      "colFile": "Dosya",
+      "colSize": "Boyut",
+      "colValid": "Durum",
+      "bundleValid": "Geçerli",
+      "bundleInvalid": "Geçersiz",
+      "settingsTitle": "Güncelleme ayarları",
+      "settingsDescription": "Sürüm kanalı, haftalık bakım penceresi ve otomatik yama güncellemesi. Her değişiklik gerekçesiyle birlikte denetim kaydına yazılır.",
+      "channelChangeHint": "Kanal değiştiğinde yeni kanal bir sonraki denetimde okunur.",
+      "windowLegend": "Bakım penceresi",
+      "windowDay": "Gün",
+      "windowStart": "Başlangıç saati",
+      "windowStartInvalid": "Saati SS:DD biçiminde girin.",
+      "windowMinutes": "Süre (dakika)",
+      "windowMinutesHint": "30 ile 360 dakika arasında.",
+      "windowMinutesInvalid": "30 ile 360 arasında bir tam sayı girin.",
+      "timeZone": "Saat dilimi",
+      "timeZoneHint": "IANA biçiminde, ör. Europe/Istanbul ya da Asia/Baku. Pencere yaz saati geçişlerini izler.",
+      "timeZoneInvalid": "Geçerli bir IANA saat dilimi girin (ör. Europe/Istanbul).",
+      "useBrowserZone": "Tarayıcının saat dilimini kullan ({zone})",
+      "autoUpdate": "Otomatik yama güncellemesi",
+      "autoUpdateHint": "Açıkken yalnız yama sürümleri (x.y.Z; ör. 1.4.2 → 1.4.3) ve yalnız bakım penceresinde kendiliğinden kurulur. Ara ve ana sürümler her zaman elle başlatılır. Başarısız bir otomatik güncelleme geri alınır ve kendiliğinden yeniden denenmez. Varsayılan: kapalı.",
+      "autoUpdateOnWarning": "Otomatik yama güncellemesi açılacak. Ön kontroller ve imza doğrulaması her seferinde uygulanır; yine de pencere saatlerinde sitenin birkaç dakika bakım modunda kalabileceğini kullanıcılara duyurun.",
+      "save": "Ayarları kaydet",
+      "saved": "Ayarlar kaydedildi.",
+      "saveTitle": "Güncelleme ayarları kaydedilsin mi?",
+      "saveDescription": "Yeni ayarlar hemen geçerli olur. Önceden planlanmış bir güncellemenin penceresi değişmez.",
+      "updatedBy": "Son değişiklik: {name} · {time}",
+      "historyTitle": "Güncelleme geçmişi",
+      "historyCaption": "Güncelleme ve geri alma işleri",
+      "historyEmpty": "Henüz güncelleme yapılmadı",
+      "historyEmptyBody": "Başlatılan güncellemeler ve geri almalar burada listelenir.",
+      "colWhen": "Zaman",
+      "colType": "İşlem",
+      "colVersions": "Sürüm geçişi",
+      "colOrigin": "Başlatan",
+      "colDiag": "Tanılama",
+      "origins": {
+        "user": "Yönetici",
+        "schedule": "Bakım penceresi planı",
+        "auto": "Otomatik yama güncellemesi",
+        "adopted": "Sunucuda başlatıldı"
+      },
+      "approvedBy": "Onaylayan: {name}",
+      "downloadDiag": "Tanılama paketi",
+      "downloadDiagLabel": "Tanılama paketini indir: {time}"
     },
     "diagnostics": {
       "title": "Tanılama",
-      "description": "Destek için maskelenmiş tanılama paketi, merkezî filo panosuna gönderilecek kalp atışı içeriği ve işlem politikası.",
+      "description": "Destek için maskelenmiş tanılama paketi ve işlem politikası.",
       "bundleTitle": "Tanılama paketi",
-      "bundleDescription": "Servis durumları, son log satırları ve sürüm bilgileri maskelenerek tek bir zip dosyasında toplanır. Parolalar, anahtarlar ve kişisel veriler pakete girmez. Paketi destek talebinize ekleyebilirsiniz.",
+      "bundleDescription": "Servis durumları, son log satırları ve sürüm bilgileri tek bir zip dosyasında toplanır. Paket sıkı biçimde maskelenir: gizli değerler, anahtarlar, e-posta adresleri ve kişi ile kullanıcı adları çıkarılır; veritabanı içeriği ve yedekler hiçbir zaman pakete girmez. Aynı paket sunucuda sudo ultra diag komutuyla da üretilebilir. Paketi destek talebinize ekleyebilirsiniz.",
       "logLines": "Servis başına log satırı",
       "logLinesHint": "1 ile 5000 arasında; varsayılan 500.",
       "logLinesInvalid": "1 ile 5000 arasında bir tam sayı girin.",
@@ -4344,26 +5214,10 @@
       "entries": "{count, plural, one {# dosya} other {# dosya}}",
       "verified": "İndirilen dosyanın SHA-256 özeti eşleşti.",
       "mismatch": "İndirilen dosyanın SHA-256 özeti eşleşmiyor; dosyayı kullanmayın ve yeniden indirin.",
-      "heartbeatTitle": "Kalp atışı önizlemesi",
-      "heartbeatDescription": "Kurum izin verirse sunucu ajanı günde bir kez merkezî filo panosuna yalnız şu bilgileri gönderir: sürüm, bileşen sağlığı, sertifika bitişi, son yedeğin yaşı ve disk doluluk oranı. Kişisel veri, alan adı, IP adresi ve serbest metin gönderilmez.",
-      "payloadTitle": "Gönderilecek içerik (aynen)",
-      "payloadLabel": "Kalp atışı içeriği, JSON biçiminde",
-      "endpoint": "Hedef adres",
-      "institutionFlag": "Kurum kararı",
-      "agentFlag": "Sunucu ajanındaki ayar",
-      "enabled": "Açık",
-      "disabled": "Kapalı",
-      "flagsDiffer": "Kurum kararı ile ajandaki ayar farklı. Karar, gönderim özelliğiyle (O8 fazı) ajana aktarılacak; o zamana kadar hiçbir veri gönderilmez.",
-      "notSentYet": "Gönderim henüz yapılmıyor (O8 fazı); bu önizleme gönderilecek içeriği gösterir.",
-      "schemaValid": "İçerik şemaya uygun: yalnız izin verilen alanlar var.",
-      "schemaInvalid": "İçerik şemaya uymuyor; bu içerik gönderilmez. Uyumsuzluklar:",
-      "noPreview": "Önizleme yok: sunucu ajanı bağlı değil ya da yanıt vermedi.",
       "policyTitle": "İşlem politikası",
-      "policyDescription": "Dört göz onayı ve kalp atışı gönderimi kurum kararıdır; her değişiklik gerekçesiyle denetim kaydına yazılır.",
+      "policyDescription": "Dört göz onayı kurum kararıdır; her değişiklik gerekçesiyle denetim kaydına yazılır.",
       "fourEyes": "Dört göz onayı",
-      "fourEyesHint": "Geri yükleme, sürüm geri alma ve ana anahtar (KEK) yenileme işlemlerini bir yönetici başlatır; iki aşamalı doğrulamayla oturum açmış ikinci bir yönetici 24 saat içinde onaylar.",
-      "heartbeat": "Kalp atışı gönderimi",
-      "heartbeatHint": "Merkezî filo panosuna günlük durum özeti; kişisel veri içermez.",
+      "fourEyesHint": "Geri yükleme, sürüm geri alma ve anahtar şifreleme anahtarının (KEK) yenilenmesi işlemlerini bir yönetici başlatır; iki aşamalı doğrulamayla oturum açmış ikinci bir yönetici 24 saat içinde onaylar.",
       "operators": "{count, plural, one {Sistem işlemleri yetkisi olan # yönetici var.} other {Sistem işlemleri yetkisi olan # yönetici var.}}",
       "singleOperator": "Yetkili tek yönetici var: dört göz onayı açıkken talepleri onaylayacak ikinci bir yönetici bulunmuyor. Başka bir yöneticiye sistem işlemlerini yönetme izni verin ya da politikayı bilinçli olarak kapatın.",
       "policyUpdated": "Son değişiklik: {time}",
@@ -4371,13 +5225,241 @@
       "fourEyesOffWarning": "Bu değişiklikten sonra geri yükleme gibi geri alınamaz işlemler tek bir yöneticinin kararıyla çalışır. Ele geçirilmiş tek bir hesap ya da tek bir hata veri kaybına yol açabilir. Yalnız tek yöneticili kurumlarda kapatın. Karar ve sonraki her tek onaylı işlem denetim kaydına 'tek onay' olarak yazılır.",
       "fourEyesOnTitle": "Dört göz onayı açılsın mı?",
       "fourEyesOnBody": "Yıkıcı işlemler yeniden ikinci bir yöneticinin onayını gerektirir.",
-      "heartbeatOnTitle": "Kalp atışı gönderimi açılsın mı?",
-      "heartbeatOnBody": "Gönderim başladığında (O8 fazı) yukarıdaki içerik günde bir kez merkezî filo panosuna gönderilir.",
-      "heartbeatOffTitle": "Kalp atışı gönderimi kapatılsın mı?",
-      "heartbeatOffBody": "Merkezî filo panosu kurumunuzun sertifika, yedek ve sürüm sorunlarını göremez.",
       "turnOff": "Kapat",
       "turnOn": "Aç",
-      "saved": "Politika kaydedildi."
+      "saved": "Politika kaydedildi.",
+      "fleetMovedTitle": "Kalp atışı ayrı bir sayfada",
+      "fleetMovedBody": "Merkezî filo panosuna gönderilen kalp atışının kurum kararı, gönderilen içeriğin aynısı ve son gönderimin sonucu Filo bildirimi bölümünde yer alır.",
+      "fleetMovedLink": "Filo bildirimine git"
+    },
+    "fleet": {
+      "title": "Filo bildirimi",
+      "description": "Merkezî filo panosuna günde bir kez gönderilen kalp atışı: kurum kararı, gönderilen içeriğin aynısı ve son gönderimin sonucu.",
+      "statusTitle": "Gönderim durumu",
+      "statusDescription": "Kalp atışı varsayılan olarak açıktır ve kurumun kararıyla kapatılabilir (K28). Tedarikçi, sertifika, yedek ve sürüm sorunlarını bu sayede kurum fark etmeden görebilir.",
+      "setting": "Filo bildirimi gönderilsin",
+      "settingHint": "Kurum kararı altyapı ayarlarının yeni bir sürümü olarak uygulanır; değişiklik gerekçesiyle denetim kaydına yazılır.",
+      "carriedOver": "Kurulu ayarlarda henüz bir karar kayıtlı değil. Önceki karar ayar olarak kendiliğinden aktarılıyor; o zamana kadar hiçbir şey gönderilmez.",
+      "pendingTitle": "Ayar sürümü {version} uygulanıyor",
+      "pendingOn": "Bu sürüm filo bildirimini açar.",
+      "pendingOff": "Bu sürüm filo bildirimini kapatır.",
+      "viewJob": "İşi görüntüle",
+      "jobState": "İşin durumu:",
+      "unchanged": "Karar zaten bu durumda; yeni bir ayar sürümü oluşturulmadı.",
+      "savedBody": "Karar ayar sürümü {version} olarak kaydedildi ve uygulanıyor.",
+      "configHistory": "Yapılandırma geçmişi",
+      "agentStateLabel": "Sunucu ajanı",
+      "endpoint": "Hedef adres",
+      "endpointHint": "Tedarikçinin filo panosunun adresi kurulumda belirlenir ve burada değiştirilemez; böylece içerik başka bir adrese yönlendirilemez.",
+      "interval": "Gönderim aralığı",
+      "nextAttempt": "Sonraki deneme",
+      "lastSuccess": "Son başarılı gönderim",
+      "never": "Henüz yok",
+      "settingsVersion": "Etkin ayar sürümü",
+      "settingsVersionValue": "Sürüm {version}",
+      "noAgentAnswer": "Sunucu ajanından yanıt alınamadı.",
+      "viewOnly": "Filo panosu yalnız görüntüler: bu kuruluma hiçbir işlem uygulayamaz, komut gönderemez. Süreli destek modu yapılmamıştır.",
+      "onTitle": "Filo bildirimi açılsın mı?",
+      "onBody": "Sunucu ajanı aşağıda gösterilen içeriği günde bir kez merkezî filo panosuna gönderir. İçerik kişisel veri, alan adı, IP adresi ve serbest metin içermez.",
+      "offTitle": "Filo bildirimi kapatılsın mı?",
+      "offBody": "Sunucu ajanı hiçbir şey göndermez. Tedarikçi, kurumunuzun sertifika, yedek ve sürüm sorunlarını artık göremez.",
+      "turnOn": "Aç",
+      "turnOff": "Kapat",
+      "appliedAsSettings": "Karar altyapı ayarlarının yeni bir sürümü olarak uygulanır (Yapılandırma geçmişinde görünür); servisler yeniden başlatılmaz.",
+      "payloadTitle": "Şu bilgiler gönderiliyor",
+      "payloadDescription": "Gönderilen içerik aşağıda aynen gösterilir. Kişisel veri, alan adı, IP adresi ve serbest metin içermez; şema yalnız sabit değerlere, sayılara ve üç sabit biçime (kurulum kimliği, zaman, sürüm) izin verir.",
+      "noPreview": "İçerik alınamadı: sunucu ajanı yanıt vermedi.",
+      "noAgent": "Sunucu ajanı bağlı değil; içerik gösterilemiyor.",
+      "nothingSent": "Şu anda hiçbir şey gönderilmiyor; aşağıdaki içerik, gönderim açık olsaydı gönderilecek olandır.",
+      "schemaInvalid": "İçerik şemaya uymuyor; sunucu ajanı bu içeriği göndermez. Uyumsuzluklar:",
+      "schemaValid": "İçerik {schema} şemasına uygun: yalnız izin verilen alanlar var.",
+      "exactTitle": "Gönderilecek içerik (bayt bayt aynen)",
+      "exactHint": "Metin okunabilsin diye satır sonunda kaydırılır; karakterler değiştirilmez. SHA-256 özeti, filo panosunda saklanan içerikle karşılaştırmak içindir.",
+      "sha256": "SHA-256 özeti:",
+      "fieldsTitle": "Alanların anlamı",
+      "fieldsHint": "Şemadaki her alan, ne anlama geldiği ve şu anki değeriyle (JSON biçiminde) listelenir.",
+      "colField": "Alan",
+      "colMeaning": "Anlamı",
+      "colValue": "Değer",
+      "lastTitle": "Son gönderim",
+      "lastDescription": "Sunucu ajanının son gönderim denemesi ve o anda gönderdiği içeriğin aynısı.",
+      "notSentYet": "Henüz gönderim yapılmadı.",
+      "lastAt": "Zaman",
+      "lastResult": "Sonuç",
+      "httpStatus": "HTTP durum kodu",
+      "lastError": "Neden",
+      "lastPayload": "Gönderilen içerik (aynen)",
+      "lastPayloadHint": "Filo panosunda saklanan içerik bu metinle bayt düzeyinde aynı olmalıdır; SHA-256 özetleri karşılaştırılabilir.",
+      "refusedNothingSent": "İçerik şemaya uymadığı için hiçbir şey gönderilmedi.",
+      "fields": {
+        "schema": {
+          "label": "Belge türü",
+          "help": "Gönderilen belgenin türü ve sürümü; filo panosu yalnız bu sürümün şemasına uyan belgeyi kabul eder."
+        },
+        "installationId": {
+          "label": "Anonim kurulum kimliği",
+          "help": "Kurulum sırasında rastgele üretilen kimlik; alan adından, IP adresinden ya da herhangi bir anahtardan türetilmez ve kurumu adıyla tanıtmaz."
+        },
+        "sentAt": {
+          "label": "Hazırlanma zamanı",
+          "help": "İçeriğin hazırlandığı an (UTC, saniye); pano eski ya da yinelenen gönderimleri ve uzun süredir bildirim yapmayan kurulumları bununla ayırt eder."
+        },
+        "release": {
+          "version": {
+            "label": "Kurulu sürüm",
+            "help": "Sunucuda çalışan RDL Ultra sürümü; özel derleme etiketleri gönderilmez, \"unknown\" olarak bildirilir."
+          },
+          "agentVersion": {
+            "label": "Sunucu ajanı sürümü",
+            "help": "Sunucu ajanının sürümü; yalnız güncelleme sırasındaki devir anında kurulu sürümden farklı olabilir."
+          },
+          "channel": {
+            "label": "Sürüm kanalı",
+            "help": "Güncellemelerin izlendiği kanal (stable ya da lts)."
+          },
+          "updatePending": {
+            "label": "Bekleyen güncelleme",
+            "help": "Sunucu ajanının doğruladığı, daha yeni ve henüz kurulmamış bir sürüm olup olmadığı."
+          }
+        },
+        "components": {
+          "api": {
+            "label": "API sunucusu",
+            "help": "API servisinin sağlık durumu (sağlıklı, sağlıksız, başlıyor, çalışıyor, yeniden başlıyor, durmuş ya da yok)."
+          },
+          "web": {
+            "label": "Web arayüzü",
+            "help": "Web arayüzü servisinin sağlık durumu."
+          },
+          "postgres": {
+            "label": "Veritabanı",
+            "help": "PostgreSQL veritabanının sağlık durumu; veritabanının içeriği hiçbir zaman gönderilmez."
+          },
+          "valkey": {
+            "label": "Önbellek",
+            "help": "Valkey önbellek servisinin sağlık durumu."
+          },
+          "s3": {
+            "label": "Nesne deposu",
+            "help": "Dosyaların tutulduğu nesne deposunun sağlık durumu; dosyaların kendisi gönderilmez."
+          },
+          "caddy": {
+            "label": "Ters vekil",
+            "help": "Siteyi HTTPS ile sunan Caddy servisinin sağlık durumu."
+          },
+          "agent": {
+            "label": "Sunucu ajanı",
+            "help": "Bildirimi gönderen sunucu ajanının durumu."
+          }
+        },
+        "tls": {
+          "mode": {
+            "label": "TLS kipi",
+            "help": "Sertifikanın nasıl sağlandığı (ACME, iç CA, dış vekil ya da yüklenen sertifika); alan adı gönderilmez."
+          },
+          "certDaysLeft": {
+            "label": "Sertifikanın kalan günü",
+            "help": "Sunulan sertifikanın bitimine kalan gün sayısı; ölçülemiyorsa (iç CA, dış vekil, henüz sertifika yok) boştur."
+          }
+        },
+        "backup": {
+          "lastSuccessAgeHours": {
+            "label": "Son yedeğin yaşı",
+            "help": "En yeni geçerli yerel yedeğin saat cinsinden yaşı; yedek yoksa boştur."
+          },
+          "lastDrillAgeDays": {
+            "label": "Son tatbikatın yaşı",
+            "help": "Başarıyla tamamlanan son geri yükleme tatbikatının gün cinsinden yaşı; tatbikat yoksa boştur."
+          },
+          "offsiteConfigured": {
+            "label": "Uzak kopya",
+            "help": "Son 35 günde uzak hedefe başarılı bir kopya ya da yazma-okuma testi yapılıp yapılmadığı; hedefin adresi gönderilmez."
+          }
+        },
+        "disk": {
+          "usedPercent": {
+            "label": "Disk doluluğu",
+            "help": "Kurulumun bulunduğu dosya sisteminin yüzde olarak doluluk oranı."
+          }
+        },
+        "settings": {
+          "version": {
+            "label": "Ayar sürümü",
+            "help": "Kurulu altyapı ayarlarının sürüm numarası; ayarların içeriği gönderilmez."
+          }
+        },
+        "hardening": {
+          "pass": {
+            "label": "Sertleştirme: geçen",
+            "help": "Son sertleştirme denetiminde geçen kontrol sayısı; kontrol adları ve bulgular gönderilmez."
+          },
+          "warn": {
+            "label": "Sertleştirme: uyarı",
+            "help": "Son sertleştirme denetimindeki uyarı sayısı."
+          },
+          "fail": {
+            "label": "Sertleştirme: başarısız",
+            "help": "Son sertleştirme denetiminde başarısız olan kontrol sayısı; denetim hiç çalışmadıysa bu bölüm boştur."
+          }
+        },
+        "import": {
+          "sessionOpen": {
+            "label": "Açık içe aktarma oturumu",
+            "help": "Sunucuda açık bir rdl-sis içe aktarma oturumu olup olmadığı; kaynağı, adları ve sayıları gönderilmez."
+          }
+        }
+      },
+      "sections": {
+        "envelope": "Belge",
+        "release": "Sürüm",
+        "components": "Bileşen sağlığı",
+        "tls": "Sertifika",
+        "backup": "Yedekler",
+        "disk": "Disk",
+        "settings": "Ayarlar",
+        "hardening": "Sertleştirme",
+        "import": "İçe aktarma"
+      },
+      "agentState": {
+        "enabled": {
+          "label": "Gönderiyor",
+          "help": "Sunucu ajanı bildirimi günde bir kez, küçük bir rastgele gecikmeyle gönderir."
+        },
+        "disabled": {
+          "label": "Kapalı",
+          "help": "Kurum kararıyla kapalı; sunucu ajanı hiçbir şey göndermez."
+        },
+        "awaiting_settings": {
+          "label": "Karar bekleniyor",
+          "help": "Kurulu ayarlarda henüz bir karar yok; karar ayar olarak uygulanana kadar sunucu ajanı hiçbir şey göndermez."
+        },
+        "host_disabled": {
+          "label": "Sunucuda kapatılmış",
+          "help": "Sunucu yöneticisi gönderimi sunucuda (config/heartbeat.disabled dosyasıyla) kapatmış; panel kararı açık olsa da hiçbir şey gönderilmez."
+        }
+      },
+      "result": {
+        "accepted": "Kabul edildi",
+        "rejected": "Reddedildi",
+        "failed": "Ulaşılamadı",
+        "refused": "Gönderilmedi"
+      },
+      "errors": {
+        "unsigned": "Filo panosu imzasız isteği reddetti.",
+        "signature_invalid": "İmza doğrulanamadı.",
+        "timestamp_out_of_range": "İstek zamanı panonun saatiyle uyuşmuyor; sunucunun saat eşitlemesini (NTP) denetleyin.",
+        "key_mismatch": "Bu kurulum kimliği panoda başka bir imza anahtarıyla kayıtlı; anahtar değiştiyse tedarikçinin kaydı sıfırlaması gerekir.",
+        "replay": "Pano bu içeriği daha önce almış ya da daha yeni bir bildirim kayıtlı.",
+        "rate_limited": "Bildirimler çok sık gönderildi; pano bir sonrakini bekliyor.",
+        "schema_invalid": "Pano içeriği şemaya uygun bulmadı.",
+        "body_too_large": "İçerik izin verilen boyutu aşıyor.",
+        "id_mismatch": "İstekteki kurulum kimliği içerikteki kimlikle aynı değil.",
+        "unreachable": "Filo panosuna ulaşılamadı (ağ, vekil sunucu ya da DNS); sunucu ajanı daha sonra yeniden dener.",
+        "http_error": "Filo panosu beklenmeyen bir HTTP yanıtı verdi.",
+        "payload_invalid": "Hazırlanan içerik şemaya uymadığı için gönderim yapılmadı.",
+        "endpoint_invalid": "Hedef adres geçerli bir HTTPS adresi değil; gönderim yapılmadı.",
+        "not_configured": "Gönderim için gereken araç imajı yapılandırılmamış; gönderim yapılmadı."
+      }
     },
     "jobs": {
       "title": "İş merkezi",
@@ -4451,7 +5533,7 @@
     },
     "approvals": {
       "title": "Onaylar",
-      "description": "İkinci yönetici onayı (dört göz) gerektiren işlemler: yedekten geri yükleme, sürüm geri alma ve ana anahtar yenileme.",
+      "description": "İkinci yönetici onayı (dört göz) gerektiren işlemler: yedekten geri yükleme, sürüm geri alma ve anahtar şifreleme anahtarının (KEK) yenilenmesi.",
       "tabPending": "Onay bekleyenler",
       "tabHistory": "Tüm talepler",
       "fourEyesOff": "Dört göz onayı kurum politikasıyla kapalı; yeni talepler hemen tek onayla işleme alınır.",
@@ -4478,7 +5560,1597 @@
       "noteHint": "En fazla 1000 karakter; kararla birlikte saklanır.",
       "noteTooLong": "Not en fazla 1000 karakter olabilir.",
       "decided": "Karar: {name} · {time}",
-      "caption": "Onay talepleri"
+      "caption": "Onay talepleri",
+      "paramToVersion": "Hedef sürüm: {version}",
+      "migrationExportNote": "Onaylandığında kurulumun tam yedeğini, yapılandırmasını, anahtar şifreleme anahtarı (KEK) dahil tüm anahtarlarını, sertifikalarını ve KVKK silme defterini içeren, talep edenin parolasıyla korunan bir taşıma paketi oluşturulur. Paket 24 saat boyunca panelden indirilebilir. Yalnız kurumun bilgisi dahilindeki bir sunucu taşınması için onaylayın."
+    },
+    "download": {
+      "title": "{backup} yedeği için indirme bağlantısı",
+      "description": "Tek kullanımlık, 15 dakika geçerli bir bağlantı oluşturulur. Bağlantının oluşturulması ve indirme denetim kaydına yazılır.",
+      "protectedNote": "Dosya, yedeğin kriptografik koruması kaldırılmadan iner (.tar arşivi). Açmak ve geri yüklemek için sunucuda tutulmayan yedek kimlik anahtarı (age identity) gerekir.",
+      "confirm": "Bağlantı oluştur",
+      "readyTitle": "İndirme bağlantısı hazır",
+      "readyBody": "Bağlantı yalnız bir kez çalışır ve {time} anına kadar geçerlidir.",
+      "remaining": "Kalan süre: {time}",
+      "button": "Yedeği indir",
+      "expired": "Bağlantının süresi doldu. Gerekirse yeni bir bağlantı oluşturun.",
+      "used": "İndirme başlatıldı; bağlantı artık kullanılamaz.",
+      "keyNote": "Yedek kimlik anahtarını sunucudan ayrı, güvenli bir yerde saklayın. Anahtar olmadan dosya açılamaz."
+    },
+    "drills": {
+      "title": "Geri yükleme tatbikatları",
+      "description": "Tatbikat, bir yedeği geçici bir veritabanına yükleyerek geri yüklemenin gerçekten çalıştığını kanıtlar; üretim verisine dokunmaz.",
+      "scheduleTitle": "Otomatik tatbikat takvimi",
+      "scheduleEnabled": "Otomatik tatbikat",
+      "scheduleEnabledHint": "Açıkken en son geçerli yedekle düzenli aralıklarla tatbikat yapılır.",
+      "intervalLabel": "Tatbikat aralığı (gün)",
+      "intervalHint": "30 ile 366 gün arasında; önerilen değer 91 gündür (üç ayda bir).",
+      "intervalInvalid": "30 ile 366 arasında bir tam sayı girin.",
+      "save": "Takvimi kaydet",
+      "saveTitle": "Tatbikat takvimi kaydedilsin mi?",
+      "saveDescription": "Değişiklik, gerekçesiyle birlikte denetim kaydına yazılır.",
+      "saved": "Takvim kaydedildi.",
+      "nextDue": "Sıradaki tatbikat: {time}",
+      "overdue": "Tatbikat gecikti: {time} tarihinde yapılmalıydı.",
+      "lastAt": "Son tatbikat: {time}",
+      "never": "Henüz tatbikat yapılmadı.",
+      "disabledNote": "Otomatik tatbikat kapalı. Tatbikatı yedek listesindeki 'Diğer' menüsünden elle başlatabilirsiniz.",
+      "lastTitle": "Son tatbikatın sonucu",
+      "passed": "Başarılı",
+      "failed": "Başarısız",
+      "rto": "Kurtarma süresi (RTO)",
+      "rpo": "Kurtarma noktası (RPO)",
+      "schema": "Şema sürümü",
+      "measured": "{value} (hedef: en fazla {target})",
+      "schemaValue": "{actual} (beklenen: {expected})",
+      "notMeasured": "ölçülmedi",
+      "withinTarget": "Hedef içinde",
+      "outsideTarget": "Hedef aşıldı",
+      "matches": "Eşleşiyor",
+      "mismatch": "Eşleşmiyor",
+      "counts": "Geri yüklenen kayıt sayıları",
+      "countKeys": {
+        "institutions": "Kurumlar",
+        "people": "Kişiler",
+        "publications": "Yayınlar",
+        "records": "Özgeçmiş kayıtları",
+        "auditEvents": "Denetim kaydı olayları"
+      },
+      "lastWrite": "Yedekteki son yazma: {time}",
+      "historyTitle": "Tatbikat geçmişi",
+      "historyCaption": "Geçmiş tatbikatlar",
+      "colWhen": "Zaman",
+      "colBackup": "Yedek",
+      "colTrigger": "Başlatan",
+      "colState": "İş durumu",
+      "colResult": "Sonuç",
+      "triggerSchedule": "Takvim",
+      "triggerUser": "Elle: {name}",
+      "historyEmpty": "Henüz tatbikat kaydı yok",
+      "historyEmptyBody": "İlk tatbikatı yedek listesindeki 'Diğer' menüsünden başlatabilirsiniz."
+    },
+    "offsite": {
+      "title": "Uzak kopya",
+      "description": "Yedekler her gece otomatik olarak başka bir konuma (S3 uyumlu depolama ya da SFTP sunucusu) kopyalanır; aynı diskteki yedek felakete karşı koruma sağlamaz. Kopyalama başarısız olursa yöneticilere bildirim gönderilir.",
+      "stateOn": "Etkin: yeni yedekler her gece {kind} hedefine kopyalanır.",
+      "stateOff": "Hedef tanımlı, ancak uzak kopya kapalı; kopya alınmıyor.",
+      "stateNone": "Uzak kopya hedefi tanımlanmamış; yedekler yalnız bu sunucuda duruyor.",
+      "kindLabel": "Hedef türü",
+      "kind": {
+        "s3": "S3 uyumlu depolama (MinIO, AWS S3, kurum depolaması)",
+        "sftp": "SFTP sunucusu"
+      },
+      "kindShort": {
+        "s3": "S3",
+        "sftp": "SFTP"
+      },
+      "enabled": "Uzak kopya etkin",
+      "enabledHint": "Kapalıyken ayarlar saklanır, ancak kopya alınmaz.",
+      "s3Endpoint": "Uç nokta adresi",
+      "s3EndpointHint": "https:// ile başlayan adres, örneğin https://s3.eu-central-1.amazonaws.com",
+      "s3Region": "Bölge (isteğe bağlı)",
+      "s3Bucket": "Kova (bucket) adı",
+      "s3Prefix": "Önek (isteğe bağlı)",
+      "s3PrefixHint": "Kopyalar bu yolun altına yazılır, örneğin rdlultra/yedekler.",
+      "s3PathStyle": "Yol biçimli adresleme (MinIO ve benzeri sunucular için)",
+      "s3AccessKeyId": "Erişim anahtarı kimliği (access key ID)",
+      "s3SecretAccessKey": "Gizli erişim anahtarı (secret access key)",
+      "sftpHost": "Sunucu adı",
+      "sftpPort": "Bağlantı noktası (port)",
+      "sftpUsername": "Kullanıcı adı",
+      "sftpPath": "Hedef dizin",
+      "sftpHostKey": "Sunucunun ana bilgisayar anahtarı (host key)",
+      "sftpHostKeyHint": "known_hosts satırı ya da 'ssh-ed25519 AAAA…' biçiminde açık anahtar. Zorunludur: sunucunun kimliği doğrulanarak bağlantı araya girme saldırısına (MITM) karşı korunur.",
+      "sftpPassword": "Parola",
+      "sftpPrivateKey": "Özel anahtar (PEM)",
+      "sftpAuthHint": "Parola ya da özel anahtardan en az biri gereklidir.",
+      "retentionDays": "Uzak kopyaların saklama süresi (gün)",
+      "retentionHint": "Bu süreden eski uzak kopyalar silinir; 1 ile 3650 gün arasında.",
+      "secretStored": "Kayıtlı. Boş bırakılırsa kayıtlı değer korunur; değiştirmek için yeni değeri yazın.",
+      "secretNotStored": "Kayıtlı değil.",
+      "storedBadge": "Kayıtlı",
+      "secretsNote": "Erişim bilgileri sunucuda kriptografik olarak korunarak saklanır ve hiçbir zaman yeniden gösterilmez; yalnız kayıtlı olup olmadıkları belirtilir.",
+      "required": "Bu alan zorunludur.",
+      "httpsRequired": "https:// ile başlayan geçerli bir adres girin.",
+      "portInvalid": "1 ile 65535 arasında bir sayı girin.",
+      "retentionInvalid": "1 ile 3650 arasında bir tam sayı girin.",
+      "authRequired": "Parola ya da özel anahtar girin.",
+      "serverRejected": "Sunucu bu değeri kabul etmedi.",
+      "formInvalid": "Formda düzeltilmesi gereken alanlar var.",
+      "save": "Ayarları kaydet",
+      "saveTitle": "Uzak kopya ayarları kaydedilsin mi?",
+      "saveDescription": "Ayarlar, gerekçesiyle birlikte denetim kaydına yazılır; erişim bilgileri kayıtta yer almaz.",
+      "saved": "Ayarlar kaydedildi.",
+      "reset": "Değişiklikleri geri al",
+      "dirty": "Kaydedilmemiş değişiklikler var.",
+      "updated": "Son değişiklik: {time} · {name}",
+      "test": "Yazma-okuma testi",
+      "testTitle": "Uzak hedefte yazma-okuma testi yapılsın mı?",
+      "testDescription": "Uzak hedefe küçük bir sınama dosyası yazılır, geri okunur ve silinir. Yedeklere dokunulmaz. Test, kaydedilmiş ayarlarla yapılır.",
+      "testConfirm": "Testi başlat",
+      "testNeedsSave": "Test kaydedilmiş ayarlarla yapılır; önce değişiklikleri kaydedin.",
+      "lastTest": "Son test",
+      "lastTestNever": "Henüz test yapılmadı."
+    },
+    "erasureLedger": {
+      "title": "KVKK silme defteri",
+      "description": "KVKK kapsamında silme işlemleri, veritabanının dışında ayrı bir defterde kaydedilir. Bir geri yüklemeden sonra, yedek tarihinden sonra yapılmış silmeler bu defterden otomatik olarak yeniden uygulanır; silinen kişisel veriler geri gelmez.",
+      "entries": "Defter kayıtları",
+      "erasures": "Silme işlemleri",
+      "integrity": "Bütünlük",
+      "verified": "Doğrulandı",
+      "notVerified": "Doğrulanamadı",
+      "lastEntry": "Son kayıt",
+      "unavailable": "Silme defteri okunamadı. Geri yüklemeden sonra silmelerin yeniden uygulanabilmesi için defterin erişilebilir olması gerekir.",
+      "problem": "Sorun: {problem}",
+      "retention": "Silinen bir kişinin verisi yedeklerde en fazla {days} gün (yedek saklama süresi) kalır; bu sürenin sonunda eski yedekler silinir.",
+      "retentionUnknown": "Silinen bir kişinin verisi yedeklerde en fazla yedek saklama süresi kadar kalır (varsayılan 35 gün; sunucu yapılandırmasında belirlenir)."
+    },
+    "jobResult": {
+      "backup": "Yedek",
+      "targetTime": "Geri dönülen an",
+      "targetEnd": "Yedeğin sonu",
+      "keptVolumes": "Saklanan önceki veri",
+      "keptVolumesHint": "Geri yüklemeden önceki veri bu adlarla saklanıyor; gerekirse kurtarma yönergeleriyle geri getirilebilir.",
+      "duration": "Süre",
+      "rolledBack": "Geri yükleme başarısız olduğu için önceki veri geri getirildi.",
+      "mode": "İşlem",
+      "modeCopy": "Kopyalama",
+      "modeTest": "Yazma-okuma testi",
+      "files": "Dosya sayısı",
+      "bytes": "Boyut",
+      "remote": "Uzak hedef",
+      "retentionDeleted": "Silinen eski kopyalar",
+      "other": "Diğer bilgiler",
+      "kind": "İşlem türü",
+      "kindUpdate": "Güncelleme",
+      "kindRollback": "Geri alma",
+      "versions": "Sürüm geçişi",
+      "preBackup": "Güncelleme öncesi yedek",
+      "schema": "Veritabanı şeması",
+      "keptVolume": "Saklanan önceki veritabanı",
+      "keptVolumeHint": "Değişiklikten önceki veritabanı bu adla saklanıyor; geri almada ya da kurtarma yönergeleriyle kullanılır.",
+      "agentUpdated": "Sunucu ajanı güncellendi",
+      "warningsTitle": "Uyarılar",
+      "warnings": {
+        "agent_not_updated": "Sunucu ajanı kendi güncellemesini tamamlayamadı ve önceki sürümde kaldı; uygulama yeni sürümde çalışıyor. Güncellemeyi yeniden başlattığınızda ajan da güncellenir.",
+        "rehearsal_skipped": "Bu kurulumda prova ağı bulunmadığı için veritabanı geçiş provası atlandı; güncelleme öncesi yedek ve otomatik geri dönüş yine de uygulandı."
+      },
+      "hostActionTitle": "Sunucuda elle yapılması gereken işlem",
+      "hostActionBody": "Sunucu ajanı, güvenlik gereği Docker erişim vekilini (docker-socket-proxy) kendisi değiştiremez. Değişikliğin etkinleşmesi için kurulum betiğini (install.sh) sunucuda kök yetkisiyle yeniden çalıştırın; betik mevcut kurulumu onarır, sırlar ve veriler korunur.",
+      "hostActions": {
+        "socketProxyPolicy": "Docker erişim vekilinin izin politikası bu sürümde değişti.",
+        "socketProxyImage": "Docker erişim vekilinin imajı bu sürümde değişti."
+      },
+      "secret": {
+        "secret": "Sır",
+        "restarted": "Yeniden başlatılan servisler",
+        "keyIds": "Anahtar kimliği",
+        "kids": "Anahtar şifreleme anahtarı (KEK)",
+        "macGraceUntil": "Eski imzalı bağlantıların geçerlilik sonu",
+        "historyEntries": "KEK geçmişindeki kayıtlar",
+        "ledger": "Silme defteri",
+        "ledgerValue": "{entries} kayıt, {rechained} kayıt yeniden zincirlendi",
+        "rolledBackTitle": "Yenileme geri alındı",
+        "rolledBackBody": "Yenileme tamamlanamadığı için önceki değer geri getirildi; sistem önceki değerle çalışıyor.",
+        "cause": "Neden: {cause}",
+        "countsCaption": "Amaca göre yeniden mühürlenen değerler",
+        "purpose": "Amaç",
+        "columns": {
+          "resealed": "Yeniden mühürlenen",
+          "current": "Yeni anahtarla",
+          "shredded": "Silinmiş (okunamaz)",
+          "unreadable": "Okunamayan"
+        }
+      }
+    },
+    "config": {
+      "title": "Yapılandırma",
+      "description": "Altyapı ayarları (alan adı, TLS, yedek zamanı, vekil sunucu, kaynak sınırları) sürümlenir; önizleme ve sağlık kapısından geçerek uygulanır. Uygulama ayarları (e-posta, MAW, genel) kaydedildiği anda geçerli olur.",
+      "loadFailed": "Yapılandırma bilgileri alınamadı.",
+      "status": {
+        "title": "Etkin yapılandırma",
+        "version": "Sürüm {version}",
+        "none": "Henüz kayıtlı bir yapılandırma sürümü yok.",
+        "domain": "Alan adı",
+        "tls": "Sertifika yöntemi",
+        "ipAccess": "IP adresinden erişim",
+        "serverIp": "Sunucu adresi",
+        "appliedAt": "Uygulanma",
+        "source": "Kaynak",
+        "noDomain": "Alan adı yok (yalnız IP adresi)",
+        "drift": "Sunucudaki yapılandırma (sürüm {agentVersion}) panelde etkin görünen sürümden ({version}) farklı. Sunucuda panel dışında bir değişiklik yapılmış olabilir; yeni bir uygulama sunucudaki dosyaları paneldeki değerlerle değiştirir.",
+        "pending": "Sürüm {version} şu anda uygulanıyor; yeni bir uygulama bu iş bitene kadar başlatılamaz."
+      },
+      "states": {
+        "INSTALLED": "Kurulumdan",
+        "APPLYING": "Uygulanıyor",
+        "APPLIED": "Uygulandı",
+        "SUPERSEDED": "Yerini yenisine bıraktı",
+        "ROLLED_BACK": "Geri yüklendi",
+        "FAILED": "Başarısız"
+      },
+      "sources": {
+        "install": "Kurulum",
+        "panel": "Panel",
+        "setup": "Kurulum sihirbazı",
+        "revert": "Önceki sürüme dönüş",
+        "import": "İçe aktarılan paket",
+        "adopted": "Sunucudan devralındı",
+        "seed": "İlk açılışta ortam değişkenlerinden"
+      },
+      "tlsModes": {
+        "acme": "Otomatik sertifika (ACME)",
+        "internal": "Yerel sertifika yetkilisi (kendinden imzalı)",
+        "external": "TLS önde bir vekil sunucuda sonlandırılıyor",
+        "custom": "Kurumsal sertifika (yüklenen)"
+      },
+      "tlsModeHints": {
+        "acme": "Sertifika bir ACME sertifika yetkilisinden (varsayılan olarak Let's Encrypt) otomatik olarak alınır ve yenilenir. Alan adının DNS kaydı bu sunucuya yönlenmeli; 80 ve 443 numaralı bağlantı noktaları internetten erişilebilir olmalıdır.",
+        "internal": "Tarayıcılar güvenlik uyarısı gösterir; yalnız deneme ya da iç ağ kullanımı için uygundur.",
+        "external": "Caddy 80 numaralı bağlantı noktasından düz HTTP sunar ve X-Forwarded-For başlığına yalnız güvenilen vekil sunuculardan gelen isteklerde güvenir.",
+        "custom": "Kurumunuzun sertifika yetkilisinden alınan sertifika zinciri ve özel anahtar kullanılır. Sertifika yalnızca Sertifika sayfasında yüklenip doğrulanabilir; süresi dolmadan yenisini yüklemeniz gerekir."
+      },
+      "acmeCas": {
+        "letsencrypt": "Let's Encrypt (önerilen)",
+        "letsencrypt-staging": "Let's Encrypt deneme ortamı (yalnız ön deneme için)",
+        "custom": "Kurumsal ACME sertifika yetkilisi"
+      },
+      "fields": {
+        "siteLegend": "Alan adı ve erişim",
+        "domain": "Alan adı",
+        "domainHint": "Örneğin arastirma.example.edu.tr. Boş bırakılırsa site sunucunun IP adresinden geçici, kendinden imzalı bir sertifikayla yayımlanır.",
+        "additionalDomains": "Ek alan adları",
+        "additionalDomainsHint": "Her satıra bir ad; en fazla 10. Ek adlar kalıcı olarak ana alan adına yönlendirilir.",
+        "ipAccess": "Sunucu IP adresinden de erişim",
+        "ipAccessHint": "Site ayrıca https://{ip} adresinden kendinden imzalı sertifikayla yanıt verir. Alan adı geçişi sırasında yararlıdır; geçiş tamamlandıktan sonra kapatılması önerilir.",
+        "tlsLegend": "TLS sertifikası",
+        "tlsMode": "Sertifika yöntemi",
+        "acmeEmail": "ACME hesabının e-posta adresi",
+        "acmeEmailHint": "Sertifika yetkilisi süre dolumu ve hesap bildirimlerini bu adrese gönderir.",
+        "acmeCa": "Sertifika yetkilisi",
+        "stagingWarning": "Deneme ortamının sertifikaları tarayıcılarca güvenilmez; ziyaretçiler güvenlik uyarısı görür. Yalnız alan adı ve bağlantı noktalarını önceden sınamak için kullanın, ardından Let's Encrypt'e geçin.",
+        "acmeDirectory": "ACME dizin adresi",
+        "acmeDirectoryHint": "https:// ile başlayan adres.",
+        "acmeCaRoot": "Kök sertifika(lar) (PEM, isteğe bağlı)",
+        "acmeCaRootHint": "Kurumsal sertifika yetkilisinin kök sertifikaları; en fazla 64 KiB, yalnız sertifika blokları.",
+        "trustedProxies": "Güvenilen vekil sunucular",
+        "trustedProxiesHint": "Her satıra bir IP adresi ya da CIDR bloğu; 1 ile 20 arasında.",
+        "proxyLegend": "Giden bağlantılar için vekil sunucu",
+        "httpProxy": "Vekil sunucu adresi",
+        "httpProxyHint": "http:// ya da https:// ile başlayan, kimlik bilgisi içermeyen adres. Sunucu ajanının sürüm denetimi ve uzak kopya bağlantıları için kullanılır; boş bırakılırsa doğrudan bağlanılır.",
+        "noProxy": "Vekil sunucu kullanılmayacak adresler",
+        "noProxyHint": "Virgülle ayrılmış liste, örneğin localhost,.example.edu.tr",
+        "backupLegend": "Yerel yedekler",
+        "backupTime": "Gecelik yedek saati (UTC)",
+        "backupTimeHint": "SS:DD biçiminde, eşgüdümlü evrensel saate (UTC) göre.",
+        "retentionDays": "Saklama süresi (gün)",
+        "retentionHint": "Bu süreden eski yerel yedekler silinir; 1 ile 3650 gün arasında.",
+        "offsiteNote": "Uzak kopya hedefi ve saklama süresi ayrı olarak yönetilir.",
+        "offsiteLink": "Yedekler → Uzak kopya",
+        "resourcesLegend": "Kaynak sınırları",
+        "resourcesHint": "Bellek: sayı ve birim (m ya da g; en az 64m), örneğin 512m ya da 2g. İşlemci: 0,25 ile 64 arasında çekirdek sayısı.",
+        "service": "Servis",
+        "memory": "Bellek",
+        "cpus": "İşlemci (çekirdek)",
+        "defaultValue": "Varsayılan: {value}",
+        "memoryLabel": "{service} için bellek",
+        "cpusLabel": "{service} için işlemci",
+        "customCert": "Yüklü sertifikanın parmak izi (SHA-256)",
+        "customCaRoot": "Kurumsal kök sertifika (CA)",
+        "customCertMissing": "Yüklü sertifika bilgisi bulunamadı.",
+        "customCertNote": "Sertifikanın değiştirilmesi ya da yenilenmesi bu formdan yapılmaz.",
+        "certificatesLink": "Sertifika sayfasına gidiniz",
+        "uploadNote": "Kurumunuza ait bir sertifikayı kullanmak için sertifikayı önce Sertifika sayfasında yükleyip doğrulayınız."
+      },
+      "services": {
+        "postgres": "PostgreSQL veritabanı",
+        "api": "API sunucusu",
+        "web": "Web sunucusu",
+        "valkey": "Valkey önbelleği",
+        "s3": "Nesne depolama (S3)",
+        "caddy": "Caddy ters vekil sunucusu",
+        "backup": "Yedekleme servisi"
+      },
+      "problems": {
+        "required": "Bu alan zorunludur.",
+        "invalid": "Geçerli bir değer girin.",
+        "too_many": "Öge sayısı izin verilen sınırı aşıyor.",
+        "out_of_range": "Değer izin verilen aralığın dışında.",
+        "not_allowed": "Bu değer seçilen diğer ayarlarla birlikte kullanılamaz.",
+        "duplicate": "Aynı değer birden çok kez girilmiş.",
+        "caddy_invalid": "Oluşturulan Caddy yapılandırması doğrulanamadı.",
+        "compose_invalid": "Oluşturulan servis tanımları (docker compose) doğrulanamadı.",
+        "serverMessage": "Sunucu bu değeri kabul etmedi: {message}",
+        "unknown": "Sunucu bu değeri kabul etmedi (kod: {code})."
+      },
+      "infra": {
+        "title": "Altyapı ayarları",
+        "description": "Değişiklikler önce doğrulanır ve önizlenir; uygulama sırasında yalnız etkilenen servisler yeniden oluşturulur. Sağlık kapısı geçilemezse önceki yapılandırma otomatik olarak geri yüklenir.",
+        "resetDefaults": "Varsayılan kaynak sınırlarını yükle",
+        "discard": "Değişiklikleri geri al",
+        "dirty": "Önizlenmemiş değişiklikler var.",
+        "noChanges": "Formdaki değerler etkin yapılandırmayla aynı.",
+        "formInvalid": "Formda düzeltilmesi gereken alanlar var.",
+        "validate": "Doğrula ve önizle",
+        "validating": "Doğrulanıyor… (Caddy ve servis tanımları geçici kapsayıcılarda sınanır; 30 saniye kadar sürebilir.)",
+        "loadedVersion": "Form, sürüm {version} değerleriyle dolduruldu. Önizleyip uyguladığınızda bu değerler yeni bir sürüm olarak kaydedilir.",
+        "loadedImport": "Form, içe aktarılan paketteki altyapı değerleriyle dolduruldu. Değerleri gözden geçirip önizleyin.",
+        "agentRequired": "Altyapı ayarlarını uygulamak için sunucu ajanı gereklidir."
+      },
+      "preview": {
+        "title": "Yapılandırma önizlemesi: sürüm {version}",
+        "description": "Hiçbir dosya henüz değiştirilmedi. Dosya değişikliklerini, doğrulama sonuçlarını ve yeniden oluşturulacak servisleri inceleyin.",
+        "checksTitle": "Doğrulama",
+        "checks": {
+          "schema": "Ayar kuralları",
+          "caddy": "Caddy yapılandırması (caddy validate)",
+          "compose": "Servis tanımları (docker compose config)"
+        },
+        "checkOk": "Geçti",
+        "checkFailed": "Başarısız",
+        "dockerUnavailable": "Docker'a ulaşılamadığı için bu denetim yapılamadı.",
+        "problemsTitle": "Sorunlar",
+        "general": "Genel",
+        "servicesTitle": "Yeniden oluşturulacak servisler",
+        "servicesNone": "Hiçbir servis yeniden oluşturulmayacak.",
+        "servicesNote": "Bu servisler uygulama sırasında kısa bir süre yanıt vermeyebilir.",
+        "filesTitle": "Dosya değişiklikleri",
+        "actions": {
+          "create": "Oluşturulacak",
+          "update": "Değişecek",
+          "delete": "Silinecek",
+          "unchanged": "Değişmeyecek"
+        },
+        "noFileChanges": "Hiçbir yapılandırma dosyası değişmeyecek.",
+        "diffLabel": "{path} dosyasındaki değişiklikler",
+        "diffLegend": "+ ile başlayan satırlar eklenir, - ile başlayanlar kaldırılır.",
+        "invalid": "Yapılandırma doğrulanamadı ve uygulanamaz. Sorunları giderip yeniden önizleyin.",
+        "applyNote": "Uygulama sırasında yeni yapılandırma sağlık kapısından geçer: servisler, API, web ve site adresi (sertifikasıyla birlikte) denetlenir. Kapı geçilemezse önceki yapılandırma otomatik olarak geri yüklenir. Gerekçe denetim kaydına yazılır.",
+        "revertNote": "Bu uygulama, sürüm {version} değerlerine dönüş olarak kaydedilir.",
+        "apply": "Uygula"
+      },
+      "run": {
+        "title": "Sürüm {version} uygulanıyor",
+        "body": "İşlem sunucuda yürütülüyor; ilerleme aşağıda adım adım görünür. Sertifika alınması birkaç dakika sürebilir. Bu sayfadan ayrılabilirsiniz.",
+        "succeededTitle": "Sürüm {version} uygulandı",
+        "succeededBody": "Yeni yapılandırma etkin; sağlık kapısı geçildi.",
+        "rolledBackTitle": "Değişiklik geri alındı",
+        "rolledBackBody": "Değişiklik sağlık kapısında başarısız oldu ve önceki yapılandırma otomatik olarak geri yüklendi.",
+        "restored": "Site, sürüm {version} yapılandırmasıyla çalışmaya devam ediyor.",
+        "cause": "Neden: {cause}",
+        "causes": {
+          "health_gate_failed": "sağlık kapısı geçilemedi (servisler, site adresi ya da sertifika denetimi)",
+          "recreate_failed": "servisler yeniden oluşturulamadı",
+          "interrupted": "sunucu ajanı işlem sırasında yeniden başladı",
+          "unknown": "belirtilmedi"
+        },
+        "failedTitle": "Yapılandırma uygulanamadı",
+        "probesTitle": "Site denetimleri",
+        "stepsTitle": "Adımlar",
+        "dismiss": "Kapat"
+      },
+      "history": {
+        "title": "Sürüm geçmişi",
+        "description": "Her uygulama yeni bir sürüm olarak kaydedilir. Bir sürüme dönmek, o sürümün değerlerini forma yükler; önizleme ve uygulamadan sonra yeni bir sürüm oluşur.",
+        "caption": "Yapılandırma sürümleri",
+        "version": "Sürüm",
+        "state": "Durum",
+        "summary": "Özet",
+        "source": "Kaynak",
+        "createdBy": "Oluşturan",
+        "createdAt": "Tarih",
+        "reason": "Gerekçe",
+        "revertOf": "Dönüş: sürüm {version}",
+        "ipOn": "IP erişimi açık",
+        "active": "Etkin",
+        "revert": "Bu sürüme dön",
+        "empty": "Henüz sürüm yok.",
+        "viewJob": "İşi görüntüle"
+      },
+      "app": {
+        "title": "Uygulama ayarları",
+        "description": "Bu ayarlar kaydedildiği anda geçerli olur; servis yeniden başlatılmaz. Gizli değerler (SMTP parolası, MAW API anahtarı) sunucuda kriptografik olarak korunarak saklanır ve hiçbir zaman yeniden gösterilmez.",
+        "updated": "Son değişiklik: {time} · {name}",
+        "sourceLine": "Kaynak: {source}",
+        "save": "Kaydet",
+        "saveTitle": "{section} ayarları kaydedilsin mi?",
+        "saveDescription": "Değişiklik hemen geçerli olur. Gerekçe isteğe bağlıdır; yazılırsa denetim kaydına eklenir. Gizli değerler kayda yazılmaz.",
+        "saved": "Kaydedildi.",
+        "dirty": "Kaydedilmemiş değişiklikler var.",
+        "loadedImport": "Bu bölüm içe aktarılan paketteki değerlerle dolduruldu; kaydedilene kadar geçerli olmaz.",
+        "sectionNames": {
+          "mail": "E-posta",
+          "maw": "MAW",
+          "general": "Genel"
+        },
+        "required": "Bu alan zorunludur.",
+        "urlInvalid": "https:// ile başlayan geçerli bir adres girin.",
+        "portInvalid": "1 ile 65535 arasında bir sayı girin.",
+        "emailInvalid": "Geçerli bir e-posta adresi girin.",
+        "fromInvalid": "Geçerli bir adres girin, örneğin noreply@example.edu.tr ya da RDL Ultra <noreply@example.edu.tr>.",
+        "sessionInvalid": "15 ile 1440 arasında bir tam sayı girin.",
+        "secretStored": "Kayıtlı bir değer var. Boş bırakılırsa korunur; değiştirmek için yeni değeri yazın.",
+        "secretNotStored": "Kayıtlı bir değer yok.",
+        "storedBadge": "Kayıtlı",
+        "mail": {
+          "title": "E-posta (SMTP)",
+          "description": "Bildirimler, doğrulama ve parola sıfırlama iletileri bu SMTP sunucusu üzerinden gönderilir.",
+          "host": "SMTP sunucusu",
+          "port": "Bağlantı noktası",
+          "security": "Bağlantı güvenliği",
+          "securities": {
+            "starttls": "STARTTLS (genellikle 587)",
+            "tls": "Doğrudan TLS (genellikle 465)",
+            "none": "Güvenliksiz bağlantı (önerilmez)"
+          },
+          "username": "Kullanıcı adı (isteğe bağlı)",
+          "password": "Parola",
+          "removePassword": "Kayıtlı parolayı sil",
+          "from": "Gönderen adresi",
+          "fromHint": "Örneğin RDL Ultra <noreply@example.edu.tr>",
+          "testTo": "Deneme iletisinin alıcısı",
+          "testHint": "Deneme, formdaki (henüz kaydedilmemiş olabilecek) değerlerle yapılır; parola alanı boşsa kayıtlı parola kullanılır.",
+          "test": "Deneme iletisi gönder",
+          "testOk": "Deneme iletisi gönderildi ({ms} ms).",
+          "testFailed": "Deneme iletisi gönderilemedi: {reason}",
+          "codes": {
+            "ok": "İleti gönderildi.",
+            "smtp_connect_failed": "SMTP sunucusuna bağlanılamadı.",
+            "smtp_auth_failed": "Kimlik doğrulama başarısız oldu (kullanıcı adı ya da parola hatalı).",
+            "smtp_tls_failed": "TLS bağlantısı kurulamadı.",
+            "smtp_rejected": "SMTP sunucusu iletiyi reddetti.",
+            "smtp_timeout": "SMTP sunucusu süresi içinde yanıt vermedi.",
+            "invalid_settings": "Ayarlar eksik ya da geçersiz."
+          }
+        },
+        "maw": {
+          "title": "MAW bağlantısı",
+          "description": "Yayın ve atıf verilerinin alındığı MAW hizmetinin adresi ve API anahtarı.",
+          "baseUrl": "Hizmet adresi",
+          "baseUrlHint": "https:// ile başlayan adres.",
+          "apiKey": "API anahtarı",
+          "removeApiKey": "Kayıtlı API anahtarını sil",
+          "test": "Bağlantıyı sına",
+          "testHint": "Sınama, formdaki değerlerle yapılır; API anahtarı alanı boşsa kayıtlı anahtar kullanılır.",
+          "testOk": "Bağlantı başarılı: durum {status}, şema sürümü {schema} ({ms} ms).",
+          "testFailed": "Bağlantı kurulamadı: {reason}",
+          "codes": {
+            "ok": "Bağlantı başarılı.",
+            "maw_unreachable": "MAW hizmetine ulaşılamadı.",
+            "maw_unauthorized": "MAW, API anahtarını kabul etmedi.",
+            "maw_error": "MAW bir hata yanıtı döndürdü.",
+            "maw_schema_unsupported": "MAW'ın şema sürümü bu sürümce desteklenmiyor.",
+            "invalid_settings": "Ayarlar eksik ya da geçersiz."
+          }
+        },
+        "general": {
+          "title": "Genel",
+          "description": "Genel site adresi, oturum süresi ve iki aşamalı doğrulama politikası.",
+          "publicBaseUrl": "Genel site adresi",
+          "publicBaseUrlHint": "Bağlantılarda ve e-postalarda kullanılan kök adres, örneğin https://arastirma.example.edu.tr",
+          "useSiteUrl": "Site adresini kullan ({url})",
+          "sessionIdle": "Oturum zaman aşımı (dakika)",
+          "sessionIdleHint": "İşlem yapılmayan oturumlar bu süreden sonra kapanır; 15 ile 1440 dakika arasında.",
+          "mfaPolicy": "İki aşamalı doğrulama politikası",
+          "mfaPolicies": {
+            "privileged": "Yalnız ayrıcalıklı yetkilere sahip hesaplar için zorunlu (varsayılan)",
+            "all": "Tüm hesaplar için zorunlu"
+          },
+          "mfaPolicyHint": "Ayrıcalıklı yetkiler için iki aşamalı doğrulama her durumda zorunludur ve kapatılamaz.",
+          "mfaAllWarning": "Bu seçenekle iki aşamalı doğrulaması olmayan her hesap, sonraki oturumunda kurulum yapmaya yönlendirilir."
+        }
+      },
+      "pack": {
+        "title": "Ayar paketi",
+        "description": "Altyapı ve uygulama ayarlarını başka bir kuruluma taşımak ya da arşivlemek için bir paket olarak indirin. Gizli değerler (SMTP parolası, MAW API anahtarı, uzak kopya erişim bilgileri) pakete hiçbir zaman yazılmaz.",
+        "export": "Paketi indir",
+        "importLabel": "Paket dosyası (.rdlpack)",
+        "importHint": "İçe aktarma hiçbir şeyi kaydetmez: paket incelenir ve değerler formlara yüklenir. Altyapı ayarları önizleme ve uygulamadan, uygulama ayarları her bölümde ayrıca kaydetmeden geçer; kayıtlı gizli değerler değişmez.",
+        "analyzing": "Paket inceleniyor…",
+        "fileInvalid": "Dosya okunamadı ya da bir ayar paketi değil.",
+        "analysisTitle": "Paket incelemesi",
+        "checksumValid": "Sağlama toplamı doğrulandı.",
+        "checksumInvalid": "Sağlama toplamı tutmuyor; paket değiştirilmiş olabilir.",
+        "formatUnsupported": "Paket biçimi bu sürümce desteklenmiyor.",
+        "warningsTitle": "Uyarılar",
+        "infrastructure": "Altyapı: {summary}",
+        "application": "Uygulama: {summary}",
+        "noInfrastructure": "Pakette altyapı ayarı yok.",
+        "secretsExcluded": "Pakette yer almayan gizli değerler: {list}. Bunları hedef kurulumda ayrıca girin.",
+        "secretNames": {
+          "mailPassword": "SMTP parolası",
+          "mawApiKey": "MAW API anahtarı",
+          "offsiteCredentials": "uzak kopya erişim bilgileri"
+        },
+        "load": "Formlara yükle",
+        "loaded": "Değerler formlara yüklendi. Altyapı ayarlarını önizleyip uygulayın; uygulama ayarlarını her bölümde ayrıca kaydedin. Kayıtlı gizli değerler değişmedi.",
+        "discard": "Vazgeç"
+      }
+    },
+    "certificates": {
+      "title": "Sertifika",
+      "description": "TLS yöntemi, adreslere göre sunulan sertifikaların canlı durumu, kurumsal sertifikanın yüklenmesi ve geçerlilik süresi uyarıları.",
+      "checkNow": "Şimdi denetle",
+      "checkingTitle": "Sertifikalar denetleniyor…",
+      "checkingBody": "Sunucu ajanı her adres için TLS bağlantısı kurup sunulan sertifikayı ve zinciri doğruluyor.",
+      "checkDone": "Denetim tamamlandı: {time}",
+      "stuckTitle": "Sertifika yenilenmiyor",
+      "stuckBody": "Otomatik (ACME) yöntemde sunulan sertifika süresi dolmaya yaklaştığı hâlde yenilenmiyor. Alan adının DNS kaydının bu sunucuyu gösterdiğini ve 80 ile 443 numaralı bağlantı noktalarının internetten erişilebilir olduğunu denetleyiniz; Caddy servis logu ayrıntı verir.",
+      "daysLeft": "{days, plural, one {# gün kaldı} other {# gün kaldı}}",
+      "daysUnknown": "Süre bilinmiyor",
+      "expired": "Süresi dolmuş",
+      "cert": {
+        "subject": "Konu",
+        "issuer": "Düzenleyen",
+        "notBefore": "Geçerlilik başlangıcı",
+        "notAfter": "Geçerlilik sonu",
+        "sans": "Kapsanan adlar (SAN)",
+        "key": "Anahtar",
+        "keyValue": "{type}, {bits} bit",
+        "chainLength": "Zincirdeki sertifika sayısı",
+        "selfSigned": "Kendinden imzalı",
+        "serial": "Seri numarası",
+        "fingerprint": "Parmak izi (SHA-256)"
+      },
+      "settings": {
+        "title": "Geçerli yapılandırma",
+        "description": "Etkin yapılandırma sürümündeki TLS yöntemi ve sertifikanın kapsaması gereken adresler.",
+        "mode": "TLS yöntemi",
+        "domain": "Alan adı",
+        "noDomain": "Tanımlı değil (yalnızca IP adresi)",
+        "additionalDomains": "Ek alan adları",
+        "ipAccess": "IP adresinden erişim",
+        "acmeCa": "Sertifika yetkilisi",
+        "caRoot": "Kurumsal kök sertifika",
+        "caRootSet": "Tanımlı",
+        "caRootNotSet": "Tanımlı değil (genel kök sertifikalar)",
+        "version": "Yapılandırma sürümü",
+        "lastCheck": "Son denetim",
+        "neverChecked": "Henüz denetlenmedi",
+        "shortest": "En kısa kalan süre",
+        "thresholds": "Sertifikanın kalan süresi {list} gün eşiklerine ulaştığında sistem yöneticilerine bildirim gönderilir; denetim her gün kendiliğinden yapılır.",
+        "modeNote": "Otomatik sertifika (ACME), yerel sertifika yetkilisi ve önde sonlandırılan TLS arasındaki geçiş Yapılandırma sayfasından yapılır; kurumsal sertifika ise aşağıda yüklenir.",
+        "configLink": "Yapılandırma sayfasına gidiniz"
+      },
+      "targets": {
+        "title": "Adreslere göre durum",
+        "description": "Sunucu ajanının her adres için kurduğu TLS bağlantısında sunulan sertifika ve zincir doğrulaması.",
+        "unavailable": "Sunucu ajanına ulaşılamadığı için canlı durum gösterilemiyor.",
+        "none": "Denetlenecek adres yok.",
+        "kinds": {
+          "domain": "Ana alan adı",
+          "additional": "Ek alan adı",
+          "ip": "IP adresi"
+        },
+        "reachable": "Bağlantı kuruldu",
+        "unreachable": "Bağlantı kurulamadı",
+        "chain": "Zincir",
+        "chainOk": "Doğrulandı",
+        "chainFailed": "Doğrulanamadı",
+        "chainFailedHint": "Ziyaretçilerin tarayıcıları bu sertifikaya güvenmeyebilir. Ara sertifikaların zincirde yer aldığını ya da kurumsal kök sertifikanın tanımlı olduğunu denetleyiniz.",
+        "name": "Ad eşleşmesi",
+        "nameOk": "Eşleşiyor",
+        "nameFailed": "Eşleşmiyor",
+        "nameFailedHint": "Sertifika bu adresi kapsamıyor; tarayıcılar güvenlik uyarısı gösterir.",
+        "chainDetails": "{count, plural, =0 {Doğrulama ayrıntısı} one {Zincir (# sertifika)} other {Zincir (# sertifika)}}",
+        "issuedBy": "Düzenleyen: {issuer}",
+        "validUntil": "geçerlilik sonu {time}"
+      },
+      "installed": {
+        "title": "Yüklü kurumsal sertifika",
+        "description": "Sunucuda kayıtlı, kurumsal yöntemle kullanılan sertifika. Özel anahtar sunucudan çıkmaz ve hiçbir yerde gösterilmez."
+      },
+      "upload": {
+        "title": "Kurumsal sertifika yükleme",
+        "description": "Kurumunuzun sertifika yetkilisinden aldığınız sertifika zincirini ve özel anahtarı yükleyiniz. Sertifika önce sunucuda doğrulanır, ardından bir yapılandırma sürümü olarak uygulanır.",
+        "flowTitle": "Nasıl işler?",
+        "flowValidate": "Sunucu ajanı zinciri, anahtar eşleşmesini, geçerlilik süresini ve alan adlarının kapsanmasını denetler; geçerli sertifika sunucuda hazırlanır.",
+        "flowPreview": "Uygulamadan önce değişecek dosyalar ve yeniden oluşturulacak servisler önizlenir.",
+        "flowApply": "Yazılı gerekçeyle uygulanır; Caddy yeni sertifikayla yeniden başlatılır ve sağlık kapısından geçer.",
+        "flowRollback": "Sağlık kapısı başarısız olursa önceki yapılandırmaya ve önceki sertifikaya otomatik olarak dönülür.",
+        "agentRequired": "Sertifika yüklemek için sunucu ajanının bağlı olması gerekir.",
+        "noDomain": "Kurumsal sertifika bir alan adı gerektirir. Önce Yapılandırma sayfasında alan adını tanımlayınız; sertifikanın bu alan adını ve ek alan adlarını kapsaması gerekir.",
+        "configLink": "Yapılandırma sayfasına gidiniz",
+        "certLabel": "Sertifika zinciri (PEM)",
+        "certHint": "Önce sunucu sertifikası, ardından ara sertifikalar. Kök sertifikayı buraya eklemeyiniz.",
+        "certFile": "Dosyadan oku",
+        "keyLabel": "Özel anahtar (PEM)",
+        "keyHint": "Parolasız PEM biçiminde olmalıdır. Anahtar yalnızca sunucuya iletilir, doğrulamadan sonra bu formdan silinir ve bir daha gösterilmez.",
+        "keyFile": "Dosyadan oku",
+        "caLabel": "Kurumsal kök sertifika (CA, isteğe bağlı)",
+        "caHint": "Sertifikanız genel olarak güvenilen bir yetkiliden değil de kurumunuzun kendi sertifika yetkilisinden alındıysa kök sertifikayı ekleyiniz; zincir bu kök sertifikayla doğrulanır.",
+        "caFile": "Dosyadan oku",
+        "fileError": "Dosya okunamadı ya da çok büyük.",
+        "fieldProblems": {
+          "required": "Bu alan zorunludur.",
+          "no_certificate": "Metin bir PEM sertifikası (-----BEGIN CERTIFICATE-----) içermiyor.",
+          "no_private_key": "Metin bir PEM özel anahtarı (-----BEGIN … PRIVATE KEY-----) içermiyor.",
+          "private_key_in_certificate": "Bu alanda bir özel anahtar var. Özel anahtarı yalnızca kendi alanına giriniz; sertifika alanları yalnızca sertifika içermelidir."
+        },
+        "validate": "Doğrula ve sunucuda hazırla",
+        "validating": "Sertifika sunucuda doğrulanıyor…",
+        "blocksFound": "Bulunan PEM blokları: {list}",
+        "preview": "Uygulamayı önizle",
+        "previewTitle": "Kurumsal sertifikanın uygulanması — yapılandırma sürümü {version}",
+        "previewDescription": "Aşağıdaki dosyalar yazılacak ve listelenen servisler yeniden oluşturulacak. Henüz hiçbir değişiklik yapılmadı.",
+        "apply": "Uygula",
+        "applyNote": "Uygulama bir iş olarak çalışır: dosyalar yazılır, Caddy yeniden oluşturulur ve sağlık kapısı denetlenir. Başarısız olursa önceki yapılandırma ve önceki sertifika otomatik olarak geri yüklenir.",
+        "keyDiffNote": "Özel anahtar dosyasının içeriği güvenlik nedeniyle karşılaştırmada gösterilmez.",
+        "resultTitle": "Doğrulama sonucu",
+        "okTitle": "Sertifika geçerli ve sunucuda hazırlandı",
+        "okBody": "Sertifikayı etkinleştirmek için uygulamayı önizleyip yazılı gerekçeyle uygulayınız. Özel anahtar bu formdan silindi.",
+        "failedTitle": "Sertifika kullanılamaz",
+        "failedBody": "Aşağıdaki sorunları gideriniz ve sertifika ile özel anahtarı yeniden yükleyiniz. Özel anahtar bu formdan silindi.",
+        "problemsTitle": "Sorunlar",
+        "warningsTitle": "Uyarılar",
+        "certTitle": "Yüklenen sertifika",
+        "domains": "Kapsanması gereken adresler:"
+      },
+      "problems": {
+        "cert_missing": "Sertifika zinciri boş ya da okunabilir bir sertifika içermiyor.",
+        "cert_invalid": "Sertifika çözümlenemedi; PEM biçiminde (-----BEGIN CERTIFICATE-----) olduğunu denetleyiniz.",
+        "key_missing": "Özel anahtar girilmedi.",
+        "key_invalid": "Özel anahtar çözümlenemedi; PEM biçiminde olduğunu denetleyiniz.",
+        "key_encrypted": "Özel anahtar bir parolayla korunuyor. Anahtarın parolasız bir kopyasını yükleyiniz; anahtar sunucudan hiçbir zaman çıkmaz.",
+        "key_mismatch": "Özel anahtar, sertifikanın açık anahtarıyla eşleşmiyor.",
+        "key_weak": "Anahtar yeterince güçlü değil; RSA anahtarları en az 2048 bit olmalıdır.",
+        "key_unsupported": "Anahtar türü desteklenmiyor (desteklenenler: ECDSA, RSA, Ed25519).",
+        "chain_order": "Zincirdeki sertifikalar doğru sırada değil: önce sunucu sertifikası, ardından ara sertifikalar gelmelidir.",
+        "cert_expired": "Sertifikanın geçerlilik süresi dolmuş.",
+        "cert_not_yet_valid": "Sertifikanın geçerlilik süresi henüz başlamadı.",
+        "san_mismatch": "Sertifika, bu kurulumun alan adlarının tümünü kapsamıyor (kapsanan adlar, SAN).",
+        "not_server_cert": "Sertifika sunucu kimlik doğrulaması için düzenlenmemiş (TLS sunucu kullanımı yok ya da bir yetkili sertifikası).",
+        "ca_root_invalid": "Kök sertifika çözümlenemedi ya da bir sertifika yetkilisi sertifikası değil.",
+        "too_large": "Yüklenen metin izin verilen boyutu aşıyor."
+      },
+      "warnings": {
+        "chain_untrusted": "Zincir ne genel kök sertifikalarla ne de verilen kök sertifikayla doğrulanabildi. Bu durumda uygulamadaki sağlık kapısı başarısız olur ve önceki sertifikaya dönülür; kurumunuzun kök sertifikasını da ekleyiniz.",
+        "expires_soon": "Sertifikanın kalan geçerlilik süresi 30 günden kısa; kısa süre içinde yenisini yüklemeniz gerekecek.",
+        "self_signed": "Sertifika kendinden imzalı; kök sertifika tarayıcılara tanıtılmadıkça ziyaretçiler güvenlik uyarısı görür."
+      },
+      "unknownFinding": "Tanımlanmamış bulgu: {code}"
+    },
+    "secrets": {
+      "title": "Sırlar",
+      "description": "Parolaların ve anahtarların ne zaman ve kim tarafından yenilendiği, açık yenileme işleri ve onay bekleyen talepler.",
+      "intro": "Sırların değerleri hiçbir zaman gösterilmez; yeni değerler yalnızca yazılabilir. Her yenileme yazılı gerekçeyle denetim kaydına işlenir.",
+      "savedTitle": "{secret} kaydedildi",
+      "savedBody": "Yeni değer hemen etkin oldu ve denetim kaydına işlendi.",
+      "unavailableTitle": "Panel kısa süreliğine yanıt vermiyor",
+      "unavailableBody": "Veritabanı parolasının yenilenmesi sırasında API bir kez yeniden başlar (yaklaşık bir dakika). Sayfa kendiliğinden yeniden denemeyi sürdürüyor.",
+      "configured": "Tanımlı",
+      "notConfigured": "Tanımlı değil",
+      "fourEyes": "Dört göz onayı",
+      "lastRotated": "Son yenileme",
+      "by": "{name} tarafından",
+      "neverRotated": "Kurulumdan bu yana yenilenmedi",
+      "method": "Yenileme yöntemi",
+      "methods": {
+        "job": "Sunucu ajanı işi",
+        "settings": "Uygulama ayarlarına kayıt (hemen etkin)"
+      },
+      "keyId": "Anahtar kimliği",
+      "lastJob": "Son iş",
+      "pendingBody": "{name} tarafından {time} tarihinde talep edildi; {expires} tarihine kadar onaylanmazsa süresi dolar.",
+      "openTitle": "Yenileme sürüyor",
+      "openSince": "Talep tarihi: {time}",
+      "configLink": "Yapılandırma sayfasına gidiniz",
+      "blocked": {
+        "pending": "Bu sır için onay bekleyen bir talep var.",
+        "open": "Bu sır için sırada olan ya da çalışan bir iş var.",
+        "agent": "Bu yenileme sunucu ajanı gerektirir; ajan bağlı değil."
+      },
+      "kinds": {
+        "smtp": {
+          "title": "SMTP parolası",
+          "description": "Sistem e-postalarını gönderen SMTP sunucusundaki hesabın parolası.",
+          "action": "Parolayı yenile",
+          "dialogTitle": "SMTP parolasının yenilenmesi"
+        },
+        "maw": {
+          "title": "MAW API anahtarı",
+          "description": "Eser verilerinin alındığı MAW hizmetine erişim anahtarı.",
+          "action": "Anahtarı yenile",
+          "dialogTitle": "MAW API anahtarının yenilenmesi"
+        },
+        "db": {
+          "title": "Veritabanı parolası",
+          "description": "Uygulamanın PostgreSQL veritabanına bağlandığı hesabın parolası.",
+          "action": "Parolayı yenile",
+          "dialogTitle": "Veritabanı parolasının yenilenmesi"
+        },
+        "agent": {
+          "title": "Sunucu ajanı anahtarı",
+          "description": "Panelin sunucu ajanına gönderdiği istekleri imzalayan anahtar.",
+          "action": "Anahtarı yenile",
+          "dialogTitle": "Sunucu ajanı anahtarının yenilenmesi"
+        },
+        "kek": {
+          "title": "Anahtar şifreleme anahtarı (KEK)",
+          "description": "Veritabanında saklanan gizli değerleri (parolalar, iki aşamalı doğrulama anahtarları, kişisel veri anahtarları) mühürleyen üst düzey anahtar.",
+          "action": "Yenileme talebi oluştur",
+          "dialogTitle": "Anahtar şifreleme anahtarının (KEK) yenilenmesi"
+        }
+      },
+      "rotate": {
+        "save": "Yeni değeri kaydet",
+        "start": "Yenilemeyi başlat",
+        "writeOnly": "Yeni değer yalnızca sunucuya iletilir; kaydedildikten sonra hiçbir yerde gösterilmez.",
+        "newValueHint": "Değeri hizmet sağlayıcısında değiştirdikten sonra buraya giriniz.",
+        "testTitle": "Kaydetmeden önce sınayınız",
+        "testHint": "Sınama yeni değerle yapılır; kayıtlı değer değişmez.",
+        "flowTitle": "Ne olacak?",
+        "smtp": {
+          "description": "Yeni SMTP parolası kaydedilir; sunucu, bağlantı noktası, güvenlik, kullanıcı adı ve gönderen adresi değişmez.",
+          "effect": "Kayıttan sonra gönderilen ilk e-postadan itibaren yeni parola kullanılır.",
+          "incomplete": "E-posta ayarları eksik; parolayı yenilemeden önce SMTP ayarlarını tamamlayınız.",
+          "current": "Sunucu: {host} · kullanıcı adı: {username}",
+          "newValue": "Yeni SMTP parolası"
+        },
+        "maw": {
+          "description": "Yeni MAW API anahtarı kaydedilir; hizmet adresi değişmez.",
+          "effect": "Kayıttan sonraki ilk eser güncellemesinden itibaren yeni anahtar kullanılır.",
+          "incomplete": "MAW ayarları eksik; anahtarı yenilemeden önce hizmet adresini tanımlayınız.",
+          "current": "Hizmet adresi: {url}",
+          "newValue": "Yeni MAW API anahtarı"
+        },
+        "db": {
+          "description": "Sunucu ajanı yeni bir veritabanı parolası üretir ve API'yi bu parolaya geçirir.",
+          "flowNew": "Yeni parola sunucuda üretilir; hiçbir yerde gösterilmez.",
+          "flowRestart": "API ve yedekleme servisi yeni parolayla bir kez yeniden başlatılır (yaklaşık bir dakika).",
+          "flowRevert": "API yeni parolayla bağlanamazsa önceki parolaya otomatik olarak dönülür.",
+          "flowOld": "Başarılı geçişten sonra önceki parola geçersiz kılınır.",
+          "during": "API yeniden başlarken panel yaklaşık bir dakika yanıt vermeyebilir; sayfa kendiliğinden yeniden bağlanır. Bu sırada sitenin herkese açık bölümleri de kısa süre etkilenebilir."
+        },
+        "agent": {
+          "description": "Panelin sunucu ajanıyla haberleşmesini imzalayan anahtar yenilenir.",
+          "flowNew": "Sunucu ajanı yeni bir anahtar üretir ve API'ye iletir.",
+          "flowOverlap": "Geçiş süresince eski ve yeni anahtar birlikte kabul edilir; işlemlerde kesinti olmaz.",
+          "flowRetire": "API yeni anahtara geçtikten sonra eski anahtar geçersiz kılınır."
+        },
+        "kek": {
+          "description": "Yeni bir anahtar şifreleme anahtarı (KEK) üretilir ve veritabanındaki tüm gizli değerler bu anahtarla yeniden mühürlenir.",
+          "submit": "Yenileme talebi oluştur",
+          "flowBackup": "Son 26 saat içinde alınmış geçerli bir yedek bulunmalıdır; yoksa iş başlamadan durdurulur.",
+          "flowReseal": "Tüm gizli değerler yeni anahtarla yeniden mühürlenir; site bu sırada çalışmayı sürdürür.",
+          "flowErased": "Kişisel verileri silinmiş kişilerin verileri okunamaz kalır; yenileme bu verileri geri getirmez.",
+          "flowHistory": "Önceki anahtar KEK geçmişinde mühürlü olarak saklanır; böylece daha önce alınmış yedekler geri yüklenebilir.",
+          "flowLinks": "Önceki anahtarla imzalanmış e-posta bağlantıları {days} gün daha geçerli kalır.",
+          "flowApproval": "Dört göz onayı açıksa talep, ikinci bir yöneticinin 24 saat içindeki onayıyla başlar.",
+          "confirmHint": "Büyük ya da küçük harf kabul edilir; ifade üç dilden herhangi birinde yazılabilir."
+        }
+      },
+      "kek": {
+        "title": "Anahtar şifreleme anahtarı (KEK) ayrıntıları",
+        "description": "Etkin ve hazırlanan anahtarlar, emekliye ayrılan anahtarlar ve gizli değerlerin amaçlara göre dağılımı.",
+        "currentKid": "Etkin anahtar",
+        "sealingKid": "Yeni değerleri mühürleyen anahtar",
+        "nextKid": "Hazırlanan sonraki anahtar",
+        "noNextKid": "Yok",
+        "macGrace": "Eski imzalar için geçiş süresi",
+        "macGraceValue": "{days, plural, one {# gün} other {# gün}}",
+        "resealing": "Yeni değerler yeni anahtarla mühürleniyor; yeniden mühürleme tamamlanınca etkin anahtar da değişir.",
+        "valuesTitle": "Mühürlü değerler",
+        "valuesNone": "Mühürlü değer yok.",
+        "valuesHint": "\"Önceki anahtarla\" sütunundaki değerler okunabilir durumdadır ve bir sonraki yenilemede yeni anahtara taşınır. Silinmiş değerler, kişisel verileri silinmiş kişilere aittir ve hiçbir anahtarla okunamaz.",
+        "colPurpose": "Amaç",
+        "colTotal": "Toplam",
+        "colCurrent": "Etkin anahtarla",
+        "colOther": "Önceki anahtarla",
+        "colShredded": "Silinmiş",
+        "retiredTitle": "Emekliye ayrılan anahtarlar",
+        "retiredNone": "Emekliye ayrılan anahtar yok.",
+        "retiredAt": "emekliye ayrıldı: {time}",
+        "retiredHint": "Emekliye ayrılan anahtarlar yalnızca eski yedeklerin geri yüklenmesi için mühürlü olarak saklanır."
+      },
+      "purposes": {
+        "app-setting-mail": "Uygulama ayarları: e-posta (SMTP parolası)",
+        "app-setting-maw": "Uygulama ayarları: MAW API anahtarı",
+        "setup-draft": "Kurulum sihirbazı taslakları",
+        "ops-offsite": "Uzak kopya hedefinin erişim bilgileri",
+        "mfa-secret": "İki aşamalı doğrulama anahtarları",
+        "person-data-key": "Kişisel veri anahtarları",
+        "support-tracking-token": "Destek talebi izleme belirteçleri",
+        "erasure-ledger": "KVKK silme defteri"
+      }
+    },
+    "hardening": {
+      "title": "Sertleştirme",
+      "description": "Kurulumun güvenlik yapılandırmasının düzenli denetimi: dosya izinleri, ağ, konteynerler, sertifikalar, yedekler, anahtarlar ve erişim politikaları.",
+      "intro": "Sertleştirme denetimi her gün kendiliğinden çalışır; buradan istediğiniz an da başlatabilirsiniz. Denetim hiçbir ayarı değiştirmez, yalnız saklama süresini aşmış anahtar ve parola kopyalarını temizler. Her kontrol için ne yapmanız gerektiği açıklanır; teknik ayrıntılar İngilizcedir.",
+      "summaryTitle": "Denetim özeti",
+      "lastRun": "Son denetim: {time} ({origin})",
+      "neverRun": "Henüz denetim yapılmadı.",
+      "neverRunBody": "İlk denetimi başlatın; sonuçlar birkaç saniye içinde burada görünür.",
+      "countsLabel": "Kontrollerin sonuçlara göre dağılımı",
+      "newFailuresTitle": "{count, plural, one {Son denetimde # yeni başarısız kontrol} other {Son denetimde # yeni başarısız kontrol}}",
+      "newBadge": "Yeni",
+      "agentJob": "Sunucu ajanı işi: {id}",
+      "run": "Denetimi başlat",
+      "runHint": "Denetim sunucu ajanında çalışır ve genellikle bir dakikadan kısa sürer.",
+      "runTitle": "Sertleştirme denetimi başlatılsın mı?",
+      "runDescription": "Kurulumun güvenlik yapılandırması baştan sona denetlenir.",
+      "runPointReadOnly": "Hiçbir ayar ya da servis değiştirilmez.",
+      "runPointPrune": "Saklama süresini aşmış anahtar ve parola kopyaları temizlenir.",
+      "runPointNotify": "Yeni başarısız kontroller sistem yöneticilerine bildirilir.",
+      "runningTitle": "Denetim sürüyor",
+      "runningBody": "Sonuçlar denetim bitince bu sayfada kendiliğinden güncellenir.",
+      "finishedTitle": "Denetim tamamlandı",
+      "finishedBody": "Güncel sonuçlar aşağıdadır.",
+      "hostFactsTitle": "Sunucu bilgileri güncel değil",
+      "hostFactsMissing": "SSH, güvenlik duvarı, dinlenen bağlantı noktaları ve sistem saati kontrolleri için sunucu bilgileri henüz toplanmadı.",
+      "hostFactsStale": "SSH, güvenlik duvarı, dinlenen bağlantı noktaları ve sistem saati kontrollerinin dayandığı sunucu bilgileri {time} tarihinde toplandı.",
+      "hostFactsBody": "Sunucu ajanı bu bilgileri konteyner içinden göremez. Güncellemek için sunucuda yönetici yetkisiyle şu komutu çalıştırın:",
+      "checksTitle": "Kontroller",
+      "checksDescription": "Başarısız kontroller önce, ardından uyarılar, atlananlar ve başarılı olanlar gösterilir.",
+      "checksEmpty": "Son denetimde kontrol sonucu yok.",
+      "skippedHostFacts": "Bu kontrol için sunucuda sudo ultra audit komutunun toplayacağı bilgiler gerekir.",
+      "technical": "Teknik ayrıntı (İngilizce)",
+      "technicalSummary": "Özet",
+      "technicalRemediation": "Öneri",
+      "technicalFacts": "Bulgular",
+      "technicalSource": "Kontrol kodu ve kaynağı",
+      "source": {
+        "agent": "sunucu ajanı",
+        "api": "uygulama"
+      },
+      "status": {
+        "fail": "Başarısız",
+        "warn": "Uyarı",
+        "skip": "Atlandı",
+        "pass": "Başarılı"
+      },
+      "origin": {
+        "user": "panelden başlatıldı",
+        "schedule": "günlük denetim",
+        "cli": "sunucu komut satırı"
+      },
+      "ack": {
+        "action": "Sunucu dışı kopyayı onayla",
+        "title": "KEK'in sunucu dışında saklandığını onaylayın",
+        "description": "Bu onayla, anahtar şifreleme anahtarının (KEK) ve geçmişinin bir kopyasının sunucu dışında güvenli biçimde saklandığını beyan etmiş olursunuz.",
+        "pointFiles": "Kopyalanan dosyalar:",
+        "pointWhere": "Kopya bir parola kasasında ya da mühürlü bir zarfta, sunucuya erişimi olmayan bir yerde saklanmalıdır. Bu kopya olmadan sunucunun kaybı tüm yedekleri okunamaz kılar.",
+        "pointRotation": "Onay geçerli KEK'e bağlıdır; KEK yenilendiğinde yeni kopya için onay yeniden istenir. Onay, adınızla denetim kaydına yazılır.",
+        "noteLabel": "Not (isteğe bağlı)",
+        "noteHint": "Örneğin kopyanın nerede ve kimin sorumluluğunda saklandığı; en fazla 1000 karakter.",
+        "noteTooLong": "Not en fazla 1000 karakter olabilir.",
+        "confirm": "Onaylıyorum",
+        "acknowledged": "{name} tarafından {time} tarihinde onaylandı.",
+        "listTitle": "Yönetici onayları"
+      },
+      "leftovers": {
+        "title": "Kalıntılar",
+        "description": "Sunucu ajanının gördüğü, saklama süresini aşmış anahtar kopyaları ve parola anlık görüntüleri (yalnız dosya yolları). Bunlar denetim sırasında kendiliğinden temizlenir.",
+        "keyCopies": "Anahtar kopyaları",
+        "secretSnapshots": "Parola anlık görüntüleri",
+        "none": "Yok.",
+        "pruneTitle": "Son temizlik (teknik ayrıntı)"
+      },
+      "breakGlass": {
+        "title": "Acil durum işlemleri",
+        "description": "Panel dışında, sunucunun komut satırından (acil durum yolu) yapılan işlemler. Her biri sistem yöneticilerine bildirilir ve denetim kaydına yazılır.",
+        "empty": "Kayıtlı acil durum işlemi yok.",
+        "colTime": "Zaman",
+        "colKind": "İşlem",
+        "colTarget": "Etkilenen hesap",
+        "colActor": "Komutu çalıştıran",
+        "colJob": "İş kimliği",
+        "colReason": "Gerekçe",
+        "notified": "Bildirim: {time}",
+        "kind": {
+          "MFA_RESET": "İki aşamalı doğrulama sıfırlandı"
+        }
+      },
+      "history": {
+        "title": "Denetim geçmişi",
+        "description": "Son 30 denetimin sonuçları.",
+        "empty": "Henüz kayıtlı denetim yok.",
+        "colDate": "Tarih",
+        "colOrigin": "Başlatılma biçimi",
+        "colFail": "Başarısız",
+        "colWarn": "Uyarı",
+        "colSkip": "Atlandı",
+        "colPass": "Başarılı",
+        "colNewFailures": "Yeni başarısız kontroller"
+      },
+      "category": {
+        "access": "Erişim ve yetkiler",
+        "keys": "Anahtarlar",
+        "backup": "Yedekleme",
+        "tls": "TLS ve HTTPS",
+        "network": "Ağ",
+        "containers": "Konteynerler",
+        "images": "İmajlar",
+        "files": "Dosyalar",
+        "host": "Sunucu",
+        "agent": "Sunucu ajanı",
+        "leftovers": "Kalıntılar"
+      },
+      "check": {
+        "secrets_permissions": {
+          "title": "Gizli dosyaların izinleri",
+          "fix": "secrets dizinindeki dosyaların izinlerini 0600, dizinlerin izinlerini 0700 yapın ve sahiplerini root olarak ayarlayın (ör. sudo chmod 0600 …, sudo chown root:root …); ardından denetimi yeniden çalıştırın."
+        },
+        "published_ports": {
+          "title": "Dışarıya açılan bağlantı noktaları",
+          "fix": "Yalnız caddy servisi 80 ve 443 numaralı bağlantı noktalarını yayımlamalıdır. Diğer servislerin compose tanımlarındaki ports girdilerini kaldırın ya da yalnız 127.0.0.1 adresine bağlayın; ardından yapılandırmayı panelden yeniden uygulayın."
+        },
+        "host_ports": {
+          "title": "Sunucuda dinlenen bağlantı noktaları",
+          "fix": "Sunucu yalnız 80, 443 ve SSH bağlantı noktalarında dinlemelidir. Beklenmeyen dinleyicileri (ss -tlnp ile görülebilir) sunan hizmetleri durdurun ya da güvenlik duvarıyla kapatın. Bu kontrol, sunucuda sudo ultra audit ile toplanan bilgilere dayanır."
+        },
+        "socket_proxy_policy": {
+          "title": "Docker soket aracısı politikası",
+          "fix": "Docker soket aracısının (socket-proxy) izin listesi sürüm şablonundan farklı. Elle yapılan değişiklikleri geri alın ve yapılandırmayı panelden yeniden uygulayarak şablondaki politikayı geri getirin."
+        },
+        "container_hardening": {
+          "title": "Konteyner sertleştirmesi",
+          "fix": "Konteynerler salt okunur dosya sistemiyle, tüm Linux yetenekleri (capabilities) kaldırılmış, no-new-privileges seçeneği açık ve mümkün olduğunca root olmayan bir kullanıcıyla çalışmalıdır. Compose tanımlarındaki elle yapılmış değişiklikleri geri alın ve yapılandırmayı yeniden uygulayın."
+        },
+        "image_pins": {
+          "title": "İmajların sabitlenmesi ve imzası",
+          "fix": "Tüm imajlar özet değerleriyle (sha256 digest) sabitlenmeli ve imzalı sürüm bildirimi doğrulanmış olmalıdır. Etiketle (ör. :latest) çalışan servisleri Güncellemeler sayfasından resmî bir sürüme geçirin; imzası doğrulanamayan bir sürümü kurmayın."
+        },
+        "tls": {
+          "title": "TLS sertifikası",
+          "fix": "Sertifikanın kalan geçerlilik süresi kısa ya da sertifika geçersiz. Otomatik (ACME) yöntemde alan adının bu sunucuyu gösterdiğini ve 80/443 bağlantı noktalarının erişilebilir olduğunu denetleyin; kurumun kendi sertifikası kullanılıyorsa yenisini Sertifika sayfasından yükleyin."
+        },
+        "hsts": {
+          "title": "HSTS üst bilgisi",
+          "fix": "Site yanıtlarında Strict-Transport-Security üst bilgisi yok ya da süresi kısa. Yapılandırmayı panelden yeniden uygulayarak Caddy yapılandırmasını sürüm şablonuna döndürün."
+        },
+        "backup_fresh": {
+          "title": "Son yedeğin yaşı",
+          "fix": "Son başarılı yedek 26 saatten eski (48 saati aşarsa başarısız sayılır). Yedekler sayfasından yedek alın ve zamanlanmış yedeklemenin neden çalışmadığını iş merkezindeki başarısız işlerden inceleyin."
+        },
+        "restore_drill": {
+          "title": "Geri yükleme tatbikatı",
+          "fix": "Son 91 gün içinde başarılı bir geri yükleme tatbikatı yapılmadı. Yedekler sayfasında bir yedek için tatbikat başlatın ya da otomatik tatbikat zamanlamasını açın."
+        },
+        "kek_history": {
+          "title": "KEK geçmişi",
+          "fix": "Anahtar şifreleme anahtarının (KEK) geçmiş dosyası okunamıyor, geçerli KEK ile mühürlenmemiş ya da yarım kalmış bir yenilemeden hazırlanmış bir sonraki KEK kalmış. Sırlar sayfasındaki KEK durumunu inceleyin; yarım kalan yenilemeyi tamamlayın ya da destek alın."
+        },
+        "kept_volumes": {
+          "title": "Saklanan eski veri hacimleri",
+          "fix": "Geri yükleme ya da güncelleme öncesinde güvence olarak saklanan veri hacimlerinden (Docker volume) 7 günden eski olanlar var. Artık gerekmediklerinden emin olduktan sonra bunları sunucuda docker volume rm komutuyla, hacmin adını vererek kaldırın."
+        },
+        "snapshot_leftovers": {
+          "title": "Anahtar ve parola kopyaları",
+          "fix": "Saklama süresini aşmış anahtar kopyaları ya da parola anlık görüntüleri var. Bunlar bir sonraki denetimde kendiliğinden temizlenir; kalmaya devam ederlerse dosya izinlerini ve sunucu ajanının loglarını inceleyin."
+        },
+        "clock": {
+          "title": "Sistem saati",
+          "fix": "Sunucu saati sürüm sitesine göre sapmış (5 saniyeden fazlası uyarı, 60 saniyeden fazlası başarısız sayılır). NTP eşitlemesini açın (ör. sudo timedatectl set-ntp true) ve chrony ya da systemd-timesyncd hizmetinin çalıştığını denetleyin."
+        },
+        "disk": {
+          "title": "Diskteki boş alan",
+          "fix": "Diskteki boş alan yüzde 20'nin altında (yüzde 10'un altı başarısız sayılır). Eski yedekleri ve saklanan veri hacimlerini gözden geçirin, kullanılmayan imajları docker image prune ile temizleyin ya da diski büyütün."
+        },
+        "agent_version": {
+          "title": "Sunucu ajanının sürümü",
+          "fix": "Sunucu ajanının sürümü kurulu sürümle aynı değil. Güncellemeler sayfasından sürümü yeniden uygulayın ya da sunucuda, kurulum betiğinin bildirdiği ajan güncelleme komutunu çalıştırın."
+        },
+        "host_actions": {
+          "title": "Bekleyen sunucu işlemleri",
+          "fix": "Son güncellemeden sonra sunucuda elle yapılması gereken bir işlem bekliyor. Teknik ayrıntıda gösterilen sudo komutunu sunucuda çalıştırın, ardından denetimi yeniden başlatın."
+        },
+        "ssh": {
+          "title": "SSH yapılandırması",
+          "fix": "root hesabı SSH üzerinden parolayla oturum açabiliyor ya da parolayla kimlik doğrulama açık. /etc/ssh/sshd_config dosyasında PermitRootLogin no (ya da prohibit-password) ve PasswordAuthentication no ayarlayın, anahtarla girişin çalıştığını denedikten sonra sudo systemctl reload ssh komutunu çalıştırın."
+        },
+        "firewall": {
+          "title": "Güvenlik duvarı",
+          "fix": "Sunucuda etkin bir güvenlik duvarı bulunamadı. Yalnız SSH, 80 ve 443 bağlantı noktalarına izin veren ufw ya da nftables kurallarını etkinleştirin (ör. sudo ufw allow OpenSSH; sudo ufw allow 80,443/tcp; sudo ufw enable)."
+        },
+        "admins_without_mfa": {
+          "title": "İki aşamalı doğrulaması olmayan işletmeciler",
+          "fix": "Sistem işlemleri yetkisi olan bazı hesaplarda iki aşamalı doğrulama etkin değil. Bu yöneticilerden kimlik doğrulayıcı uygulamalarını kaydetmelerini isteyin ya da yetkilerini kaldırın."
+        },
+        "mfa_policy": {
+          "title": "Ayrıcalıklı izinler için iki aşamalı doğrulama",
+          "fix": "Ayrıcalıklı izinler için iki aşamalı doğrulama zorunlu tutulmuyor. Sunucu yapılandırmasında bu zorunluluğu açın (kurulumun varsayılanı); kapalı kalması yalnız geçici bir sorun giderme sırasında kabul edilebilir."
+        },
+        "setup_token": {
+          "title": "Kurulum belirteci",
+          "fix": "İlk kurulum belirteci henüz kullanılmamış ya da geçersiz kılınmamış. Kurulum sihirbazını tamamlayın; kurulum tamamlandıysa sunucudaki belirteç dosyasını silin."
+        },
+        "four_eyes": {
+          "title": "Dört göz onayı politikası",
+          "fix": "Dört göz onayı kapalı ya da onay verebilecek ikinci bir yönetici yok. Tanılama sayfasındaki işlem politikasından dört göz onayını açın ve sistem işlemleri yetkisini en az iki yöneticiye verin."
+        },
+        "offsite_backup": {
+          "title": "Uzak kopya",
+          "fix": "Yedeklerin sunucu dışındaki bir hedefe (S3 ya da SFTP) kopyalanması yapılandırılmamış ya da son kopya güncel değil. Yedekler sayfasındaki uzak kopya ayarlarını tamamlayın ve bir kopyalama başlatın."
+        },
+        "kek_offsite": {
+          "title": "KEK'in sunucu dışı kopyası",
+          "fix": "Anahtar şifreleme anahtarının (KEK) ve geçmişinin sunucu dışında saklandığı onaylanmamış. secrets/kek.b64 ve secrets/kek_history.json dosyalarını bir parola kasasına ya da mühürlü bir zarfa kopyalayın, ardından bu kontrolde onaylayın. Bu kopya olmadan sunucunun kaybı tüm yedekleri okunamaz kılar."
+        },
+        "erasure_ledger": {
+          "title": "KVKK silme defteri",
+          "fix": "KVKK kapsamında silme defteri doğrulanamadı (zincir kopuk ya da imza geçersiz). Yedekler sayfasındaki silme defteri kısmını inceleyin; kayıtları elle düzenlemeyin ve destek alın."
+        },
+        "ledger_copies": {
+          "title": "Silme defterinin eski kopyaları",
+          "fix": "KEK yenilemelerinden kalan, 30 günden eski silme defteri kopyaları var. Yeni defterin doğrulandığından emin olduktan sonra bu kopyaları sunucudan silin."
+        }
+      }
+    },
+    "migration": {
+      "title": "Taşınma",
+      "description": "Kurulumun tamamını yeni bir sunucuya taşımak için parolayla korunan taşıma paketi ve yeni sunucuda geri yükleme.",
+      "intro": "Taşıma paketi, kurulumu aynı ya da daha yeni bir sürümle başka bir sunucuda eksiksiz olarak yeniden kurmanızı sağlar. Paket oluşturma dört göz ilkesine bağlıdır: talebi ikinci bir yöneticinin onaylaması gerekir.",
+      "pendingTitle": "Sunucuda bekleyen bir paket kaydı var",
+      "contentsTitle": "Paketin içeriği",
+      "contentsDescription": "Paket, kurulumu yeni sunucuda çalışır duruma getirmek için gereken her şeyi içerir:",
+      "contentsBackup": "Veritabanının ve dosyaların tam yedeği",
+      "contentsConfig": "Kurulum yapılandırması ve uygulama ayarları",
+      "contentsKeys": "Anahtar şifreleme anahtarı (KEK) ve geçmişi dahil tüm anahtarlar ve parolalar",
+      "contentsCerts": "TLS sertifikaları",
+      "contentsLedger": "KVKK silme defteri",
+      "safetyTitle": "Paketi güvenle saklayın",
+      "safetyEncrypted": "Paket, belirlediğiniz parolayla kriptografik olarak korunur; parola sunucuda ya da tarayıcıda saklanmaz.",
+      "safetyPassphrase": "Parolayı paketten ayrı bir yerde (ör. parola kasasında) saklayın. Parola unutulursa paket açılamaz.",
+      "safetyDelete": "Taşınma tamamlandıktan sonra paketi indirdiğiniz tüm yerlerden silin; paketi ele geçiren biri parolayla birlikte kurulumun tüm verisine erişebilir.",
+      "exportTitle": "Taşıma paketi talebi",
+      "exportDescription": "Talep onaylandığında sunucu ajanı önce güncel bir yedek alır, ardından paketi hazırlar. İşlem kurulumun boyutuna göre uzun sürebilir.",
+      "exportNeedsAgent": "Taşıma paketi sunucu ajanı tarafından hazırlanır; ajan bağlı olmadığı için talep oluşturulamaz.",
+      "openTitle": "Taşıma paketi hazırlanıyor",
+      "openBody": "Açık bir taşıma paketi talebi var. Talep sonuçlanmadan yenisi oluşturulamaz.",
+      "passphrase": "Paket parolası",
+      "passphraseHint": "En az {min} karakter. Birkaç sözcükten oluşan uzun bir parola cümlesi önerilir. Parola yalnız bu taleple birlikte iletilir ve hiçbir yerde gösterilmez.",
+      "passphraseRepeat": "Paket parolası (tekrar)",
+      "passphraseRequired": "Bir paket parolası belirleyin.",
+      "passphraseShort": "Parola en az {min} karakter olmalıdır.",
+      "passphraseLong": "Parola 1024 baytı aşamaz.",
+      "passphraseMismatch": "İki parola birbirinin aynı değil.",
+      "strengthLabel": "Parolanın gücü",
+      "strengthValue": "Parolanın gücü: {value}",
+      "strength": {
+        "empty": "girilmedi",
+        "weak": "zayıf",
+        "fair": "orta",
+        "good": "iyi",
+        "strong": "güçlü"
+      },
+      "confirmHint": "Büyük ya da küçük harfle yazabilirsiniz. İfade, paketin kurulumun tüm verisini ve anahtarlarını içereceğini kabul ettiğinizi gösterir.",
+      "confirmRequired": "Onay ifadesini yazın.",
+      "submit": "Onaya sun",
+      "submitDirect": "Paketi oluştur",
+      "exportsTitle": "Taşıma paketleri",
+      "exportsDescription": "Son paket talepleri. Hazırlanan paket {hours} saat boyunca indirilebilir; ardından sunucudan kendiliğinden silinir.",
+      "exportsEmpty": "Henüz taşıma paketi talebi yok.",
+      "download": "Paketi indir",
+      "downloadLabel": "{time} tarihli taşıma paketini indir",
+      "requestedBy": "Talep eden",
+      "approvedBy": "Onaylayan",
+      "approvalExpires": "Onay için son tarih",
+      "expired": "Paketin {hours} saatlik indirme süresi doldu ve paket sunucudan silindi. Gerekirse yeni bir talep oluşturun.",
+      "verifyManually": "Paket tarayıcıda doğrulanamayacak kadar büyük. İndirilen dosyanın SHA-256 özetini yukarıdaki değerle karşılaştırın, örneğin şu komutla:",
+      "restoreTitle": "Yeni sunucuda geri yükleme",
+      "restoreDescription": "Paket, yeni sunucuda kurulum betiğiyle geri yüklenir; panelden geri yükleme yapılmaz.",
+      "restoreStepCopy": "Paketi ve kurulum betiğini (install.sh) güvenli bir yoldan (ör. scp) yeni sunucuya kopyalayın.",
+      "restoreStepRun": "Yeni sunucuda kurulumu paketten başlatın. Alan adı değişiyorsa yeni alan adını --domain ile verin:",
+      "restoreStepPassphrase": "Paket parolası terminalde sorulur. Otomasyon için parola bir dosyadan ya da standart girdiden de okunabilir:",
+      "restoreStepVersion": "Yeni sunucuda aynı sürüm ya da aynı ana sürümün daha yeni bir sürümü kurulabilir; farklı bir ana sürüme geçiş reddedilir.",
+      "restoreStepDomain": "Alan adı değiştiyse yeni adres için TLS sertifikası kurulum sırasında yeniden alınır.",
+      "afterTitle": "Geri yüklemeden sonra",
+      "afterShutdown": "Eski sunucuyu kapatın. İki kurulumun aynı anda çalışması verilerin birbirinden ayrışmasına ve aynı anahtarların iki yerde kullanılmasına yol açar.",
+      "afterDns": "Alan adının DNS kaydını yeni sunucunun IP adresine yönlendirin.",
+      "afterDelete": "Paketi ve parolanın geçici kopyalarını silin.",
+      "imported": {
+        "title": "Bu kurulum bir taşıma paketinden geri yüklendi",
+        "description": "Geri yüklemenin kaynağı ve zamanı. Eski sunucunun kapatıldığından ve DNS kaydının bu sunucuyu gösterdiğinden emin olun.",
+        "fields": {
+          "importedAt": "Geri yükleme zamanı",
+          "sourceVersion": "Kaynak sürüm",
+          "backupId": "Yedek",
+          "domain": "Alan adı",
+          "sourceDomain": "Kaynak alan adı"
+        }
+      }
+    },
+    "import": {
+      "title": "İçe aktarma (rdl-sis)",
+      "description": "rdl-sis verisinin Ultra'ya planlı, onaylı ve raporlanan biçimde aktarılması: plan → onay → aktarım → rapor.",
+      "introTitle": "İçe aktarma nasıl işler?",
+      "intro": "Sihirbaz, rdl-sis veritabanını bir kez okuyup kriptografik olarak korunan bir anlık görüntü oluşturur; Ultra'ya ne yazılacağını önce bir planla gösterir ve aktarımı ancak onaydan sonra başlatır.",
+      "introReadOnly": "Kaynak veritabanı salt okunur olarak kullanılır; rdl-sis üzerinde hiçbir değişiklik yapılmaz.",
+      "introApproval": "Aktarım dört göz onayına bağlıdır: talebi ikinci bir yöneticinin onaylaması gerekir.",
+      "introBackup": "Aktarım başlamadan önce Ultra'nın otomatik yedeği alınır; gerekirse bu yedeğe geri dönülebilir.",
+      "sessionTitle": "İçe aktarma oturumu {id}",
+      "stateHint": {
+        "DRAFT": "Kaynak tanımlandı. Bağlantıyı sınayın ve anlık görüntüyü alın.",
+        "SNAPSHOT_READY": "Anlık görüntü hazır. Ön denetimi inceleyin ve planı oluşturun.",
+        "PLANNED": "Plan hazır. Farkları ve kod eşlemelerini inceleyip onay talebi oluşturun.",
+        "APPROVAL_PENDING": "Aktarım talebi ikinci yöneticinin onayını bekliyor.",
+        "MIGRATING": "Aktarım sürüyor. Bu sayfadan güvenle ayrılabilirsiniz.",
+        "MIGRATED": "Aktarım tamamlandı. Raporu inceleyin ve oturumu kapatın.",
+        "MIGRATE_FAILED": "Aktarım tamamlanamadı. Hatayı inceleyip kaldığı yerden sürdürebilirsiniz.",
+        "ROLLED_BACK": "Ultra, aktarım öncesindeki yedeğe geri yüklendi.",
+        "other": "Oturumun durumu güncelleniyor."
+      },
+      "createdBy": "Oluşturan",
+      "createdAt": "Oluşturulma",
+      "updatedAt": "Son değişiklik",
+      "wizard": {
+        "source": "Kaynak",
+        "preflight": "Ön denetim",
+        "plan": "Plan",
+        "approve": "Onay",
+        "migrate": "Aktarım",
+        "report": "Rapor"
+      },
+      "stepperLabel": "İçe aktarma adımları",
+      "stepDone": "{step} (tamamlandı)",
+      "stepCurrent": "{step} (şu anki adım)",
+      "jobStarted": "Başladı: {time}",
+      "jobRequested": "İstendi: {time}",
+      "jobFinished": "Bitti: {time}",
+      "countsEmpty": "Sayım bilgisi yok.",
+      "states": {
+        "DRAFT": "Taslak",
+        "SNAPSHOT_READY": "Anlık görüntü hazır",
+        "PLANNED": "Planlandı",
+        "APPROVAL_PENDING": "Onay bekliyor",
+        "MIGRATING": "Aktarılıyor",
+        "MIGRATED": "Aktarıldı",
+        "MIGRATE_FAILED": "Aktarım başarısız",
+        "ROLLED_BACK": "Geri alındı",
+        "CLOSED": "Kapatıldı"
+      },
+      "severity": {
+        "UNMAPPABLE": "Eşlenemedi",
+        "INCOMPLETE": "Eksik",
+        "DROPPED": "Aktarılmadı",
+        "CONFLICT": "Çakışma",
+        "WARNING": "Uyarı",
+        "INFO": "Bilgi"
+      },
+      "steps": {
+        "connect": "Kaynağa bağlanma",
+        "restore": "Dökümün geçici veritabanına yüklenmesi",
+        "check": "Kaynak denetimi",
+        "snapshot": "Anlık görüntü",
+        "preflight": "Ön denetim",
+        "units": "Birimler",
+        "people": "Kişiler ve hesaplar",
+        "publications": "Yayınlar",
+        "records": "Özgeçmiş kayıtları",
+        "rejections": "Reddedilen kayıtlar",
+        "baseline": "MAW başlangıç durumu",
+        "redirects": "Eski adreslerin yönlendirmeleri",
+        "report": "Rapor",
+        "backup": "Aktarım öncesi yedek",
+        "maintenance-on": "Bakım modunu açma",
+        "maintenance-off": "Bakım modunu kapatma"
+      },
+      "history": {
+        "title": "Önceki oturumlar",
+        "description": "Kapatılmış içe aktarma oturumları; ayrıntılar denetim kaydında ve iş merkezinde yer alır.",
+        "empty": "Henüz kapatılmış bir oturum yok."
+      },
+      "create": {
+        "title": "Yeni içe aktarma oturumu",
+        "description": "rdl-sis kaynağını ve aktarım seçeneklerini belirleyin. Oturum oluşturulduktan sonra bağlantıyı sınayıp anlık görüntüyü alabilirsiniz.",
+        "needsAgent": "İçe aktarma sunucu ajanı üzerinden yürütülür; önce sunucu ajanını yapılandırın.",
+        "sourceTitle": "Kaynak",
+        "optionsTitle": "Seçenekler",
+        "submit": "Oturumu oluştur"
+      },
+      "source": {
+        "title": "Kaynak",
+        "description": "rdl-sis verisinin okunacağı veritabanı ya da yüklenen pg_dump dosyası.",
+        "kindLegend": "Kaynak türü",
+        "kind": {
+          "connection": "Veritabanı bağlantısı",
+          "upload": "pg_dump dosyası"
+        },
+        "kindHint": {
+          "connection": "Sunucu ajanı rdl-sis veritabanına doğrudan bağlanır ve veriyi bir kez okur.",
+          "upload": "rdl-sis veritabanının pg_dump ile alınmış dökümünü yüklersiniz; ajan dökümü yalıtılmış geçici bir veritabanında okur."
+        },
+        "kindLabel": "Kaynak türü",
+        "readOnlyAdvice": "Yalnız okuma yetkisi olan bir veritabanı rolü kullanın. Araç, kaynağa yazma girişiminin reddedildiğini ayrıca denetler ve sonucu raporlar.",
+        "fields": {
+          "host": "Sunucu adresi",
+          "port": "Port",
+          "database": "Veritabanı adı",
+          "username": "Kullanıcı adı",
+          "password": "Parola",
+          "tls": "TLS",
+          "caPem": "Kök sertifika (CA, PEM)",
+          "file": "pg_dump dosyası"
+        },
+        "passwordHint": "Parola yalnız sunucuya gönderilir, ekranda bir daha gösterilmez ve oturum kapatıldığında silinir.",
+        "passwordStoredHint": "Bir parola kayıtlı. Değiştirmek istemiyorsanız boş bırakın; kayıtlı parola korunur.",
+        "tls": {
+          "disable": "Kapalı",
+          "prefer": "Mümkünse",
+          "require": "Zorunlu",
+          "verify-full": "Zorunlu ve sertifika doğrulamalı"
+        },
+        "tlsHint": {
+          "disable": "Bağlantı korumasız kurulur. Yalnız aynı yalıtılmış ağdaki sunucular için kullanın.",
+          "prefer": "Sunucu destekliyorsa TLS kullanılır; desteklemiyorsa korumasız bağlantıya düşülür.",
+          "require": "TLS zorunludur; sunucu sertifikası doğrulanmaz.",
+          "verify-full": "TLS zorunludur; sertifika ve sunucu adı verilen kök sertifikayla doğrulanır."
+        },
+        "caHint": "İsteğe bağlı. Sunucu sertifikası kurum içi bir sertifika otoritesince imzalanmışsa kök sertifikayı PEM biçiminde yapıştırın.",
+        "fileHint": "En büyük dosya boyutu: {max}. Özel biçim (pg_dump -Fc) ve düz SQL dökümleri kabul edilir.",
+        "fileHintNoLimit": "Özel biçim (pg_dump -Fc) ve düz SQL dökümleri kabul edilir.",
+        "fileChosen": "Seçilen dosya: {name} ({size})",
+        "uploading": "Dosya yükleniyor",
+        "uploadProgress": "Yükleniyor: %{percent}",
+        "errors": {
+          "required": "Bu alan zorunludur.",
+          "host": "Geçerli bir sunucu adı ya da IP adresi girin.",
+          "port": "1 ile 65535 arasında bir port numarası girin.",
+          "name": "Boşluk ve tırnak içermeyen, en fazla 63 karakterlik bir ad girin.",
+          "caPem": "Kök sertifika PEM biçiminde olmalıdır (-----BEGIN CERTIFICATE----- ile başlar).",
+          "fileRequired": "Bir pg_dump dosyası seçin.",
+          "fileEmpty": "Seçilen dosya boş.",
+          "fileTooLarge": "Dosya en büyük boyutu ({max}) aşıyor."
+        },
+        "noFileYet": "Henüz dosya yüklenmedi",
+        "size": "Boyut",
+        "format": "Biçim",
+        "address": "Adres",
+        "caStored": "Kayıtlı",
+        "caNone": "Yok",
+        "passwordStored": "Kayıtlı (gösterilmez)",
+        "passwordMissing": "Kayıtlı değil",
+        "edit": "Kaynağı değiştir",
+        "replaceFile": "Başka bir dosya yükle",
+        "save": "Kaynağı kaydet",
+        "uploadSubmit": "Dosyayı yükle",
+        "resnapshotNote": "Kaynağı değiştirirseniz anlık görüntüyü yeniden almanız ve planı yeniden oluşturmanız gerekir.",
+        "optionsTitle": "Aktarım seçenekleri",
+        "optionsDescription": "Seçenekler oturum oluşturulurken belirlenir; değiştirmek için oturumu kapatıp yenisini başlatın.",
+        "checksTitle": "Bağlantı sınaması ve anlık görüntü",
+        "checksDescription": "Sınama, kaynağa bağlanıp şema sürümünü, salt okunurluğu ve kayıt sayılarını denetler. Anlık görüntü, veriyi bir kez okuyup kriptografik olarak korunan bir dosyaya yazar; sonraki adımlar yalnız bu dosyayı kullanır.",
+        "test": "Bağlantıyı sına",
+        "snapshot": "Anlık görüntü al",
+        "resnapshot": "Anlık görüntüyü yeniden al",
+        "busy": "Bir iş sürüyor; bitince sonuç burada görünür.",
+        "testJob": "Bağlantı sınaması",
+        "snapshotJob": "Anlık görüntü",
+        "continue": "Ön denetime geç",
+        "testTitle": "Bağlantıyı sına",
+        "testDescription": "Sunucu ajanı kaynağa salt okunur bağlanır, şemayı ve yetkileri denetler. Veri kopyalanmaz.",
+        "snapshotTitle": "Anlık görüntü al",
+        "snapshotDescription": "Sunucu ajanı rdl-sis verisini bir kez okur ve kriptografik olarak korunan bir anlık görüntüye yazar. Kaynak veritabanının boyutuna göre birkaç dakika sürebilir."
+      },
+      "options": {
+        "locale": "Kurum dili",
+        "locales": {
+          "tr": "Türkçe",
+          "en": "İngilizce",
+          "az": "Azerbaycan Türkçesi"
+        },
+        "localeHint": "rdl-sis'teki tek dilli metinler (ör. başlıklar) Ultra'da bu dilde kaydedilir.",
+        "passwordsLegend": "Kullanıcı parolaları",
+        "passwords": {
+          "keep": "Belirlenmiş parolaları taşı",
+          "invite": "Tüm kullanıcıları davetli yap"
+        },
+        "passwordsHint": {
+          "keep": "Parolasını kendisi belirlemiş kullanıcılar Ultra'ya aynı parolayla giriş yapar; diğerleri davetli durumunda kalır.",
+          "invite": "Hiçbir parola taşınmaz; her kullanıcı Ultra'da parolasını davet bağlantısıyla yeniden belirler."
+        },
+        "passwordsNote": "Parolalar açık metin olarak değil, rdl-sis'in bcrypt özetleri olarak taşınır ve yalnız kullanıcı parolasını gerçekten belirlemişse aktarılır; tamamlanmamış davetlerin yer tutucu özetleri taşınmaz. 'Davetli' durumu kendiliğinden e-posta göndermez: davetleri aktarımdan sonra Kullanıcılar sayfasından siz gönderirsiniz.",
+        "migrationDate": "Göç tarihi",
+        "migrationDateHint": "Birleştirilen birimlerin kapanış tarihleri gibi geçerlilik tarihlerinde kullanılır. Boş bırakılırsa aktarımın yapıldığı gün esas alınır.",
+        "migrationDateDefault": "Aktarım günü",
+        "maintenance": "Aktarım süresince bakım modu",
+        "maintenanceHint": "Önerilir. Site aktarım boyunca bakım sayfasını gösterir ve veri girişi yapılamaz; aktarım bitince bakım modu kendiliğinden kapanır.",
+        "importSmtp": "rdl-sis e-posta (SMTP) ayarlarını oku",
+        "importSmtpHint": "Anlık görüntüyle birlikte SMTP ayarları da okunur; Ultra'ya uygulanması için ayrıca onay verirsiniz."
+      },
+      "check": {
+        "server": "Sunucu",
+        "readOnly": "Salt okunur oturum",
+        "writeRejected": "Yazma girişimi reddedildi",
+        "schema": "Şema sürümü",
+        "schemaStatus": {
+          "supported": "Destekleniyor",
+          "older": "Desteklenenden eski",
+          "newer": "Desteklenenden yeni",
+          "unknown": "Belirlenemedi",
+          "not_rdlsis": "rdl-sis veritabanı değil"
+        },
+        "schemaVersions": "En yüksek sürüm: {max} · desteklenen: {supported}",
+        "role": "Veritabanı rolü",
+        "superuser": "süper kullanıcı",
+        "writePrivileges": "yazma yetkisi var",
+        "smtp": "SMTP ayarları",
+        "smtpFound": "Bulundu: {host}:{port}",
+        "smtpNone": "Bulunamadı",
+        "snapshotSize": "Anlık görüntü boyutu",
+        "snapshotAt": "Anlık görüntü zamanı",
+        "fingerprint": "Parmak izi",
+        "sha256": "SHA-256",
+        "notReadOnly": "Kaynak oturumu salt okunur değil ya da yazma girişimi reddedilmedi. Araç kaynağa yazmaz; yine de yalnız okuma yetkili bir rol kullanmanız önerilir.",
+        "warningsTitle": "Uyarılar",
+        "warnings": {
+          "role_has_write_privileges": "Kullanılan veritabanı rolünün yazma yetkisi var; yalnız okuma yetkili bir rol önerilir.",
+          "role_superuser": "Kullanılan veritabanı rolü süper kullanıcı; yalnız okuma yetkili bir rol önerilir.",
+          "write_not_rejected": "Kaynağa deneme amaçlı yazma girişimi reddedilmedi.",
+          "schema_newer": "Kaynak şeması aracın desteklediğinden yeni; bazı alanlar aktarılamayabilir.",
+          "schema_older": "Kaynak şeması aracın desteklediğinden eski; bazı alanlar eksik olabilir.",
+          "schema_unknown": "Kaynak şemasının sürümü belirlenemedi."
+        },
+        "countsTitle": "Kaynak tablolarındaki kayıt sayıları ({count} tablo)",
+        "table": "Tablo",
+        "rows": "Satır"
+      },
+      "settings": {
+        "title": "Ayarların içe aktarılması",
+        "description": "rdl-sis'in e-posta (SMTP) ayarlarını ve isteğe bağlı olarak MAW bağlantısını Ultra'ya uygular.",
+        "smtpAppliedAt": "SMTP ayarları uygulandı",
+        "mawAppliedAt": "MAW ayarları uygulandı",
+        "smtp": "SMTP ayarlarını rdl-sis'ten uygula",
+        "smtpHint": "Anlık görüntüde bulunan sunucu: {host}. Parola sunucuda korunur ve tarayıcıya gönderilmez.",
+        "smtpMissing": "Anlık görüntüde SMTP ayarı bulunamadı ya da okunması seçilmedi.",
+        "smtpFrom": "Gönderen adresi (isteğe bağlı)",
+        "smtpFromHint": "rdl-sis ayrı bir gönderen adresi tutmuyordu. Boş bırakılırsa e-posta biçimindeki rdl-sis kullanıcı adı, o da yoksa mevcut gönderen adresi kullanılır.",
+        "smtpFromInvalid": "Geçerli bir e-posta adresi girin (ör. Araştırma Ofisi <rdl@kurum.edu.tr>).",
+        "mawLegend": "MAW bağlantısı (isteğe bağlı)",
+        "mawHint": "rdl-sis MAW anahtarını saklamaz; Ultra'nın MAW'a bağlanması için adres ve API anahtarını buraya girebilirsiniz.",
+        "mawUrl": "MAW adresi",
+        "mawKey": "MAW API anahtarı",
+        "mawKeyHint": "Anahtar yalnız sunucuya gönderilir ve bir daha gösterilmez.",
+        "mawInvalid": "MAW için https:// ile başlayan bir adres ve API anahtarı birlikte girilmelidir.",
+        "nothing": "Uygulanacak bir ayar seçin.",
+        "applied": "Ayarlar uygulandı. Gönderimden önce e-posta ayarlarını Yapılandırma sayfasından sınayın.",
+        "submit": "Ayarları uygula"
+      },
+      "preflight": {
+        "title": "Ön denetim (Ultra)",
+        "description": "Ultra veritabanının aktarıma hazır olup olmadığı: şema sürümü, katalog ve mevcut kayıtlar.",
+        "unavailable": "Ön denetim bilgisi alınamadı.",
+        "ok": "Aktarıma hazır",
+        "notOk": "Aktarıma hazır değil",
+        "resumable": "Yarım kalmış bir aktarım sürdürülebilir",
+        "resumableHint": "Önceki bir aktarım yarıda kalmış; aynı oturumla kaldığı yerden sürdürülebilir.",
+        "notEmptyTitle": "Ultra'da zaten veri var",
+        "notEmptyBody": "İçe aktarma boş bir Ultra kurulumu için tasarlanmıştır. Mevcut kayıtlar çakışmalara ve yinelenen kayıtlara yol açabilir; devam etmeden önce bu verinin nereden geldiğini doğrulayın.",
+        "flywayVersion": "Veritabanı şema sürümü",
+        "catalogue": "Katalog kurulu",
+        "publishedForms": "Yayımlanmış form sayısı",
+        "targetTitle": "Ultra'daki mevcut kayıtlar",
+        "target": {
+          "people": "Kişiler",
+          "publications": "Yayınlar",
+          "records": "Özgeçmiş kayıtları",
+          "units": "Birimler",
+          "accounts": "Kullanıcı hesapları"
+        },
+        "warningsTitle": "Ön denetim uyarıları",
+        "warnings": {
+          "target_not_empty": "Ultra veritabanında zaten kayıt var.",
+          "catalogue_missing": "Kayıt türü kataloğu kurulu değil.",
+          "no_published_forms": "Yayımlanmış form yok; özgeçmiş kayıtları aktarılamaz.",
+          "previous_run_failed": "Önceki bir aktarım başarısız olmuş.",
+          "flyway_unknown": "Ultra veritabanının şema sürümü belirlenemedi."
+        },
+        "previousRuns": "Önceki çalıştırmalar",
+        "runId": "Çalıştırma",
+        "command": "Komut",
+        "status": "Durum",
+        "startedAt": "Başlangıç",
+        "finishedAt": "Bitiş",
+        "continue": "Plana geç"
+      },
+      "plan": {
+        "title": "Aktarım planı",
+        "description": "Plan, anlık görüntüyü Ultra'ya yazmadan aktarımı baştan sona dener ve neyin nasıl aktarılacağını, nelerin aktarılamayacağını ve sayı farklarını raporlar.",
+        "stale": "Kod eşlemeleri ya da kaynak değiştiği için plan güncel değil. Onaydan önce planı yeniden oluşturun.",
+        "run": "Planı oluştur",
+        "rerun": "Planı yeniden oluştur",
+        "cannotPlan": "Plan için başarılı bir anlık görüntü gerekir.",
+        "job": "Plan",
+        "download": "Plan raporunu indir (zip)",
+        "blockingTitle": "Aktarımı engelleyen durumlar",
+        "diffTitle": "Sayı farkları",
+        "diffDescription": "rdl-sis ve Ultra arasındaki sayım farkları; her fark bir neden koduyla açıklanmalıdır.",
+        "issuesTitle": "Aktarım bulguları",
+        "issuesDescription": "Önem derecesine göre bulgular ve en sık görülen kodlar.",
+        "countsTitle": "Aşamalara göre sayılar",
+        "continue": "Onay adımına geç",
+        "runTitle": "Aktarım planını oluştur",
+        "runDescription": "Plan Ultra'ya hiçbir şey yazmaz. Kaynağın boyutuna göre birkaç dakika sürebilir."
+      },
+      "diff": {
+        "unexplainedLabel": "açıklanamayan fark",
+        "unexplainedZero": "Tüm farklar bir neden koduyla açıklandı; aktarım için bu koşul sağlanıyor.",
+        "unexplainedSome": "Açıklanamayan fark varken aktarım onaya sunulamaz. Farkların nedenini plan raporunda inceleyin.",
+        "summary": "{total} ölçütten {differing} tanesinde fark var.",
+        "noDifferences": "rdl-sis ve Ultra sayıları tüm ölçütlerde aynı.",
+        "caption": "Fark bulunan ölçütler",
+        "metric": "Ölçüt",
+        "rdl": "rdl-sis",
+        "ultra": "Ultra",
+        "reasons": "Nedenler",
+        "unexplained": "Açıklanamayan"
+      },
+      "issues": {
+        "total": "Toplam {count} bulgu",
+        "bySeverity": "Önem derecesine göre bulgular",
+        "topCodes": "En sık görülen kodlar",
+        "severity": "Önem",
+        "entity": "Varlık",
+        "code": "Kod",
+        "count": "Sayı"
+      },
+      "codeMap": {
+        "title": "Kod eşlemeleri",
+        "description": "rdl-sis'teki bazı değerlerin Ultra referans listelerinde karşılığı yok. Her değer için bir karşılık seçin ya da eşlenmeden bırakın (değer aktarılmaz ve bulgu olarak raporlanır).",
+        "undecided": "{count, plural, one {# değer için karar verilmedi.} other {# değer için karar verilmedi.}}",
+        "allDecided": "Tüm değerler için karar verildi.",
+        "domain": "Liste",
+        "value": "rdl-sis değeri",
+        "occurrences": "Geçiş sayısı",
+        "decision": "Ultra karşılığı",
+        "decisionFor": "{domain} listesinde {value} değerinin karşılığı",
+        "skip": "Eşlenmeden bırak",
+        "choose": "Seçin",
+        "loadingOptions": "Seçenekler yükleniyor…",
+        "optionsFailed": "Referans listesi yüklenemedi.",
+        "staleNote": "Eşlemeleri kaydettiğinizde plan güncelliğini yitirir; onaydan önce planı yeniden oluşturmanız gerekir.",
+        "save": "Eşlemeleri kaydet",
+        "reset": "Değişiklikleri geri al"
+      },
+      "blockers": {
+        "no_snapshot": "Henüz başarılı bir anlık görüntü yok.",
+        "snapshot_failed": "Son anlık görüntü başarısız oldu.",
+        "plan_missing": "Henüz bir plan oluşturulmadı.",
+        "plan_stale": "Plan güncel değil; yeniden oluşturulmalı.",
+        "plan_failed": "Son plan başarısız oldu.",
+        "unexplained_differences": "Planda açıklanamayan sayı farkları var.",
+        "unresolved_code_gaps": "Karar verilmemiş kod eşlemeleri var.",
+        "preflight_failed": "Ultra ön denetimi aktarıma engel bir durum buldu.",
+        "approval_open": "Bu oturum için açık bir onay talebi var.",
+        "migrate_running": "Aktarım zaten sürüyor.",
+        "session_closed": "Oturum kapatıldı ya da aktarım geri alındı; yeni bir aktarım için yeni oturum açılmalıdır."
+      },
+      "approve": {
+        "title": "Aktarım talebi",
+        "description": "Talep onaylandığında sunucu ajanı önce Ultra'nın yedeğini alır, ardından anlık görüntüdeki veriyi Ultra'ya yazar.",
+        "noBlockers": "Aktarımı engelleyen bir durum yok.",
+        "blockersTitle": "Aktarım talebi oluşturulamaz",
+        "lastApproval": "Son onay talebi",
+        "viewRequest": "Talebi görüntüle",
+        "approvalState": "Durum",
+        "requestedBy": "Talep eden",
+        "approvedBy": "Onaylayan",
+        "expiresAt": "Son onay zamanı",
+        "waitingBody": "Diğer yöneticilere bildirim gönderildi. Talep onaylandığında aktarım kendiliğinden başlar.",
+        "whatHappensTitle": "Onaydan sonra ne olur?",
+        "fourEyes": "Talebi, talep edenden farklı bir yöneticinin 24 saat içinde onaylaması gerekir (dört göz onayı).",
+        "fourEyesOff": "Dört göz onayı kurum politikasıyla kapatılmış: talep tek onayla işleme alınır ve denetim kaydına 'tek onay' olarak yazılır.",
+        "backupFirst": "Aktarımdan hemen önce Ultra'nın otomatik yedeği alınır; geri alma bu yedeğe geri yükleme ile yapılır.",
+        "maintenanceOn": "Site aktarım süresince bakım modunda kalır; aktarım bitince bakım modu kapanır.",
+        "maintenanceOff": "Bakım modu açılmaz; aktarım sırasında kullanıcılar sistemi kullanmaya devam edebilir.",
+        "passwordsKeep": "Parolasını belirlemiş kullanıcılar aynı parolayla giriş yapabilir; diğerleri davetli durumunda kalır.",
+        "passwordsInvite": "Tüm kullanıcılar davetli durumuna alınır; davet e-postaları kendiliğinden gönderilmez.",
+        "rollbackNote": "Aktarım yarıda kalırsa aynı onayla kaldığı yerden sürdürülebilir.",
+        "mfaNote": "Talep eden ve onaylayan yöneticilerin iki aşamalı doğrulamayla açılmış bir oturumu olmalıdır.",
+        "confirmHint": "Türkçe (İÇE AKTAR), İngilizce (IMPORT) ya da Azerbaycan Türkçesi (İDXAL ET) ifadeyi kurumun kısa adıyla yazabilirsiniz; büyük-küçük harf fark etmez.",
+        "confirmRequired": "Onay ifadesini yazın.",
+        "submit": "Aktarım talebi oluştur",
+        "submitDirect": "Aktarımı başlat",
+        "cannotApprove": "Yukarıdaki engeller giderilmeden talep oluşturulamaz."
+      },
+      "migrate": {
+        "title": "Aktarım",
+        "description": "Adımlar ve canlı log iş merkezindeki kayıtla aynıdır; bu sayfadan güvenle ayrılabilirsiniz.",
+        "notStarted": "Aktarım henüz başlamadı. Onay talebi onaylandığında burada izleyebilirsiniz.",
+        "running": "Aktarım sürüyor. İlerleme her birkaç saniyede bir güncellenir.",
+        "job": "Aktarım işi",
+        "attempts": "Deneme sayısı",
+        "maintenance": "Bakım modu",
+        "backup": "Aktarım öncesi yedek",
+        "maintenanceStillOn": "Bakım modu aktarımdan sonra kapatılamadı.",
+        "maintenanceLink": "Bakım modu sayfasına git",
+        "failedTitle": "Aktarım tamamlanamadı",
+        "failedBody": "Hatayı ve logu inceleyin. Sorunu giderdikten sonra aktarımı aynı onayla kaldığı yerden sürdürebilir ya da Rapor adımından aktarım öncesi yedeğe geri dönebilirsiniz.",
+        "resume": "Kaldığı yerden sürdür",
+        "resumeTitle": "Aktarımı kaldığı yerden sürdür",
+        "resumeDescription": "Aktarım son tamamlanan aşamadan devam eder. Aktarım öncesi alınan yedek yeniden kullanılır; yeni bir onay gerekmez.",
+        "doneTitle": "Aktarım tamamlandı",
+        "doneBody": "Sonuçları, bulguları ve hesapların durumunu Rapor adımında inceleyin.",
+        "toReport": "Rapora git"
+      },
+      "report": {
+        "title": "Aktarım raporu",
+        "description": "Aktarılan kayıtlar, bulgular, yönlendirmeler ve hesapların durumu.",
+        "notMigrated": "Bu oturumda henüz aktarım yapılmadı.",
+        "migrated": "Aktarım tamamlandı",
+        "notComplete": "Aktarım tamamlanmadı",
+        "rolledBack": "Geri alındı",
+        "download": "Son raporu indir (zip)",
+        "accountsTitle": "Kullanıcı hesapları",
+        "accountsDescription": "Aktarılan hesapların durumu. Davetler kendiliğinden gönderilmez.",
+        "accountsActive": "Etkin",
+        "accountsPasswordsKept": "Parolası taşınan",
+        "accountsInvited": "Davetli",
+        "accountsDisabled": "Devre dışı",
+        "invitedNote": "Davetli kullanıcılar davet e-postası alana kadar giriş yapamaz. E-posta ayarlarını sınadıktan sonra davetleri Kullanıcılar sayfasından gönderin.",
+        "openUsers": "Kullanıcılar sayfasına git",
+        "openMail": "E-posta ayarlarına git",
+        "redirectsTitle": "Yönlendirmeler",
+        "redirectsDescription": "rdl-sis'in eski adresleri Ultra'daki karşılıklarına yönlendirilir.",
+        "redirectsCount": "{count, plural, one {# yönlendirme oluşturuldu.} other {# yönlendirme oluşturuldu.}}",
+        "redirectsTo": "yönlendirildiği adres:",
+        "redirectsOpen": "Yönlendirmeleri görüntüle",
+        "baselineTitle": "MAW başlangıç durumu",
+        "baselineDescription": "MAW eşitlemesinin aktarılan kişiler için ilk çekimi tam çekim saymaması için hazırlanan başlangıç durumu.",
+        "baselineSeeded": "Başlangıç durumu hazırlanan kişi",
+        "baselinePeople": "Aktarılan kişi",
+        "diffTitle": "Sayı farkları",
+        "countsTitle": "Bulgular ve sayılar",
+        "issuesTitle": "Bulgu listesi",
+        "issuesDescription": "Aktarım sırasında kaydedilen tüm bulgular; kayıt Ultra'da oluşturulduysa bağlantısı verilir.",
+        "allSeverities": "Tümü",
+        "filter": "Süz",
+        "issuesEmpty": "Seçilen ölçütlere uyan bulgu yok.",
+        "colDetail": "Ayrıntı",
+        "colRecord": "Ultra kaydı",
+        "openRecord": "Kaydı aç",
+        "pagination": "Bulgu sayfaları",
+        "pageInfo": "Sayfa {page} / {pages} · toplam {total} bulgu",
+        "previous": "Önceki",
+        "next": "Sonraki"
+      },
+      "rollback": {
+        "title": "Geri alma",
+        "description": "Ultra'yı aktarımdan hemen önce alınan yedeğe geri yükler. Bu işlem bir geri yükleme talebidir ve dört göz onayına bağlıdır.",
+        "backup": "Aktarım öncesi yedek",
+        "point": "Geri yükleme noktası (yedeğin bitişi)",
+        "requestTitle": "Geri yükleme talebi",
+        "viewJob": "İşi görüntüle",
+        "expires": "Son onay zamanı: {time}",
+        "done": "Ultra aktarım öncesindeki duruma geri yüklendi.",
+        "unavailable": "Bu oturum için geri yüklenebilecek bir aktarım öncesi yedek yok.",
+        "consequencesTitle": "Geri almadan önce",
+        "consequenceData": "Aktarılan tüm veri ve aktarımdan sonra Ultra'da yapılan tüm değişiklikler kaybolur.",
+        "consequenceAfter": "Site geri yükleme süresince bakım modunda kalır; işlem bitince bakım modu kendiliğinden kapanır.",
+        "submit": "Geri yükleme talebi oluştur"
+      },
+      "close": {
+        "button": "Oturumu kapat",
+        "title": "İçe aktarma oturumunu kapat",
+        "description": "Oturum kapatıldıktan sonra yeni bir içe aktarma oturumu başlatılabilir.",
+        "confirm": "Oturumu kapat",
+        "consequenceCleanup": "Anlık görüntü ve sunucudaki çalışma dosyaları silinir.",
+        "consequenceSecrets": "Kaynak veritabanı parolası ve anlık görüntü anahtarı silinir.",
+        "consequenceKeep": "Ultra'ya aktarılmış veri ve raporlar korunur; denetim kaydı değişmez.",
+        "consequenceNoData": "Ultra'ya henüz veri aktarılmadıysa hiçbir kayıt değişmez."
+      }
     }
   }
 }

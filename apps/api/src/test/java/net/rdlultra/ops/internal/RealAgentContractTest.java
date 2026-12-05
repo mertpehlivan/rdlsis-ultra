@@ -68,7 +68,7 @@ class RealAgentContractTest {
     }
 
     static AgentClient client(byte[] key) {
-        return new AgentClient(base, Base64.getEncoder().encodeToString(key), Duration.ofSeconds(3), Duration.ofSeconds(20),
+        return AgentClient.of(base, Base64.getEncoder().encodeToString(key), Duration.ofSeconds(3), Duration.ofSeconds(20),
                 0, Clock.systemUTC());
     }
 
@@ -77,12 +77,12 @@ class RealAgentContractTest {
         AgentClient c = client(KEY);
         JsonNode ops = c.get("/v1/ops", Map.of());
         assertThat(ops.path("operations").isArray()).isTrue();
-        boolean restoreLater = false;
+        boolean restoreFourEyes = false;
         boolean kekFourEyes = false;
         for (JsonNode o : ops.path("operations")) {
             if (o.path("type").asString().equals("backup.restore")) {
-                restoreLater = !o.path("implemented").asBoolean() && o.path("phase").asString().equals("O4")
-                        && o.path("fourEyes").asBoolean();
+                restoreFourEyes = o.path("implemented").asBoolean() && o.path("phase").asString().equals("O4")
+                        && o.path("fourEyes").asBoolean() && o.path("destructive").asBoolean();
             }
             if (o.path("type").asString().equals("secret.rotate")) {
                 kekFourEyes = !o.path("fourEyes").asBoolean() && o.path("fourEyesWhen").asString().equals("secret=kek");
@@ -93,28 +93,60 @@ class RealAgentContractTest {
                 assertThat(r.fourEyes()).as(type).isEqualTo(o.path("fourEyes").asBoolean());
                 assertThat(r.fourEyesWhen()).as(type).isEqualTo(o.hasNonNull("fourEyesWhen") ? o.get("fourEyesWhen").asString() : null);
                 assertThat(r.phase()).as(type).isEqualTo(o.path("phase").asString());
+                assertThat(OpsService.IMPLEMENTED_PHASES.contains(r.phase())).as(type + " implemented")
+                        .isEqualTo(o.path("implemented").asBoolean());
             });
         }
-        assertThat(restoreLater).isTrue();
+        assertThat(restoreFourEyes).isTrue();
+        assertThat(ops.path("operations").findValuesAsString("type")).contains("backup.offsite", "backup.download");
         assertThat(kekFourEyes).isTrue();
         JsonNode st = c.get("/v1/status", Map.of());
         assertThat(st.path("agent").path("version").asString()).isEqualTo("0.2.0-test");
         assertThat(c.get("/v1/jobs", Map.of("limit", "5", "type", "backup.run")).path("jobs").isArray()).isTrue();
         JsonNode hb = c.get("/v1/heartbeat/preview", Map.of());
-        assertThat(HeartbeatSchema.violations(hb.get("payload"))).isEmpty();
+        // O8: the real agent's exact payload bytes validate against the shared schema
+        assertThat(HeartbeatSchema.violations(HeartbeatSchema.text(hb.get("payloadText")))).isEmpty();
+        assertThat(hb.path("schemaValid").asBoolean()).isTrue();
+        assertThat(hb.path("state").asString()).isIn("enabled", "disabled", "awaiting_settings", "host_disabled");
     }
 
     @Test
     void problemsMapToTheApiVocabulary() {
         AgentClient c = client(KEY);
-        // four-eyes op before its phase: 501 with operation + phase (the UI shows "coming in O4")
-        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "backup.restore", "params", Map.of("backup", "latest"),
-                "requestedBy", "user:test", "reason", "contract test", "approvedBy", "user:other", "approvalMode", "four-eyes"),
-                "contract-1")).isInstanceOfSatisfying(AgentException.class, e -> {
-                    assertThat(e.apiStatus()).isEqualTo(501);
-                    assertThat(e.apiCode()).isEqualTo("not_implemented");
-                    assertThat(e.extensions()).containsEntry("phase", "O4");
+        // O6: secret.rotate validates the secret kind; the KEK needs the second approval
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "secret.rotate", "params", Map.of("secret", "smtp"),
+                "requestedBy", "user:test", "reason", "contract test"), "contract-1"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("invalid_params"));
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "secret.rotate", "params", Map.of("secret", "kek"),
+                "requestedBy", "user:test", "reason", "contract test"), "contract-1b"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("approval_required"));
+        // O5: update.run validates its parameters; update.rollback needs the second approval
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "update.run", "params", Map.of("version", "1.2"),
+                "requestedBy", "user:test", "reason", "contract test"), "contract-7"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("invalid_params"));
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "update.rollback", "params", Map.of(),
+                "requestedBy", "user:test", "reason", "contract test"), "contract-8"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("approval_required"));
+        // update.check: signed query; parameters validated; without the release key (config/cosign.pub) nothing is trusted
+        assertThatThrownBy(() -> c.get("/v1/updates", Map.of("channel", "beta")))
+                .isInstanceOfSatisfying(AgentException.class, e -> {
+                    assertThat(e.apiStatus()).isEqualTo(400);
+                    assertThat(e.apiCode()).isEqualTo("invalid_params");
                 });
+        assertThatThrownBy(() -> c.get("/v1/updates", Map.of("channel", "stable")))
+                .isInstanceOfSatisfying(AgentException.class, e -> {
+                    assertThat(e.apiStatus()).isEqualTo(503);
+                    assertThat(e.apiCode()).isEqualTo("not_configured");
+                });
+        // O4: a restore without the second approval is refused; secrets only for operations that take them
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "backup.restore", "params", Map.of("backup", "latest"),
+                "requestedBy", "user:test", "reason", "contract test"), "contract-5"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("approval_required"));
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "backup.verify", "params", Map.of(), "requestedBy", "user:test",
+                "reason", "contract test", "secrets", Map.of("password", "x")), "contract-6"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiStatus()).isEqualTo(400));
+        assertThatThrownBy(() -> c.get("/v1/backups/not-an-id/archive", Map.of()))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("invalid_backup"));
         assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "service.restart", "params", Map.of("service", "postgres"),
                 "requestedBy", "user:test", "reason", "contract test"), "contract-2"))
                 .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("invalid_params"));
@@ -134,6 +166,55 @@ class RealAgentContractTest {
         wrong[0] ^= 1;
         assertThatThrownBy(() -> client(wrong).get("/v1/status", Map.of()))
                 .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("agent_auth_failed"));
+    }
+
+    /** O3 (agent-protocol §5.5): config.current, config.render (no Docker → checks docker_unavailable), config.apply params. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void configurationOperations() {
+        AgentClient c = client(KEY);
+        JsonNode current = c.get("/v1/config", Map.of());
+        assertThat(current.path("settingsVersion").asInt(-1)).isZero();
+        assertThat(current.path("source").asString()).isIn("derived", "bootstrap");
+        assertThat(current.path("baseSha256").asString()).matches("^[0-9a-f]{64}$");
+        assertThat(current.path("settings").path("tls").path("mode").asString()).isNotEmpty();
+        assertThat(current.path("settings").path("backup").path("retentionDays").asInt()).isPositive();
+        Map<String, Object> settings = net.rdlultra.shared.json.Json.read(current.path("settings").toString(), Map.class);
+
+        // without SERVER_IP (no installation) the site needs a domain: typed problem, nothing rendered
+        JsonNode noDomain = c.postQuery("/v1/config/render", Map.of("settingsVersion", 1, "settings", settings),
+                Duration.ofSeconds(45));
+        assertThat(noDomain.path("valid").asBoolean(true)).isFalse();
+        assertThat(noDomain.path("problems").get(0).path("field").asString()).isEqualTo("site.domain");
+        assertThat(noDomain.path("problems").get(0).path("code").asString()).isEqualTo("required");
+        ((Map<String, Object>) settings.get("site")).put("domain", "arastirma.example.edu.tr");
+
+        JsonNode render = c.postQuery("/v1/config/render", Map.of("settingsVersion", 1, "settings", settings),
+                Duration.ofSeconds(45));
+        assertThat(render.path("valid").asBoolean(true)).isFalse();
+        assertThat(render.path("baseSha256").asString()).isEqualTo(current.path("baseSha256").asString());
+        assertThat(render.path("files").isArray()).isTrue();
+        boolean dockerUnavailable = false;
+        for (JsonNode ch : render.path("checks")) {
+            if (ch.path("name").asString().equals("schema")) {
+                assertThat(ch.path("ok").asBoolean()).as(render.toString()).isTrue();
+            }
+            dockerUnavailable |= ch.path("name").asString().equals("caddy") && !ch.path("ok").asBoolean()
+                    && ch.path("detail").asString().equals("docker_unavailable");
+        }
+        assertThat(dockerUnavailable).isTrue();
+
+        // the document is closed: unknown members and invalid values never render
+        Map<String, Object> unknown = new java.util.LinkedHashMap<>(settings);
+        unknown.put("files", Map.of("path", "/etc/passwd"));
+        assertThatThrownBy(() -> c.postQuery("/v1/config/render", Map.of("settingsVersion", 1, "settings", unknown),
+                Duration.ofSeconds(45))).isInstanceOfSatisfying(AgentException.class, e -> {
+                    assertThat(e.apiStatus()).isEqualTo(400);
+                    assertThat(e.apiCode()).isEqualTo("invalid_params");
+                });
+        assertThatThrownBy(() -> c.post("/v1/jobs", Map.of("type", "config.apply", "params", Map.of("settingsVersion", 1),
+                "requestedBy", "user:test", "reason", "contract test"), "contract-9"))
+                .isInstanceOfSatisfying(AgentException.class, e -> assertThat(e.apiCode()).isEqualTo("invalid_params"));
     }
 
     @Test

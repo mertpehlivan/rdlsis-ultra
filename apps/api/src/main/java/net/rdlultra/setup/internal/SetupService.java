@@ -56,6 +56,7 @@ class SetupService implements ApplicationRunner {
     private final net.rdlultra.records.CatalogSetup catalog;
     private final org.springframework.transaction.support.TransactionTemplate tx;
     private final boolean installCatalog;
+    private final SetupWizardService wizard;
 
     SetupService(SetupStateRepository states, InstitutionSetup institutions, UserDirectory users,
                  AccessService access, AuditLog audit, Clock clock,
@@ -63,7 +64,8 @@ class SetupService implements ApplicationRunner {
                  @Value("${app.security.setup-token-file:}") String tokenFile,
                  net.rdlultra.records.CatalogSetup catalog,
                  org.springframework.transaction.PlatformTransactionManager txManager,
-                 @Value("${app.setup.install-catalog:true}") boolean installCatalog) {
+                 @Value("${app.setup.install-catalog:true}") boolean installCatalog, SetupWizardService wizard) {
+        this.wizard = wizard;
         this.tokenFile = tokenFile;
         this.catalog = catalog;
         this.tx = new org.springframework.transaction.support.TransactionTemplate(txManager);
@@ -133,8 +135,13 @@ class SetupService implements ApplicationRunner {
     record CatalogueReport(String region, int installed, int skipped, List<String> failed, String error) {
     }
 
-    /** Result of a completed setup; the enrolment token lets the first administrator enrol MFA (M5). */
-    record SetupResult(boolean completed, CatalogueReport catalogue, String adminMfaEnrolmentToken) {
+    /**
+     * Result of a completed setup; the enrolment token lets the first administrator enrol MFA (M5). {@code finishTicket}
+     * (shown once) opens the wizard's summary and first backup for 2 h; {@code checks} are the wizard's test results;
+     * {@code configJobId} = config.apply of the draft's backup policy (null when unchanged).
+     */
+    record SetupResult(boolean completed, CatalogueReport catalogue, String adminMfaEnrolmentToken, String finishTicket,
+                       Map<String, Object> checks, String siteUrl, UUID configJobId) {
     }
 
     /**
@@ -149,7 +156,15 @@ class SetupService implements ApplicationRunner {
         if (installCatalog) {
             report = installCatalogue(institution.regionProfile());
         }
-        return new SetupResult(true, report, enrolment);
+        SetupWizardService.Finish finish = null;
+        try {
+            finish = wizard.afterCompletion(adminId);
+        } catch (RuntimeException e) {
+            log.error("Applying the setup wizard drafts failed; the installation stays completed", e);
+        }
+        return new SetupResult(true, report, enrolment, finish == null ? null : finish.ticket(),
+                finish == null ? Map.of() : finish.checks(), finish == null ? null : finish.siteUrl(),
+                finish == null ? null : finish.configJobId());
     }
 
     private CatalogueReport installCatalogue(String region) {

@@ -42,6 +42,8 @@ public final class Ctx {
     public final RefData ref;
     public final Validator validator;
     public final Mapping mapping;
+    /** Administrator code-mapping decisions (panel wizard) and the gaps found in this run. */
+    public CodeMap codeMap = CodeMap.empty();
     public final Instant now = Instant.now();
     /** Phase → outcome → count. */
     public final Map<String, Map<String, Integer>> counts = new LinkedHashMap<>();

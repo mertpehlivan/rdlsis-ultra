@@ -5,7 +5,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.time.Duration;
 
 /**
- * MAW settings (env names kept from rdl-sis for operators: MAW_BASE_URL, MAW_API_KEY, …).
+ * MAW tuning (env names kept from rdl-sis for operators: MAW_POLL_INTERVAL, MAW_RATE_PER_MINUTE, …). The connection
+ * itself (base URL, API key) is an application setting in the database ({@code AppSettings.maw()}); {@code baseUrl} /
+ * {@code apiKey} here are only its first-boot seeds (kurulum-yonetimi §3) and are not read by the client.
  *
  * @param ratePerMinute    shared token budget for all replicas (MAW limit is 120/min per key)
  * @param userShare        fraction of the budget background lanes may not consume (reserved for user requests)
@@ -30,7 +32,8 @@ record MawProperties(String baseUrl, String apiKey, Duration pollInterval, doubl
         readTimeout = readTimeout == null ? Duration.ofSeconds(30) : readTimeout;
     }
 
-    boolean configured() {
-        return baseUrl != null && !baseUrl.isBlank() && apiKey != null && !apiKey.isBlank();
+    @Override
+    public String toString() {
+        return "MawProperties[pollInterval=" + pollInterval + ", ratePerMinute=" + ratePerMinute + "]";
     }
 }

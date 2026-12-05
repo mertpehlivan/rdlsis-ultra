@@ -7,9 +7,8 @@ import net.rdlultra.shared.domain.DomainException;
 import net.rdlultra.shared.domain.Locales;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -39,19 +38,17 @@ class MailService implements Mailer {
     private final EmailTemplateRepository templates;
     private final EmailMessageRepository messages;
     private final EmailPreferences preferences;
-    private final JavaMailSender sender;
+    private final MailTransport transport;
     private final Clock clock;
-    private final String from;
     private final InstitutionInfo institution;
 
     MailService(EmailTemplateRepository templates, EmailMessageRepository messages, EmailPreferences preferences,
-                JavaMailSender sender, Clock clock, @Value("${app.mail.from}") String from, InstitutionInfo institution) {
+                MailTransport transport, Clock clock, InstitutionInfo institution) {
         this.templates = templates;
         this.messages = messages;
         this.preferences = preferences;
-        this.sender = sender;
+        this.transport = transport;
         this.clock = clock;
-        this.from = from;
         this.institution = institution;
     }
 
@@ -151,6 +148,11 @@ class MailService implements Mailer {
     @SchedulerLock(name = "mail-dispatch", lockAtMostFor = "PT2M")
     @Transactional
     public void dispatchDue() {
+        JavaMailSenderImpl sender = transport.sender();
+        if (sender == null) {
+            return; // no SMTP server configured yet (Sistem → Yapılandırma): messages stay queued
+        }
+        String from = transport.from();
         Instant now = Instant.now(clock);
         List<EmailMessage> due = messages.findDue(now, PageRequest.of(0, 50));
         for (EmailMessage msg : due) {

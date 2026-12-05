@@ -18,6 +18,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -50,12 +52,15 @@ class PeopleService implements PersonDirectory, net.rdlultra.people.PeopleIntegr
     private final AuditLog audit;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final FileErasureLedger erasureLedger;
 
     PeopleService(PersonRepository people, AffiliationRepository affiliations, AcademicTitleRepository titles,
                   DegreeRepository degrees, AppointmentRepository appointments, PersonIdentifierRepository identifiers,
                   EmploymentRepository employment, LanguageSkillRepository languages, ResearchAreaRepository researchAreas,
                   net.rdlultra.platform.InstitutionInfo institution, ReferenceData reference, OrgDirectory org,
-                  UserDirectory users, AccessService access, AuditLog audit, ApplicationEventPublisher events, Clock clock) {
+                  UserDirectory users, AccessService access, AuditLog audit, ApplicationEventPublisher events, Clock clock,
+                  FileErasureLedger erasureLedger) {
+        this.erasureLedger = erasureLedger;
         this.researchAreas = researchAreas;
         this.institution = institution;
         this.people = people;
@@ -229,10 +234,72 @@ class PeopleService implements PersonDirectory, net.rdlultra.people.PeopleIntegr
         events.publishEvent(new PeopleEvents.PersonChanged(id));
     }
 
-    /** KVKK/GDPR erasure: anonymise, shred audit payloads, remove identifiers; MAW deletion follows via event. */
+    /**
+     * KVKK/GDPR erasure: anonymise, shred audit payloads, remove identifiers; MAW deletion follows via event.
+     * The erasure ledger outside the database gets an {@code intent} first (no ledger, no erasure: the proof comes
+     * first), then {@code committed} after commit or {@code aborted} after rollback; a database restore from an older
+     * backup re-applies the erasure ({@link ErasureLedgerJobs}).
+     */
     @Transactional
     void erase(UUID id, String reason) {
         Person p = load(id);
+        erasureLedger.append(FileErasureLedger.Op.INTENT, id);
+        erasureLedger.beginInFlight(id);
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        erasureLedger.appendQuietly(FileErasureLedger.Op.COMMITTED, id);
+                    }
+
+                    @Override
+                    public void afterCompletion(int status) {
+                        try {
+                            if (status == STATUS_ROLLED_BACK) {
+                                erasureLedger.appendQuietly(FileErasureLedger.Op.ABORTED, id);
+                            }
+                        } finally {
+                            erasureLedger.endInFlight(id);
+                        }
+                    }
+                });
+        // M6: the free-text reason may name the person — only its hash stays in the (unshreddable) erasure record
+        eraseNow(p, Map.of("reasonSha256", net.rdlultra.shared.crypto.Hashing.sha256Hex(reason)), "KVKK erasure");
+    }
+
+    /**
+     * Re-applies a ledger-recorded erasure after a database restore brought the person back. Writes no ledger entry
+     * (the original {@code committed} entry stays the proof). False when the person is gone or already erased.
+     */
+    @Transactional
+    boolean reapplyErasure(UUID id) {
+        Optional<Person> p = people.findById(id);
+        if (p.isEmpty() || p.get().getStatus() == Person.Status.ERASED) {
+            return false;
+        }
+        eraseNow(p.get(), Map.of("reapplied", true, "source", "erasure-ledger"), "KVKK erasure re-applied after restore");
+        return true;
+    }
+
+    /** Erasure state as stored (soft-deleted rows included); empty when the person does not exist. */
+    Optional<Person.Status> storedStatus(UUID id) {
+        return people.findById(id).map(Person::getStatus);
+    }
+
+    /** Of the given ids, those whose person row exists and is not erased. */
+    List<UUID> notErased(java.util.Collection<UUID> ids) {
+        List<UUID> all = List.copyOf(ids);
+        List<UUID> out = new java.util.ArrayList<>();
+        for (int i = 0; i < all.size(); i += 500) {
+            people.findAllById(all.subList(i, Math.min(all.size(), i + 500))).stream()
+                    .filter(p -> p.getStatus() != Person.Status.ERASED)
+                    .forEach(p -> out.add(p.getId()));
+        }
+        return out;
+    }
+
+    private void eraseNow(Person p, Map<String, Object> auditChanges, String auditReason) {
+        UUID id = p.getId();
         Long maw = p.getMawResearcherId();
         String profilePathHash = net.rdlultra.shared.crypto.Hashing.sha256Hex("/researchers/" + p.getSlug());
         identifiers.findByPerson(id).forEach(i -> i.markDeleted(Instant.now(clock)));
@@ -243,10 +310,7 @@ class PeopleService implements PersonDirectory, net.rdlultra.people.PeopleIntegr
         p.erase(Instant.now(clock));
         // M6: the linked account is disabled + anonymised and its sessions end (identity is upstream of people)
         users.eraseForPerson(id);
-        // M6: the free-text reason may name the person — only its hash stays in the (unshreddable) erasure record
-        audit.record(AuditEntry.of("person.erase", "Person", id)
-                .withChanges(Map.of("reasonSha256", net.rdlultra.shared.crypto.Hashing.sha256Hex(reason)))
-                .withReason("KVKK erasure"));
+        audit.record(AuditEntry.of("person.erase", "Person", id).withChanges(auditChanges).withReason(auditReason));
         audit.erasePerson(id);
         events.publishEvent(new PeopleEvents.PersonErased(id, maw, profilePathHash));
     }

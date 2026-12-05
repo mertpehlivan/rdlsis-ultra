@@ -1,7 +1,6 @@
 package net.rdlultra.communication.internal;
 
 import net.rdlultra.communication.Mailer;
-import net.rdlultra.shared.crypto.Hashing;
 import net.rdlultra.shared.crypto.MasterKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,13 +33,14 @@ class EmailPreferences {
     private final JdbcTemplate jdbc;
     private final MasterKey key;
     private final Clock clock;
-    private final String publicBaseUrl;
+    /** Public base URL: database setting (AppSettings), read at use — environment value only as a first-boot seed. */
+    private final net.rdlultra.platform.AppSettings appSettings;
 
-    EmailPreferences(JdbcTemplate jdbc, MasterKey key, Clock clock, @Value("${app.public-base-url}") String publicBaseUrl) {
+    EmailPreferences(JdbcTemplate jdbc, MasterKey key, Clock clock, net.rdlultra.platform.AppSettings appSettings) {
         this.jdbc = jdbc;
         this.key = key;
         this.clock = clock;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        this.appSettings = appSettings;
     }
 
     static boolean isCategory(String c) {
@@ -93,7 +93,7 @@ class EmailPreferences {
             return Optional.empty();
         }
         String payload = token.substring(0, dot);
-        if (!Hashing.constantTimeEquals(key.mac(PURPOSE, payload), token.substring(dot + 1))) {
+        if (!key.macMatches(PURPOSE, payload, token.substring(dot + 1))) { // retired KEKs within the grace window (O6)
             return Optional.empty();
         }
         try {
@@ -105,7 +105,7 @@ class EmailPreferences {
     }
 
     String unsubscribeUrl(String email, String category, String locale) {
-        return publicBaseUrl + "/" + locale + "/email/unsubscribe/" + token(email, category);
+        return appSettings.publicBaseUrl() + "/" + locale + "/email/unsubscribe/" + token(email, category);
     }
 
     static String norm(String email) {

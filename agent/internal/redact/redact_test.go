@@ -55,3 +55,10 @@ func TestLongLinesTruncated(t *testing.T) {
 		t.Fatalf("len %d", len(got))
 	}
 }
+
+func TestLiterals(t *testing.T) {
+	got := Literals("key=abcdefgh and abcdefghij, short abc", []string{"abcdefgh", "abcdefghij", "abc"})
+	if got != "key=[REDACTED] and [REDACTED], short abc" {
+		t.Fatalf("%q", got)
+	}
+}

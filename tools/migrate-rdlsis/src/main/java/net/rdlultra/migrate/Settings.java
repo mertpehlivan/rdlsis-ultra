@@ -34,6 +34,24 @@ public final class Settings {
     /** Optional JSON file overriding/extending the bundled mapping resources. */
     public Path mappingOverrides;
 
+    // ---- panel import wizard (O9): agent job containers
+    /** Secrets come as one JSON object on stdin ({@code --secrets-stdin}); never env, argv or files. */
+    public boolean secretsStdin;
+    /** Encrypted source snapshot: written by {@code snapshot}, read by plan/migrate instead of the live source. */
+    public Path snapshot;
+    /** AES-256 key of the snapshot (stdin {@code snapshotKey}, base64). */
+    public byte[] snapshotKey;
+    /** Uploaded pg_dump file restored into a temporary PostgreSQL ({@code snapshot --from-dump}). */
+    public Path fromDump;
+    /** PEM CA certificate of the source server (stdin {@code sourceCaPem}). */
+    public String sourceCaPem;
+    /** Also read rdl-sis' SMTP settings (system_settings.SMTP_CONFIG); the password leaves the tool sealed. */
+    public boolean smtp;
+    /** Administrator code-mapping decisions ({@link net.rdlultra.migrate.migrate.CodeMap}). */
+    public Path codeMapFile;
+    /** Print {@code @@phase <name>} progress markers on stdout (recorded as job steps by the agent). */
+    public boolean phaseMarkers;
+
     public static Settings from(String[] args, Map<String, String> env) {
         Settings s = new Settings();
         s.sourceUrl = env.get("RDLSIS_JDBC_URL");
@@ -75,7 +93,48 @@ public final class Settings {
         if (a.containsKey("mapping")) {
             s.mappingOverrides = Path.of(a.get("mapping"));
         }
+        s.secretsStdin = a.containsKey("secrets-stdin");
+        s.phaseMarkers = s.secretsStdin || a.containsKey("phase-markers");
+        if (a.containsKey("snapshot")) {
+            s.snapshot = Path.of(a.get("snapshot"));
+        }
+        if (a.containsKey("from-dump")) {
+            s.fromDump = Path.of(a.get("from-dump"));
+        }
+        if (a.containsKey("code-map")) {
+            s.codeMapFile = Path.of(a.get("code-map"));
+        }
+        s.smtp = a.containsKey("smtp");
+        if (!java.util.List.of("tr", "en", "az").contains(s.locale)) {
+            throw new IllegalArgumentException("--locale must be tr, en or az");
+        }
         return s;
+    }
+
+    /**
+     * Applies the stdin secrets object: {@code sourcePassword}, {@code targetPassword}, {@code snapshotKey}
+     * (base64, 32 bytes), {@code sourceCaPem}. Unknown keys are refused.
+     */
+    public void applySecrets(Map<String, Object> secrets) {
+        for (Map.Entry<String, Object> e : secrets.entrySet()) {
+            if (e.getValue() != null && !(e.getValue() instanceof String)) {
+                throw new IllegalArgumentException("secret " + e.getKey() + " must be a string");
+            }
+            String v = (String) e.getValue();
+            switch (e.getKey()) {
+                case "sourcePassword" -> sourcePassword = v;
+                case "targetPassword" -> targetPassword = v;
+                case "sourceCaPem" -> sourceCaPem = v;
+                case "snapshotKey" -> {
+                    byte[] k = v == null ? null : java.util.Base64.getDecoder().decode(v);
+                    if (k != null && k.length != 32) {
+                        throw new IllegalArgumentException("snapshotKey must be 32 bytes");
+                    }
+                    snapshotKey = k;
+                }
+                default -> throw new IllegalArgumentException("unknown secret " + e.getKey());
+            }
+        }
     }
 
     static Map<String, String> flags(String[] args) {

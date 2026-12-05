@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { NOTIFICATION_TYPES, type NotificationItem, type NotificationType } from "@/lib/api/ops-types";
+import { isKnownCheck } from "@/lib/hardening";
 import { safeReturnTo } from "@/lib/safe-url";
 
 export const NOTIFICATIONS_KEY = ["me", "notifications"] as const;
@@ -14,7 +15,9 @@ export function isNotificationType(value: string): value is NotificationType {
 
 /**
  * The server stores locale-less panel paths ("/panel/cv/inbox", "/panel/reports?job=…", system jobs at
- * "/panel/admin/system/jobs/{id}", approvals at "/panel/admin/system/approvals") and uses the same routes in
+ * "/panel/admin/system/jobs/{id}", approvals at "/panel/admin/system/approvals", certificates at
+ * "/panel/admin/system/certificates", hardening and break-glass at "/panel/admin/system/hardening") and uses the
+ * same routes in
  * e-mails. Only same-site /panel paths are followed; anything else opens the list.
  */
 export function notificationHref(link: string | null | undefined): string {
@@ -35,6 +38,10 @@ const OPS_OPERATIONS = [
   "cert.upload",
   "secret.rotate",
   "diag.bundle",
+  "hardening.audit",
+  "admin.reset_mfa",
+  "migration.export",
+  "migration.import",
 ];
 
 function num(value: unknown): number {
@@ -50,6 +57,7 @@ function str(value: unknown): string {
 export function useNotificationText(): (n: Pick<NotificationItem, "type" | "payload" | "text">) => string {
   const t = useTranslations("notifications.types");
   const to = useTranslations("notifications.operations");
+  const th = useTranslations("system.hardening.check");
   return useCallback(
     (n) => {
       const p = n.payload ?? {};
@@ -88,8 +96,29 @@ export function useNotificationText(): (n: Pick<NotificationItem, "type" | "payl
           return t("OPS_JOB_FAILED", { title: operation() });
         case "OPS_APPROVAL_REQUESTED":
           return t("OPS_APPROVAL_REQUESTED", { title: operation() });
+        case "OPS_UPDATE_AVAILABLE":
+          // title = the release version ("1.4.3")
+          return t("OPS_UPDATE_AVAILABLE", { title: str(p.version ?? p.title) });
+        case "OPS_CERT_EXPIRING":
+          // payload {title: domain, domain, daysLeft, threshold, notAfter, sha256}
+          return t("OPS_CERT_EXPIRING", { title: str(p.domain ?? p.title), days: num(p.daysLeft) });
+        case "OPS_CERT_RENEWAL_STUCK":
+          return t("OPS_CERT_RENEWAL_STUCK", { title: str(p.domain ?? p.title), days: num(p.daysLeft) });
+        case "OPS_HARDENING_FAILED": {
+          // payload {title: comma-separated check ids, count, checks}: the checks named in the UI language.
+          const ids = Array.isArray(p.checks)
+            ? p.checks.map(str)
+            : str(p.title)
+                .split(",")
+                .map((s) => s.trim());
+          const names = ids.filter(Boolean).map((id) => (isKnownCheck(id) ? th(`${id}.title`) : id));
+          return t("OPS_HARDENING_FAILED", { count: num(p.count) || names.length, title: names.join(", ") });
+        }
+        case "OPS_BREAK_GLASS":
+          // payload {title: kind, kind: "MFA_RESET", occurredAt}
+          return t("OPS_BREAK_GLASS");
       }
     },
-    [t, to],
+    [t, to, th],
   );
 }

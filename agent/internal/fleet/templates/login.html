@@ -1,0 +1,12 @@
+{{template "head" .}}
+<section class="login">
+  <h1>Operator sign-in</h1>
+  {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+  <form method="post" action="/login" autocomplete="off">
+    <label>User name <input name="username" required maxlength="64" autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+    <label>Authenticator code <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+    <button type="submit">Sign in</button>
+  </form>
+</section>
+{{template "foot" .}}

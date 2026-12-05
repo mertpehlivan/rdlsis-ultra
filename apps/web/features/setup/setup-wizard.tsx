@@ -1,28 +1,40 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, CheckCircle2, Copy, KeyRound, Landmark, Library, ShieldAlert, UserCog } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import {
+  Check,
+  DatabaseBackup,
+  Globe,
+  KeyRound,
+  Landmark,
+  Library,
+  ListChecks,
+  Mail,
+  PlugZap,
+  UserCog,
+  type LucideIcon,
+} from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useCallback, useState } from "react";
 import { FormProvider, useForm, type FieldPath } from "react-hook-form";
 import { z } from "@/lib/zod";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { InstitutionFields } from "@/features/institution/institution-fields";
 import {
   emptyInstitution,
+  fromSettingsData,
   INSTITUTION_SERVER_FIELDS,
   toSettingsData,
 } from "@/features/institution/institution-form-model";
-import { refreshPublicConfig } from "@/lib/actions";
+import { SETUP_LAST_DRAFT_STEP, type SetupDraft } from "@/lib/api/config-types";
 import { isApiError } from "@/lib/api/errors";
 import { setupApi } from "@/lib/api/endpoints";
 import type { SetupResult } from "@/lib/api/types";
 import { rememberEnrolmentToken } from "@/lib/mfa-handoff";
-import { toast } from "@/components/ui/toast";
 import { applyServerFieldErrors, useProblemMessage, useValidationMessage } from "@/lib/use-messages";
 import { cn } from "@/lib/utils";
 import {
@@ -34,6 +46,8 @@ import {
   passwordField,
   requiredText,
 } from "@/lib/validation";
+import { CatalogueStep, SummaryStep } from "./setup-finish";
+import { BackupStep, MailStep, MawStep, RorLookup, SiteStep, StepFooter, type SaveDraft } from "./setup-steps";
 
 const schema = z
   .object({
@@ -58,20 +72,27 @@ const schema = z
 type Values = z.input<typeof schema>;
 type Output = z.output<typeof schema>;
 
-const STEP_FIELDS: FieldPath<Values>[][] = [["token"], ["institution"], ["admin"]];
+/**
+ * Steps (agent-protocol §9.8): 0 token · 1 institution · 2 domain & TLS · 3 e-mail · 4 MAW · 5 backup policy ·
+ * 6 first administrator → complete · 7 catalogue report · 8 summary and first backup.
+ */
+const STEP = { token: 0, institution: 1, site: 2, mail: 3, maw: 4, backup: 5, admin: 6, catalogue: 7, summary: 8 } as const;
 
 /** Which step owns a problem code returned by POST /setup/complete. */
 const STEP_FOR_CODE: Record<string, number> = {
-  setup_token_invalid: 0,
-  unsupported_locale: 1,
-  default_locale_not_required: 1,
-  missing_required_translation: 1,
-  password_too_short: 2,
-  password_too_long: 2,
-  password_too_simple: 2,
-  password_contains_email: 2,
-  email_taken: 2,
+  setup_token_invalid: STEP.token,
+  unsupported_locale: STEP.institution,
+  default_locale_not_required: STEP.institution,
+  missing_required_translation: STEP.institution,
+  password_too_short: STEP.admin,
+  password_too_long: STEP.admin,
+  password_too_simple: STEP.admin,
+  password_contains_email: STEP.admin,
+  email_taken: STEP.admin,
 };
+
+/** Draft sections that may be skipped, shown on their step. */
+const SKIPPABLE_STEP: Record<string, number> = { mail: STEP.mail, maw: STEP.maw };
 
 export function SetupWizard() {
   const t = useTranslations("setup");
@@ -79,9 +100,12 @@ export function SetupWizard() {
   const tc = useTranslations("common");
   const vm = useValidationMessage();
   const problem = useProblemMessage();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState<number>(STEP.token);
+  const [draft, setDraft] = useState<SetupDraft | null>(null);
+  const [resumed, setResumed] = useState(false);
   const [done, setDone] = useState<SetupResult | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const form = useForm<Values, unknown, Output>({
     resolver: zodResolver(schema),
@@ -97,41 +121,78 @@ export function SetupWizard() {
     handleSubmit,
     trigger,
     setError,
+    getValues,
+    setValue,
     formState: { errors, isSubmitting },
   } = form;
 
-  const steps = [
+  const steps: { title: string; description: string; icon: LucideIcon }[] = [
     { title: t("tokenStep"), description: t("tokenStepDescription"), icon: KeyRound },
     { title: t("institutionStep"), description: t("institutionStepDescription"), icon: Landmark },
+    { title: t("siteStep"), description: t("siteStepDescription"), icon: Globe },
+    { title: t("mailStep"), description: t("mailStepDescription"), icon: Mail },
+    { title: t("mawStep"), description: t("mawStepDescription"), icon: PlugZap },
+    { title: t("backupStep"), description: t("backupStepDescription"), icon: DatabaseBackup },
     { title: t("adminStep"), description: t("adminStepDescription"), icon: UserCog },
+    { title: t("catalogueStep"), description: t("catalogueStepDescription"), icon: Library },
+    { title: t("summaryStep"), description: t("summaryStepDescription"), icon: ListChecks },
   ];
 
-  const [verifying, setVerifying] = useState(false);
+  // The token lives only in this form's memory (never a URL or storage): every draft call sends it in the body.
+  const save: SaveDraft = useCallback(
+    async (update) => {
+      const next = await setupApi.saveDraft({ token: getValues("token").trim(), ...update });
+      setDraft(next);
+      return next;
+    },
+    [getValues],
+  );
 
-  /** Step 1 checks the one-time token with the server before the institution details are entered. */
-  const verifyToken = async (): Promise<boolean> => {
-    setVerifying(true);
+  const go = (s: number) => {
+    setServerError(null);
+    setStep(s);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  /** Step 0: verify the one-time token, then load (or start) the server-side draft and resume at its step. */
+  const startWithToken = async () => {
+    if (!(await trigger("token", { shouldFocus: true }))) return;
+    setServerError(null);
+    setBusy(true);
     try {
-      const { valid } = await setupApi.verifyToken(form.getValues("token").trim());
+      const token = getValues("token").trim();
+      const { valid } = await setupApi.verifyToken(token);
       if (!valid) {
         setError("token", { type: "server", message: "setupToken" }, { shouldFocus: true });
         setServerError(t("tokenRejected"));
+        return;
       }
-      return valid;
+      const d = await setupApi.draft(token);
+      setDraft(d);
+      if (d.data.institution) setValue("institution", fromSettingsData(d.data.institution));
+      const target = Math.min(Math.max(d.step, STEP.institution), SETUP_LAST_DRAFT_STEP);
+      setResumed(d.step > STEP.institution);
+      go(target);
     } catch (err) {
       setServerError(problem(err));
-      return false;
     } finally {
-      setVerifying(false);
+      setBusy(false);
     }
   };
 
-  const next = async () => {
-    const ok = await trigger(STEP_FIELDS[step], { shouldFocus: true });
-    if (!ok) return;
+  /** Step 1: the institution section of the draft. */
+  const saveInstitution = async () => {
+    if (!(await trigger("institution", { shouldFocus: true }))) return;
     setServerError(null);
-    if (step === 0 && !(await verifyToken())) return;
-    setStep((s) => Math.min(s + 1, steps.length - 1));
+    setBusy(true);
+    try {
+      await save({ step: STEP.site, section: "institution", data: { institution: toSettingsData(getValues("institution")) } });
+      go(STEP.site);
+    } catch (err) {
+      setServerError(t("draftFailed", { message: problem(err) }));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const onSubmit = handleSubmit(async (values) => {
@@ -147,6 +208,7 @@ export function SetupWizard() {
       // The security page of this tab prefills the token after sign-in (it is still shown once for copying).
       if (result?.adminMfaEnrolmentToken) rememberEnrolmentToken(result.adminMfaEnrolmentToken);
       setDone(result ?? { completed: true, catalogue: null, adminMfaEnrolmentToken: null });
+      go(STEP.catalogue);
     } catch (err) {
       setServerError(problem(err));
       if (!isApiError(err)) return;
@@ -159,30 +221,44 @@ export function SetupWizard() {
         "admin.email": "admin.email",
         "admin.displayName": "admin.displayName",
         "admin.password": "admin.password",
-        ...Object.fromEntries(
-          Object.values(INSTITUTION_SERVER_FIELDS).map((f) => [f, f as FieldPath<Values>]),
-        ),
+        ...Object.fromEntries(Object.values(INSTITUTION_SERVER_FIELDS).map((f) => [f, f as FieldPath<Values>])),
       });
       if (target !== undefined) setStep(target);
       else if (mapped) {
         const first = err.errors[0]?.field ?? "";
-        setStep(first.startsWith("admin") ? 2 : first.startsWith("institution") ? 1 : 0);
+        setStep(first.startsWith("admin") ? STEP.admin : first.startsWith("institution") ? STEP.institution : STEP.token);
       }
     }
+  }, (invalid) => {
+    // A resumed draft may lack a valid institution section: show the step that owns the first error.
+    if (invalid.token) go(STEP.token);
+    else if (invalid.institution) go(STEP.institution);
   });
 
-  if (done) return <SetupDone result={done} />;
-
+  const completed = done !== null;
+  const back = (
+    <Button
+      type="button"
+      variant="secondary"
+      onClick={() => go(Math.max(STEP.token, step - 1))}
+      disabled={step === STEP.token || completed || isSubmitting || busy}
+    >
+      {tc("back")}
+    </Button>
+  );
+  const stepProps = { token: getValues("token").trim(), draft, save, next: () => go(step + 1), back };
   const current = steps[step];
+
   return (
     <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <nav aria-label={t("stepsLabel")}>
-        <ol className="flex gap-2 lg:flex-col">
+        <ol className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap">
           {steps.map((s, i) => {
             const state = i < step ? "done" : i === step ? "current" : "todo";
+            const skipped = Object.entries(SKIPPABLE_STEP).some(([section, n]) => n === i && draft?.skipped?.includes(section));
             const Icon = s.icon;
             return (
-              <li key={s.title} className="flex-1 lg:flex-none">
+              <li key={s.title} className="lg:flex-none">
                 <div
                   aria-current={state === "current" ? "step" : undefined}
                   className={cn(
@@ -194,13 +270,17 @@ export function SetupWizard() {
                   <span
                     className={cn(
                       "flex size-7 shrink-0 items-center justify-center rounded-full border",
-                      state === "done" && "border-success bg-success-soft text-success",
+                      state === "done" && !skipped && "border-success bg-success-soft text-success",
                       state === "current" && "border-accent text-accent",
                     )}
                   >
-                    {state === "done" ? <Check className="size-4" aria-hidden="true" /> : <Icon className="size-4" aria-hidden="true" />}
+                    {state === "done" && !skipped ? <Check className="size-4" aria-hidden="true" /> : <Icon className="size-4" aria-hidden="true" />}
                   </span>
-                  <span className="hidden sm:inline">{s.title}</span>
+                  <span className="hidden lg:inline">
+                    {s.title}
+                    {skipped ? <span className="block text-xs font-normal text-muted">{t("skippedBadge")}</span> : null}
+                  </span>
+                  <span className="sr-only lg:hidden">{s.title}</span>
                 </div>
               </li>
             );
@@ -209,186 +289,94 @@ export function SetupWizard() {
       </nav>
 
       <FormProvider {...form}>
-        <form onSubmit={onSubmit} noValidate>
-          <Card>
-            <CardHeader>
-              <p className="text-xs font-semibold tracking-wider text-accent uppercase">
-                {t("stepOf", { current: step + 1, total: steps.length })}
-              </p>
-              <CardTitle className="text-xl">{current.title}</CardTitle>
-              <CardDescription>{current.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-6">
-              {serverError ? <Callout variant="danger">{serverError}</Callout> : null}
+        <Card>
+          <CardHeader>
+            <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+              {t("stepOf", { current: step + 1, total: steps.length })}
+            </p>
+            <CardTitle className="text-xl">{current.title}</CardTitle>
+            <CardDescription>{current.description}</CardDescription>
+          </CardHeader>
 
-              <div hidden={step !== 0} className="flex flex-col gap-5">
-                <FormField label={t("token")} hint={t("tokenHint")} error={vm(errors.token?.message)} required>
-                  {(p) => (
-                    <Input
-                      {...p}
-                      {...register("token")}
-                      autoComplete="off"
-                      spellCheck={false}
-                      className="font-mono"
-                    />
-                  )}
-                </FormField>
-              </div>
-
-              <div hidden={step !== 1}>
-                <InstitutionFields applyRegionDefaults headingLevel={3} />
-              </div>
-
-              <div hidden={step !== 2} className="grid gap-5 sm:grid-cols-2">
-                <FormField label={ta("displayName")} hint={ta("displayNameHint")} error={vm(errors.admin?.displayName?.message)} required>
-                  {(p) => <Input {...p} {...register("admin.displayName")} autoComplete="name" />}
-                </FormField>
-                <FormField label={ta("email")} error={vm(errors.admin?.email?.message)} required>
-                  {(p) => <Input {...p} {...register("admin.email")} type="email" autoComplete="email" />}
-                </FormField>
-                <FormField
-                  label={ta("password")}
-                  hint={ta("passwordHint", { passwordMin: LIMITS.passwordMin })}
-                  error={vm(errors.admin?.password?.message)}
-                  required
-                >
-                  {(p) => <Input {...p} {...register("admin.password")} type="password" autoComplete="new-password" />}
-                </FormField>
-                <FormField label={ta("confirmPassword")} error={vm(errors.admin?.confirm?.message)} required>
-                  {(p) => <Input {...p} {...register("admin.confirm")} type="password" autoComplete="new-password" />}
-                </FormField>
-              </div>
+          {resumed && step >= STEP.institution && step <= STEP.admin ? (
+            <CardContent className="pb-0">
+              <Callout variant="accent" role="status">
+                {t("resumed")}
+              </Callout>
             </CardContent>
-            <CardFooter className="sm:justify-between">
-              <Button variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || isSubmitting}>
-                {tc("back")}
-              </Button>
-              {step < steps.length - 1 ? (
-                <Button onClick={next} loading={verifying}>
-                  {tc("continue")}
-                </Button>
-              ) : (
-                <Button type="submit" loading={isSubmitting}>
-                  {isSubmitting ? t("submitting") : t("submit")}
-                </Button>
-              )}
-            </CardFooter>
-          </Card>
-        </form>
+          ) : null}
+
+          {step === STEP.token || step === STEP.institution || step === STEP.admin ? (
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (step === STEP.token) void startWithToken();
+                else if (step === STEP.institution) void saveInstitution();
+                else void onSubmit(e);
+              }}
+            >
+              <CardContent className="flex flex-col gap-6">
+                {serverError ? <Callout variant="danger">{serverError}</Callout> : null}
+
+                {step === STEP.token ? (
+                  <FormField label={t("token")} hint={t("tokenHint")} error={vm(errors.token?.message)} required>
+                    {(p) => <Input {...p} {...register("token")} autoComplete="off" spellCheck={false} className="font-mono" />}
+                  </FormField>
+                ) : null}
+
+                {step === STEP.institution ? (
+                  <div className="flex flex-col gap-6">
+                    <RorLookup token={stepProps.token} />
+                    <InstitutionFields applyRegionDefaults headingLevel={3} />
+                    <p className="text-xs text-muted">{t("logoNote")}</p>
+                  </div>
+                ) : null}
+
+                {step === STEP.admin ? (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <FormField label={ta("displayName")} hint={ta("displayNameHint")} error={vm(errors.admin?.displayName?.message)} required>
+                      {(p) => <Input {...p} {...register("admin.displayName")} autoComplete="name" />}
+                    </FormField>
+                    <FormField label={ta("email")} error={vm(errors.admin?.email?.message)} required>
+                      {(p) => <Input {...p} {...register("admin.email")} type="email" autoComplete="email" />}
+                    </FormField>
+                    <FormField
+                      label={ta("password")}
+                      hint={ta("passwordHint", { passwordMin: LIMITS.passwordMin })}
+                      error={vm(errors.admin?.password?.message)}
+                      required
+                    >
+                      {(p) => <Input {...p} {...register("admin.password")} type="password" autoComplete="new-password" />}
+                    </FormField>
+                    <FormField label={ta("confirmPassword")} error={vm(errors.admin?.confirm?.message)} required>
+                      {(p) => <Input {...p} {...register("admin.confirm")} type="password" autoComplete="new-password" />}
+                    </FormField>
+                  </div>
+                ) : null}
+              </CardContent>
+              <StepFooter back={back}>
+                {step === STEP.admin ? (
+                  <Button type="submit" loading={isSubmitting}>
+                    {isSubmitting ? t("submitting") : t("submit")}
+                  </Button>
+                ) : (
+                  <Button type="submit" loading={busy}>
+                    {tc("continue")}
+                  </Button>
+                )}
+              </StepFooter>
+            </form>
+          ) : null}
+
+          {step === STEP.site ? <SiteStep {...stepProps} /> : null}
+          {step === STEP.mail ? <MailStep {...stepProps} /> : null}
+          {step === STEP.maw ? <MawStep {...stepProps} /> : null}
+          {step === STEP.backup ? <BackupStep {...stepProps} /> : null}
+          {step === STEP.catalogue && done ? <CatalogueStep result={done} next={() => go(STEP.summary)} /> : null}
+          {step === STEP.summary && done ? <SummaryStep result={done} /> : null}
+        </Card>
       </FormProvider>
     </div>
-  );
-}
-
-/** Result of the installation: catalogue report, the one-time MFA enrolment token and what to do next. */
-function SetupDone({ result }: { result: SetupResult }) {
-  const t = useTranslations("setup");
-  const tc = useTranslations("common");
-  const tp = useTranslations("problem");
-  const locale = useLocale();
-  const [leaving, setLeaving] = useState(false);
-  const { catalogue, adminMfaEnrolmentToken: token } = result;
-  /** Refreshes the cached public configuration (setup gate), then loads the sign-in page in full. */
-  const toLogin = async () => {
-    setLeaving(true);
-    await refreshPublicConfig().catch(() => undefined);
-    // A full page load on purpose (as in session-expiry.ts): the refreshed route of this page redirects away.
-    const target = new URL(`/${locale}/auth/login`, window.location.origin);
-    target.searchParams.set("returnTo", "/panel/account/security");
-    window.location.assign(target.href);
-  };
-  const copy = async () => {
-    if (!token) return;
-    try {
-      await navigator.clipboard.writeText(token);
-      toast.success(tc("copied"));
-    } catch {
-      // Clipboard unavailable: the token stays visible and selectable.
-    }
-  };
-  return (
-    <Card className="mx-auto max-w-2xl">
-      <CardContent className="flex flex-col gap-6 py-8">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-success-soft text-success">
-            <CheckCircle2 className="size-6" aria-hidden="true" />
-          </span>
-          <h2 className="font-serif text-2xl font-semibold">{t("doneTitle")}</h2>
-          <p className="max-w-md text-sm leading-6 text-muted">{t("doneBody")}</p>
-        </div>
-
-        <section aria-labelledby="setup-catalogue" className="flex flex-col gap-2 rounded-md border border-border p-4">
-          <h3 id="setup-catalogue" className="flex items-center gap-2 text-sm font-semibold">
-            <Library className="size-4 text-muted" aria-hidden="true" />
-            {t("catalogueTitle")}
-          </h3>
-          {!catalogue ? (
-            <p className="text-sm text-muted">{t("catalogueMissing")}</p>
-          ) : catalogue.error ? (
-            <Callout variant="warning">
-              <p>{tp("catalogue_install_failed")}</p>
-              <p>{t("catalogueError")}</p>
-            </Callout>
-          ) : (
-            <>
-              <p className="text-sm text-muted">{t("catalogueRegion", { region: catalogue.region })}</p>
-              <p className="text-sm">{t("catalogueSummary", { installed: catalogue.installed, skipped: catalogue.skipped })}</p>
-              {catalogue.failed.length > 0 ? (
-                <Callout variant="warning">
-                  <p className="break-words">{t("catalogueFailed", { codes: catalogue.failed.join(", ") })}</p>
-                </Callout>
-              ) : null}
-            </>
-          )}
-        </section>
-
-        <section aria-labelledby="setup-enrolment" className="flex flex-col gap-3 rounded-md border border-warning/40 bg-warning-soft p-4">
-          <h3 id="setup-enrolment" className="flex items-center gap-2 text-sm font-semibold">
-            <ShieldAlert className="size-4 text-warning" aria-hidden="true" />
-            {t("enrolmentTitle")}
-          </h3>
-          {token ? (
-            <>
-              <p className="text-sm leading-6">{t("enrolmentWarning")}</p>
-              <div className="flex flex-col gap-1.5">
-                <p id="setup-enrolment-label" className="text-xs font-medium text-muted">
-                  {t("enrolmentLabel")}
-                </p>
-                <div className="flex items-center gap-2">
-                  <code
-                    aria-labelledby="setup-enrolment-label"
-                    className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm break-all select-all"
-                  >
-                    {token}
-                  </code>
-                  <Button variant="secondary" size="icon" onClick={copy} aria-label={t("copyToken")}>
-                    <Copy aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
-            </>
-          ) : (
-            <p className="text-sm leading-6">{t("enrolmentMissing")}</p>
-          )}
-        </section>
-
-        <section aria-labelledby="setup-next" className="flex flex-col gap-2">
-          <h3 id="setup-next" className="text-sm font-semibold">
-            {t("nextStepsTitle")}
-          </h3>
-          <ol className="list-decimal space-y-1 ps-5 text-sm leading-6">
-            <li>{t("nextStep1")}</li>
-            <li>{t("nextStep2")}</li>
-            <li>{t("nextStep3")}</li>
-          </ol>
-        </section>
-
-        <div className="flex justify-center">
-          <Button size="lg" onClick={toLogin} loading={leaving}>
-            {t("goToMfaSetup")}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
   );
 }

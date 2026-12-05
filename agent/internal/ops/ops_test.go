@@ -19,6 +19,7 @@ import (
 
 	"rdlultra.net/agent/internal/config"
 	"rdlultra.net/agent/internal/docker"
+	"rdlultra.net/agent/internal/fsutil"
 	"rdlultra.net/agent/internal/jobs"
 )
 
@@ -34,6 +35,10 @@ var hmacKeyHex = strings.Repeat("ab", 32)
 func newTenv(t *testing.T) *tenv {
 	t.Helper()
 	home := t.TempDir()
+	// secrets (certificate store, rotated keys) are written below the test's temp dir
+	old := fsutil.ForbiddenSecretRoots
+	fsutil.ForbiddenSecretRoots = nil
+	t.Cleanup(func() { fsutil.ForbiddenSecretRoots = old })
 	for _, d := range []string{"agent/state", "agent/artifacts", "backups/base", "backups/wal", "config/caddy/state", "secrets"} {
 		os.MkdirAll(filepath.Join(home, d), 0o700)
 	}
@@ -68,7 +73,12 @@ func newTenv(t *testing.T) *tenv {
 
 func (te *tenv) run(t *testing.T, typ string, params string) *jobs.Job {
 	t.Helper()
-	j, _, err := te.eng.Submit(jobs.SubmitRequest{Type: typ, Params: json.RawMessage(params), RequestedBy: "user:1", Reason: "test run", Source: "panel"})
+	req := jobs.SubmitRequest{Type: typ, Params: json.RawMessage(params), RequestedBy: "user:1", Reason: "test run", Source: "panel"}
+	if typ == "backup.restore" {
+		approver, mode := "user:2", "four-eyes"
+		req.ApprovedBy, req.ApprovalMode = &approver, &mode
+	}
+	j, _, err := te.eng.Submit(req)
 	if err != nil {
 		t.Fatalf("submit %s: %v", typ, err)
 	}
@@ -408,50 +418,6 @@ func TestServiceLogsRedactedAndScoped(t *testing.T) {
 		if err := te.svc.ServiceLogs(context.Background(), bad, LogStreamOptions{}, func(StreamLine) error { return nil }); !IsNoService(err) {
 			t.Errorf("%q: %v", bad, err)
 		}
-	}
-}
-
-// TestHeartbeatSchema pins the K28 payload: exactly these keys, nothing institution- or person-specific.
-func TestHeartbeatSchema(t *testing.T) {
-	te := newTenv(t)
-	os.WriteFile(filepath.Join(te.home, "config", "installation-id"), []byte("5b0f7c1e-0000-4000-8000-000000000001\n"), 0o644)
-	te.d.addService("rdlultra", "ayse-custom-sidecar", "none") // must not leak into components
-	out := te.svc.HeartbeatPreview(context.Background())
-	b, _ := json.Marshal(out["payload"])
-	var m map[string]any
-	json.Unmarshal(b, &m)
-	keys := func(v any) []string {
-		var ks []string
-		for k := range v.(map[string]any) {
-			ks = append(ks, k)
-		}
-		sort.Strings(ks)
-		return ks
-	}
-	want := []string{"backup", "certificate", "channel", "components", "disk", "installationId", "schema", "sentAt", "version"}
-	if !reflect.DeepEqual(keys(m), want) {
-		t.Fatalf("payload keys %v", keys(m))
-	}
-	if !reflect.DeepEqual(keys(m["backup"]), []string{"lastSuccessAgeHours"}) || !reflect.DeepEqual(keys(m["certificate"]), []string{"daysLeft"}) || !reflect.DeepEqual(keys(m["disk"]), []string{"usedPercent"}) {
-		t.Fatalf("nested keys: %v", m)
-	}
-	for k := range m["components"].(map[string]any) {
-		if !allowedComponent[k] && k != "agent" {
-			t.Fatalf("component %q leaked", k)
-		}
-	}
-	s := string(b)
-	for _, bad := range []string{"example.edu.tr", "@", "ayse"} {
-		if strings.Contains(s, bad) {
-			t.Fatalf("payload contains %q: %s", bad, s)
-		}
-	}
-	if out["enabled"] != true {
-		t.Fatal("heartbeat should default to enabled (K28)")
-	}
-	os.WriteFile(filepath.Join(te.home, "config", "heartbeat.disabled"), nil, 0o644)
-	if te.svc.HeartbeatPreview(context.Background())["enabled"] != false {
-		t.Fatal("opt-out ignored")
 	}
 }
 

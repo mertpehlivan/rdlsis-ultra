@@ -63,8 +63,13 @@ func (s *Service) runRestart(ctx context.Context, jc *jobs.JobContext) (any, err
 }
 
 // waitHealthy waits until the container is healthy (or simply running when it has no healthcheck).
-func (s *Service) waitHealthy(ctx context.Context, jc *jobs.JobContext, id string) (string, error) {
-	deadline := time.Now().Add(s.HealthTimeout)
+func (s *Service) waitHealthy(ctx context.Context, jc runner, id string) (string, error) {
+	return s.waitHealthyFor(ctx, jc, id, s.HealthTimeout)
+}
+
+// waitHealthyFor is waitHealthy with an explicit deadline (a restored API runs migrations before it is healthy).
+func (s *Service) waitHealthyFor(ctx context.Context, jc runner, id string, timeout time.Duration) (string, error) {
+	deadline := time.Now().Add(timeout)
 	last := ""
 	for {
 		in, err := s.D.Inspect(ctx, id)
@@ -85,7 +90,7 @@ func (s *Service) waitHealthy(ctx context.Context, jc *jobs.JobContext, id strin
 			return h, fmt.Errorf("container %s (exit code %d)", in.State.Status, in.State.ExitCode)
 		}
 		if time.Now().After(deadline) {
-			return h, fmt.Errorf("not healthy after %s", s.HealthTimeout)
+			return h, fmt.Errorf("not healthy after %s", timeout)
 		}
 		jc.Beat()
 		select {
@@ -212,24 +217,33 @@ var StackOrder = []string{"postgres", "valkey", "s3", "api", "web", "caddy", "ba
 
 // StackDown stops the project's services in reverse dependency order (containers and volumes are kept).
 func (s *Service) StackDown(ctx context.Context, logf func(string, ...any)) error {
-	for i := len(StackOrder) - 1; i >= 0; i-- {
-		c, err := s.ServiceContainer(ctx, StackOrder[i])
+	return s.StopServices(ctx, logf, StackOrder...)
+}
+
+// StopServices stops the named services (given in dependency order) in reverse order; unknown services are skipped.
+func (s *Service) StopServices(ctx context.Context, logf func(string, ...any), names ...string) error {
+	for i := len(names) - 1; i >= 0; i-- {
+		c, err := s.ServiceContainer(ctx, names[i])
 		if IsNoService(err) {
 			continue
 		}
 		if err != nil {
 			return err
 		}
-		logf("stopping %s", StackOrder[i])
+		logf("stopping %s", names[i])
 		if err := s.D.Stop(ctx, c.ID, 60*time.Second); err != nil {
-			return fmt.Errorf("stop %s: %w", StackOrder[i], err)
+			return fmt.Errorf("stop %s: %w", names[i], err)
 		}
 	}
 	return nil
 }
 
 // StackUp starts the project's services in dependency order and waits for each to be healthy.
-func (s *Service) StackUp(ctx context.Context, jc *jobs.JobContext) error {
+func (s *Service) StackUp(ctx context.Context, jc runner) error {
+	return s.stackUpFor(ctx, jc, s.HealthTimeout)
+}
+
+func (s *Service) stackUpFor(ctx context.Context, jc runner, timeout time.Duration) error {
 	for _, name := range StackOrder {
 		c, err := s.ServiceContainer(ctx, name)
 		if IsNoService(err) {
@@ -242,7 +256,7 @@ func (s *Service) StackUp(ctx context.Context, jc *jobs.JobContext) error {
 		if err := s.D.Start(ctx, c.ID); err != nil {
 			return fmt.Errorf("start %s: %w", name, err)
 		}
-		if _, err := s.waitHealthy(ctx, jc, c.ID); err != nil {
+		if _, err := s.waitHealthyFor(ctx, jc, c.ID, timeout); err != nil {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 	}

@@ -6,7 +6,8 @@
 #
 # Steps: release toolbox image → registry:2 on 127.0.0.1:<port> → docker-container buildx builder → build agent and
 # backup per platform by digest (build-image.sh) → multi-arch index (merge-image.sh) → stand-ins for api/web/third-
-# party (copies of the agent/backup index; their real builds are not needed to exercise the pipeline) → sign
+# party and the migration tool (copies of the agent/backup index; their real builds are not needed to exercise the
+# pipeline) → sign
 # (sign-image.sh) → installer with embedded key (embed-pubkey.sh) → manifest (make-manifest.sh) → sign
 # (sign-manifest.sh) → verify-release.sh, plus negative checks (tampered manifest, wrong key, unsigned image).
 # --bundle also builds an amd64 offline bundle without the cosign binary, verifies it with `docker load` and runs
@@ -74,13 +75,14 @@ if (( INSIDE )); then
     IDX[$name]=$("$R/merge-image.sh" --repo "$PFX$name" --version "$VERSION" "${digs[@]}")
   done
 
-  step "stand-ins (registry-side copies, no build): api, web and the five third-party images"
+  step "stand-ins (registry-side copies, no build): api, web, migrate and the five third-party images"
   standin() { # target-repo source-digest-ref
     docker buildx imagetools create -t "$1:$VERSION" "$2" >/dev/null 2>&1
     ref_digest "$1:$VERSION"
   }
   IDX[api]=$(standin "${PFX}api" "${PFX}agent@${IDX[agent]}")
   IDX[web]=$(standin "${PFX}web" "${PFX}backup@${IDX[backup]}")
+  IDX[migrate]=$(standin "${PFX}migrate" "${PFX}backup@${IDX[backup]}")
   third='{}'
   for k in "${THIRD_PARTY[@]}"; do
     src=${PFX}backup@${IDX[backup]}; [[ $k == postgres ]] || src=${PFX}agent@${IDX[agent]}
@@ -89,11 +91,11 @@ if (( INSIDE )); then
       '. + {($k): {ref: $r, sourceTag: "standin", digest: $d, platforms: $p}}' <<< "$third")
   done
   jq . <<< "$third" > "$W/third-party.json"
-  for k in api web agent backup; do echo "  $k ${PFX}$k@${IDX[$k]}"; done
+  for k in "${OUR_IMAGES[@]}"; do echo "  $k ${PFX}$k@${IDX[$k]}"; done
 
   step "sign-image.sh (key, no transparency log)"
   "$R/sign-image.sh" --key "$W/keys/dryrun.key" --tlog false \
-    "${PFX}api@${IDX[api]}" "${PFX}web@${IDX[web]}" "${PFX}agent@${IDX[agent]}" "${PFX}backup@${IDX[backup]}"
+    "${PFX}api@${IDX[api]}" "${PFX}web@${IDX[web]}" "${PFX}agent@${IDX[agent]}" "${PFX}backup@${IDX[backup]}"     "${PFX}migrate@${IDX[migrate]}"
 
   step "release notes (CHANGELOG/$VERSION.{tr,en,az}.md convention)"
   printf '# %s\n\n- Deneme sürümü (yerel prova).\n' "$VERSION" > "$W/CHANGELOG/$VERSION.tr.md"
@@ -107,7 +109,7 @@ if (( INSIDE )); then
   step "make-manifest.sh"
   "$R/make-manifest.sh" --version "$VERSION" --channel stable --changelog-dir "$W/CHANGELOG" --arches "$ARCHES" \
     --image "api=${PFX}api@${IDX[api]}" --image "web=${PFX}web@${IDX[web]}" \
-    --image "agent=${PFX}agent@${IDX[agent]}" --image "backup=${PFX}backup@${IDX[backup]}" \
+    --image "agent=${PFX}agent@${IDX[agent]}" --image "backup=${PFX}backup@${IDX[backup]}"     --image "migrate=${PFX}migrate@${IDX[migrate]}" \
     --third-party "$W/third-party.json" --public-key "$W/keys/dryrun.pub" --tlog false \
     --installer "$W/dist/install.sh" --source-tag "v$VERSION" -o "$W/dist/release.json"
   jq '{schema, version, channel, minFromVersion, platforms, signing, installer,
@@ -150,7 +152,7 @@ if (( INSIDE )); then
   mkdir -p "$W/ultra/agent" "$W/ultra/bin" "$W/ultra/config"
   bash -c '. "$1"; trap - ERR; ULTRA_HOME=$2; TLOG_FLAG=(--insecure-ignore-tlog=true); COSIGN_KEY=$3; RELEASE_MANIFEST=$4
            install_cosign() { COSIGN=$(command -v cosign); }   # the pinned release binary is not downloaded here
-           resolve_release; for k in api web agent backup postgres; do echo "    IMG[$k]=${IMG[$k]}"; done' \
+           resolve_release; for k in api web agent backup migrate postgres; do echo "    IMG[$k]=${IMG[$k]}"; done' \
     _ "$W/dist/install.sh" "$W/ultra" "$W/keys/dryrun.pub" "$W/dist/release.json"
 
   if (( BUNDLE )); then

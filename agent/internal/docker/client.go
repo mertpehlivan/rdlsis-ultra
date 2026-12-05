@@ -237,20 +237,64 @@ type ContainerJSON struct {
 		} `json:"Health"`
 	} `json:"State"`
 	Config struct {
-		Image  string            `json:"Image"`
-		Labels map[string]string `json:"Labels"`
+		Image    string            `json:"Image"`
+		Labels   map[string]string `json:"Labels"`
+		Env      []string          `json:"Env"`
+		Hostname string            `json:"Hostname"`
+		User     string            `json:"User"`
 	} `json:"Config"`
 	NetworkSettings struct {
 		Networks map[string]struct {
 			IPAddress string `json:"IPAddress"`
 		} `json:"Networks"`
+		// Ports: published ports ("443/tcp" → host bindings; nil binding = exposed only), hardening audit (O7)
+		Ports map[string][]PortBinding `json:"Ports"`
 	} `json:"NetworkSettings"`
-	Mounts []struct {
+	// HostConfig: the hardening-relevant subset (O7 audit)
+	HostConfig HostConfig `json:"HostConfig"`
+	Mounts     []struct {
 		Type        string `json:"Type"`
 		Name        string `json:"Name"`
 		Source      string `json:"Source"`
 		Destination string `json:"Destination"`
 	} `json:"Mounts"`
+}
+
+// PortBinding is one host binding of a published container port.
+type PortBinding struct {
+	HostIP   string `json:"HostIp"`
+	HostPort string `json:"HostPort"`
+}
+
+// HostConfig is the subset of a container's host configuration the hardening audit reads.
+type HostConfig struct {
+	Privileged     bool                     `json:"Privileged"`
+	ReadonlyRootfs bool                     `json:"ReadonlyRootfs"`
+	CapAdd         []string                 `json:"CapAdd"`
+	CapDrop        []string                 `json:"CapDrop"`
+	SecurityOpt    []string                 `json:"SecurityOpt"`
+	NetworkMode    string                   `json:"NetworkMode"`
+	PortBindings   map[string][]PortBinding `json:"PortBindings"`
+}
+
+// Volume is an entry of GET /volumes (read only: the agent never creates or removes volumes through the API).
+type Volume struct {
+	Name      string            `json:"Name"`
+	CreatedAt string            `json:"CreatedAt"`
+	Labels    map[string]string `json:"Labels"`
+}
+
+// ListVolumes lists named volumes carrying a label ("key" or "key=value"); read-only (proxy: GET volumes).
+func (c *Client) ListVolumes(ctx context.Context, label string) ([]Volume, error) {
+	q := url.Values{}
+	if label != "" {
+		f, _ := json.Marshal(map[string][]string{"label": {label}})
+		q.Set("filters", string(f))
+	}
+	var out struct {
+		Volumes []Volume `json:"Volumes"`
+	}
+	return out.Volumes, c.do(ctx, http.MethodGet, "/volumes", q, nil, &out, true)
 }
 
 // Health returns healthy|unhealthy|starting|none.
@@ -333,6 +377,14 @@ type Mount struct {
 	Source   string `json:"Source"`
 	Target   string `json:"Target"`
 	ReadOnly bool   `json:"ReadOnly"`
+	// VolumeOptions: labels applied when Docker creates a named volume that does not exist yet (the agent has no
+	// access to the volumes API; a restore keeps the current data in such a labelled volume).
+	VolumeOptions *VolumeOptions `json:"VolumeOptions,omitempty"`
+}
+
+// VolumeOptions for a volume mount.
+type VolumeOptions struct {
+	Labels map[string]string `json:"Labels,omitempty"`
 }
 
 // CreateSpec is a one-off job container.
@@ -346,35 +398,121 @@ type CreateSpec struct {
 	Mounts      []Mount
 	NetworkMode string
 	MemoryBytes int64
+	// OpenStdin prepares the container for AttachStdin (stdin closes after the single attached writer).
+	OpenStdin bool
+	// Healthcheck overrides the image's (O5 rehearsal database); nil keeps the image's own.
+	Healthcheck *Healthcheck
+	// AutoRemove: Docker removes the container when it exits (detached helpers that outlive an agent restart).
+	AutoRemove bool
+	// Tmpfs replaces the default /tmp tmpfs (nil = /tmp only).
+	Tmpfs map[string]string
+}
+
+// Healthcheck of a created container (durations in nanoseconds, as the Engine API expects).
+type Healthcheck struct {
+	Test        []string      `json:"Test"`
+	Interval    time.Duration `json:"Interval"`
+	Timeout     time.Duration `json:"Timeout"`
+	Retries     int           `json:"Retries"`
+	StartPeriod time.Duration `json:"StartPeriod"`
 }
 
 // Create creates a one-off container; name must start with "rdlultra-job-" (the proxy enforces it).
 func (c *Client) Create(ctx context.Context, name string, s CreateSpec) (string, error) {
+	tmpfs := map[string]string{"/tmp": "rw,noexec,nosuid,size=512m"}
+	if s.Tmpfs != nil {
+		tmpfs = s.Tmpfs
+	}
 	body := map[string]any{
-		"Image":      s.Image,
-		"Cmd":        s.Cmd,
-		"Entrypoint": s.Entrypoint,
-		"Env":        s.Env,
-		"User":       s.User,
-		"Labels":     s.Labels,
-		"Tty":        false,
+		"Image":       s.Image,
+		"Cmd":         s.Cmd,
+		"Entrypoint":  s.Entrypoint,
+		"Env":         s.Env,
+		"User":        s.User,
+		"Labels":      s.Labels,
+		"Tty":         false,
+		"OpenStdin":   s.OpenStdin,
+		"StdinOnce":   s.OpenStdin,
+		"AttachStdin": s.OpenStdin,
 		"HostConfig": map[string]any{
 			"Mounts":         s.Mounts,
 			"NetworkMode":    s.NetworkMode,
 			"CapDrop":        []string{"ALL"},
 			"SecurityOpt":    []string{"no-new-privileges:true"},
 			"ReadonlyRootfs": true,
-			"Tmpfs":          map[string]string{"/tmp": "rw,noexec,nosuid,size=512m"},
+			"Tmpfs":          tmpfs,
 			"Memory":         s.MemoryBytes,
-			"AutoRemove":     false,
+			"AutoRemove":     s.AutoRemove,
 			"LogConfig":      map[string]any{"Type": "json-file", "Config": map[string]string{"max-size": "10m", "max-file": "2"}},
 		},
+	}
+	if s.Healthcheck != nil {
+		body["Healthcheck"] = s.Healthcheck
 	}
 	var out struct {
 		ID string `json:"Id"`
 	}
 	err := c.do(ctx, http.MethodPost, "/containers/create", url.Values{"name": {name}}, body, &out, true)
 	return out.ID, err
+}
+
+// AttachStdin attaches to a created (not yet started) one-off container's stdin by name. The returned writer
+// delivers bytes to the container's stdin; Close ends it (EOF for the process, StdinOnce). Used to hand secrets to a
+// job container without environment variables, command-line arguments or files (agent-protocol §7: the proxy
+// allows attach only for rdlultra-job-* names). start must be called after this returns.
+func (c *Client) AttachStdin(ctx context.Context, name string) (io.WriteCloser, error) {
+	v, err := c.apiVersion(ctx)
+	if err != nil {
+		return nil, err
+	}
+	u, err := url.Parse(c.base)
+	if err != nil {
+		return nil, err
+	}
+	var d net.Dialer
+	conn, err := d.DialContext(ctx, "tcp", u.Host)
+	if err != nil {
+		return nil, err
+	}
+	path := "/v" + v + "/containers/" + url.PathEscape(name) + "/attach?stream=1&stdin=1"
+	req := "POST " + path + " HTTP/1.1\r\nHost: docker\r\nContent-Length: 0\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n"
+	_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
+	if _, err := conn.Write([]byte(req)); err != nil {
+		conn.Close()
+		return nil, err
+	}
+	br := bufio.NewReader(conn)
+	resp, err := http.ReadResponse(br, &http.Request{Method: http.MethodPost})
+	if err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("attach: %w", err)
+	}
+	if resp.StatusCode != http.StatusSwitchingProtocols && resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		conn.Close()
+		msg := strings.TrimSpace(string(b))
+		if resp.StatusCode == http.StatusForbidden && (msg == "" || strings.Contains(msg, "<html>")) {
+			msg = "refused by docker-socket-proxy"
+		}
+		return nil, &APIError{Status: resp.StatusCode, Message: msg, Path: "/containers/" + name + "/attach"}
+	}
+	_ = conn.SetDeadline(time.Time{})
+	return &stdinConn{conn: conn}, nil
+}
+
+type stdinConn struct{ conn net.Conn }
+
+func (s *stdinConn) Write(p []byte) (int, error) { return s.conn.Write(p) }
+
+// Close half-closes the stream (stdin EOF inside the container) and then releases the connection.
+func (s *stdinConn) Close() error {
+	if tc, ok := s.conn.(interface{ CloseWrite() error }); ok {
+		_ = tc.CloseWrite()
+		// give the daemon a moment to forward the EOF before the connection disappears
+		_ = s.conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+		_, _ = io.Copy(io.Discard, s.conn)
+	}
+	return s.conn.Close()
 }
 
 // LogOptions for Logs.
@@ -601,4 +739,56 @@ func (c *Client) ImageInspect(ctx context.Context, ref string) (id string, repoD
 	}
 	err = c.do(ctx, http.MethodGet, "/images/"+ref+"/json", nil, nil, &out, true)
 	return out.ID, out.RepoDigests, err
+}
+
+// LoadImages streams a `docker save` archive into the daemon (offline update bundles, O5). The caller verifies the
+// loaded image ids against the signed manifest before anything runs from them.
+func (c *Client) LoadImages(ctx context.Context, r io.Reader, progress func(string)) error {
+	v, err := c.apiVersion(ctx)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base+"/v"+v+"/images/load?quiet=1", r)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/x-tar")
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		return &APIError{Status: resp.StatusCode, Message: strings.TrimSpace(string(b)), Path: "/images/load"}
+	}
+	dec := json.NewDecoder(resp.Body)
+	for {
+		var m struct {
+			Stream string `json:"stream"`
+			Status string `json:"status"`
+			Error  string `json:"error"`
+		}
+		if err := dec.Decode(&m); err != nil {
+			if errors.Is(err, io.EOF) {
+				return nil
+			}
+			return err
+		}
+		if m.Error != "" {
+			return errors.New(m.Error)
+		}
+		if progress != nil && strings.TrimSpace(m.Stream+m.Status) != "" {
+			progress(strings.TrimSpace(m.Stream + m.Status))
+		}
+	}
+}
+
+// NetworkExists reports whether a Docker network exists (read-only lookup).
+func (c *Client) NetworkExists(ctx context.Context, name string) (bool, error) {
+	err := c.do(ctx, http.MethodGet, "/networks/"+url.PathEscape(name), nil, nil, nil, true)
+	if IsNotFound(err) {
+		return false, nil
+	}
+	return err == nil, err
 }

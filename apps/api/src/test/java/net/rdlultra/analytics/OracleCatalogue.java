@@ -69,7 +69,7 @@ final class OracleCatalogue {
         jdbc.query("""
                 SELECT y.publication_id, y.source, y.year, y.citations FROM publication_citation_year y
                 JOIN publication_source_metric m ON m.publication_id = y.publication_id AND m.source = y.source WHERE m.active""", rs -> {
-            if (rs.getInt(3) > LocalDate.now().getYear()) {
+            if (rs.getInt(3) > LocalDate.now(java.time.ZoneOffset.UTC).getYear()) {
                 return;
             }
             Map<UUID, Map<Integer, Integer>> target = "WOS".equals(rs.getString(2)) ? wosYears : "OPENALEX".equals(rs.getString(2)) ? oaYears : null;
@@ -183,7 +183,7 @@ final class OracleCatalogue {
 
     /** {Σ window citations, covered works, all works} for cit.window3y. */
     long[] window3y(UUID scope, Integer from, Integer to, String source) {
-        int current = LocalDate.now().getYear();
+        int current = LocalDate.now(java.time.ZoneOffset.UTC).getYear();
         long sum = 0;
         long covered = 0;
         Map<UUID, BigDecimal> ws = e1(scope, from, to, "E1");

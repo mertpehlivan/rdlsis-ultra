@@ -123,15 +123,35 @@ public final class Values {
         return out;
     }
 
-    /** Explicit crosswalk first, then target label/code match, for each label variant. */
+    /**
+     * Administrator decision (panel code map) first, then the explicit crosswalk, then target label/code match,
+     * for each label variant. A value that ends without a code is recorded as a code-mapping gap.
+     */
     public static String code(Ctx ctx, String list, Object v) {
-        for (String l : labels(v)) {
+        List<String> labels = labels(v);
+        CodeMap.Decision d = ctx.codeMap.decision(list, labels);
+        if (d != null && d.code() != null && ctx.ref.exists(list, d.code())) {
+            ctx.codeMap.used(d);
+            return d.code();
+        }
+        String c = matchCode(ctx, list, labels);
+        if (c == null && !labels.isEmpty()) {
+            ctx.codeMap.gap(list, labels.getFirst(), "REF_VALUE_UNMATCHED:" + list, d != null && d.skip());
+            if (d != null && d.skip()) {
+                ctx.codeMap.used(d);
+            }
+        }
+        return c;
+    }
+
+    private static String matchCode(Ctx ctx, String list, List<String> labels) {
+        for (String l : labels) {
             String c = ctx.mapping.value(list, l);
             if (c != null && ctx.ref.exists(list, c)) {
                 return c;
             }
         }
-        for (String l : labels(v)) {
+        for (String l : labels) {
             String c = ctx.ref.byLabel(list, l);
             if (c != null) {
                 return c;

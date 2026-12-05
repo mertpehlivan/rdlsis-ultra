@@ -38,12 +38,38 @@ type Op struct {
 	Run func(ctx context.Context, jc *JobContext) (any, error) `json:"-"`
 	// Recover cleans up after an agent restart interrupted the job (e.g. mark a partial backup FAILED).
 	Recover func(ctx context.Context, j *Job, logf func(level, msg string)) error `json:"-"`
+	// Resume decides the outcome of a job interrupted by an agent restart instead of the default FAILED/interrupted
+	// (called after Cleanup, retried like Recover while it returns an error). An update (O5) uses it to roll an
+	// interrupted update back, or to complete it after the agent handed over to its new version.
+	Resume func(ctx context.Context, j *Job, logf func(level, msg string)) (*Outcome, error) `json:"-"`
+	// AcceptsSecrets allows a submission to carry "secrets" (e.g. offsite credentials). They live only in memory
+	// for the duration of the run: never persisted, never returned, and redacted from every log line of the job.
+	AcceptsSecrets bool `json:"-"`
+	// ValidateSecrets checks the secrets object (nil = any JSON object).
+	ValidateSecrets func(secrets json.RawMessage) error `json:"-"`
+	// CLIOnly: the operation is accepted only from the host CLI's unix socket (source "cli"), never from the panel
+	// path (admin.reset_mfa, O7: the break-glass path for a locked-out administrator).
+	CLIOnly bool `json:"cliOnly,omitempty"`
+}
+
+// ApprovalBreakGlass is the approval mode of a four-eyes operation started with the host CLI (root on the host,
+// typed confirmation): only accepted from the unix socket (source "cli"), recorded and audited as break-glass.
+const ApprovalBreakGlass = "break-glass"
+
+// Outcome is the final state Resume chose for an interrupted job.
+type Outcome struct {
+	State  State
+	Result any
+	Error  *Error
 }
 
 // Sentinel errors returned by Run.
 var (
 	ErrCancelled  = errors.New("cancelled")
 	errLockBroken = errors.New("lock broken")
+	// ErrHandover: the agent is being replaced while the job waits for it (update.run, O5). The job is left RUNNING
+	// with its lock and state; the next agent process finishes it through the operation's Resume hook.
+	ErrHandover = errors.New("handed over to the next agent process")
 )
 
 // CodedError lets an operation choose the job error code.
@@ -74,10 +100,12 @@ type Engine struct {
 
 	ops map[string]*Op
 
-	mu      sync.Mutex
-	running map[string]*runHandle
-	closing bool
-	wg      sync.WaitGroup
+	mu       sync.Mutex
+	running  map[string]*runHandle
+	secrets  map[string]json.RawMessage // job id → secrets of a running job (memory only)
+	literals map[string][]string        // job id → secret values redacted from its log lines
+	closing  bool
+	wg       sync.WaitGroup
 }
 
 type runHandle struct {
@@ -88,7 +116,8 @@ type runHandle struct {
 
 // NewEngine creates an engine for the given operations.
 func NewEngine(store *Store, lock *LockManager, ops []*Op, now func() time.Time) *Engine {
-	e := &Engine{Store: store, Lock: lock, Now: now, ops: map[string]*Op{}, running: map[string]*runHandle{}, RecoveryRetry: 30 * time.Second}
+	e := &Engine{Store: store, Lock: lock, Now: now, ops: map[string]*Op{}, running: map[string]*runHandle{},
+		secrets: map[string]json.RawMessage{}, literals: map[string][]string{}, RecoveryRetry: 30 * time.Second}
 	for _, op := range ops {
 		e.ops[op.Type] = op
 	}
@@ -110,12 +139,14 @@ func (e *Engine) Catalog() []*Op {
 
 // SubmitRequest is a job submission.
 type SubmitRequest struct {
-	Type           string          `json:"type"`
-	Params         json.RawMessage `json:"params"`
-	RequestedBy    string          `json:"requestedBy"`
-	Reason         string          `json:"reason"`
-	ApprovedBy     *string         `json:"approvedBy"`
-	ApprovalMode   *string         `json:"approvalMode"`
+	Type         string          `json:"type"`
+	Params       json.RawMessage `json:"params"`
+	RequestedBy  string          `json:"requestedBy"`
+	Reason       string          `json:"reason"`
+	ApprovedBy   *string         `json:"approvedBy"`
+	ApprovalMode *string         `json:"approvalMode"`
+	// Secrets: only for operations with AcceptsSecrets; kept in memory for the run, never persisted or echoed.
+	Secrets        json.RawMessage `json:"secrets,omitempty"`
 	Source         string          `json:"-"`
 	IdempotencyKey string          `json:"-"`
 }
@@ -151,8 +182,13 @@ func (e *Engine) Submit(req SubmitRequest) (job *Job, created bool, err error) {
 	if op.Destructive && len([]rune(req.Reason)) < 5 {
 		return nil, false, problem.Unprocessable("reason_required", "destructive operations need a written reason (≥ 5 chars)")
 	}
-	if req.ApprovalMode != nil && *req.ApprovalMode != "four-eyes" && *req.ApprovalMode != "single" {
-		return nil, false, problem.BadRequest("invalid_params", "approvalMode must be four-eyes or single")
+	if req.ApprovalMode != nil && *req.ApprovalMode != "four-eyes" && *req.ApprovalMode != "single" &&
+		!(*req.ApprovalMode == ApprovalBreakGlass && req.Source == "cli") {
+		return nil, false, problem.BadRequest("invalid_params", "approvalMode must be four-eyes or single (break-glass only from the host CLI)")
+	}
+	if op.CLIOnly && req.Source != "cli" {
+		return nil, false, problem.New(http.StatusForbidden, "cli_only", "Host CLI only",
+			op.Type+" is available only through the host CLI (ultra) on the server")
 	}
 	params := json.RawMessage(compact(req.Params))
 	if op.Validate != nil {
@@ -161,6 +197,23 @@ func (e *Engine) Submit(req SubmitRequest) (job *Job, created bool, err error) {
 		}
 	} else if string(params) != "{}" && string(params) != "null" {
 		return nil, false, problem.BadRequest("invalid_params", "this operation takes no parameters")
+	}
+	secrets := bytes.TrimSpace(req.Secrets)
+	if len(secrets) > 0 && string(secrets) != "null" {
+		if !op.AcceptsSecrets {
+			return nil, false, problem.BadRequest("invalid_params", "this operation takes no secrets")
+		}
+		var obj map[string]any
+		if json.Unmarshal(secrets, &obj) != nil {
+			return nil, false, problem.BadRequest("invalid_params", "secrets must be a JSON object")
+		}
+		if op.ValidateSecrets != nil {
+			if err := op.ValidateSecrets(secrets); err != nil {
+				return nil, false, problem.BadRequest("invalid_params", err.Error())
+			}
+		}
+	} else {
+		secrets = nil
 	}
 	if op.RequiresFourEyes(params) && req.ApprovedBy == nil && req.ApprovalMode == nil {
 		return nil, false, problem.Unprocessable("approval_required", "four-eyes operation without approvedBy/approvalMode")
@@ -204,6 +257,10 @@ func (e *Engine) Submit(req SubmitRequest) (job *Job, created bool, err error) {
 			_ = e.Lock.Release(j.ID)
 		}
 		return nil, false, problem.Internal("persist job: " + err.Error())
+	}
+	if secrets != nil {
+		e.secrets[j.ID] = append(json.RawMessage(nil), secrets...)
+		e.literals[j.ID] = secretValues(secrets)
 	}
 	e.startLocked(j, op)
 	got, _ := e.Store.Get(j.ID)
@@ -277,6 +334,16 @@ func (e *Engine) run(ctx context.Context, id string, op *Op, h *runHandle) {
 }
 
 func (e *Engine) finish(id string, h *runHandle, result any, runErr error) {
+	if errors.Is(runErr, ErrHandover) {
+		e.appendLog(id, "", "warn", "agent stopping during the hand-over; the next agent process completes this job")
+		e.Store.CloseLog(id)
+		e.mu.Lock()
+		delete(e.running, id)
+		delete(e.secrets, id)
+		delete(e.literals, id)
+		e.mu.Unlock()
+		return
+	}
 	e.mu.Lock()
 	lockBroken := h != nil && h.lockBroken
 	e.mu.Unlock()
@@ -301,13 +368,13 @@ func (e *Engine) finish(id string, h *runHandle, result any, runErr error) {
 			j.State = Cancelled
 		case errors.As(runErr, &rb):
 			j.State = RolledBack
-			j.Error = &Error{Code: "rolled_back", Detail: redact.Line(rb.Err.Error())}
+			j.Error = &Error{Code: "rolled_back", Detail: e.redactJob(id, rb.Err.Error())}
 		case errors.As(runErr, &ce):
 			j.State = Failed
-			j.Error = &Error{Code: ce.Code, Detail: redact.Line(ce.Err.Error())}
+			j.Error = &Error{Code: ce.Code, Detail: e.redactJob(id, ce.Err.Error())}
 		default:
 			j.State = Failed
-			j.Error = &Error{Code: "failed", Detail: redact.Line(runErr.Error())}
+			j.Error = &Error{Code: "failed", Detail: e.redactJob(id, runErr.Error())}
 		}
 		for i := range j.Steps {
 			if j.Steps[i].Status == StepRunning || j.Steps[i].Status == StepPending {
@@ -331,7 +398,42 @@ func (e *Engine) finish(id string, h *runHandle, result any, runErr error) {
 	e.Store.CloseLog(id)
 	e.mu.Lock()
 	delete(e.running, id)
+	delete(e.secrets, id)
+	delete(e.literals, id)
 	e.mu.Unlock()
+}
+
+// redactJob applies the job's secret literals and the pattern rules.
+func (e *Engine) redactJob(id, msg string) string {
+	e.mu.Lock()
+	lits := e.literals[id]
+	e.mu.Unlock()
+	return redact.Line(redact.Literals(msg, lits))
+}
+
+// secretValues collects every string value of a secrets object (and, for multi-line values such as PEM keys, each
+// non-trivial line), so none of them can appear in a log line.
+func secretValues(raw json.RawMessage) []string {
+	var m map[string]any
+	if json.Unmarshal(raw, &m) != nil {
+		return nil
+	}
+	var out []string
+	for _, v := range m {
+		s, ok := v.(string)
+		if !ok || s == "" {
+			continue
+		}
+		out = append(out, s)
+		if strings.Contains(s, "\n") {
+			for _, l := range strings.Split(strings.ReplaceAll(s, "\r", ""), "\n") {
+				if l = strings.TrimSpace(l); len(l) >= 8 {
+					out = append(out, l)
+				}
+			}
+		}
+	}
+	return out
 }
 
 func levelFor(s State) string {
@@ -342,7 +444,7 @@ func levelFor(s State) string {
 }
 
 func (e *Engine) appendLog(id, step, level, msg string) {
-	if _, err := e.Store.AppendLog(id, LogLine{TS: e.Now(), Level: level, Step: step, Msg: redact.Line(msg)}); err != nil {
+	if _, err := e.Store.AppendLog(id, LogLine{TS: e.Now(), Level: level, Step: step, Msg: e.redactJob(id, msg)}); err != nil {
 		slog.Error("job log append", "job", id, "err", err)
 	}
 	e.Lock.Beat(id)
@@ -482,8 +584,10 @@ func (e *Engine) recoverInterrupted(ctx context.Context, j *Job) {
 	}()
 	e.appendLog(j.ID, "", "warn", "agent restarted while this job was running; recovering")
 	retry := e.RecoveryRetry
+	var out *Outcome
 	for attempt := 1; ; attempt++ {
-		err := e.recoverOnce(ctx, j)
+		var err error
+		out, err = e.recoverOnce(ctx, j)
 		if err == nil {
 			break
 		}
@@ -494,6 +598,15 @@ func (e *Engine) recoverInterrupted(ctx context.Context, j *Job) {
 		case <-time.After(retry):
 		}
 	}
+	if out != nil {
+		var res json.RawMessage
+		if out.Result != nil {
+			res, _ = json.Marshal(out.Result)
+		}
+		e.closeWith(j.ID, out.State, out.Error, res)
+		_ = e.Lock.Release(j.ID)
+		return
+	}
 	state := Failed
 	jerr := &Error{Code: "interrupted", Detail: "the agent restarted during the job; partial work was cleaned up"}
 	if j.Cancel != nil {
@@ -503,38 +616,67 @@ func (e *Engine) recoverInterrupted(ctx context.Context, j *Job) {
 	_ = e.Lock.Release(j.ID)
 }
 
-func (e *Engine) recoverOnce(ctx context.Context, j *Job) error {
+func (e *Engine) recoverOnce(ctx context.Context, j *Job) (*Outcome, error) {
 	if e.Cleanup != nil {
 		if err := e.Cleanup(ctx, j.ID); err != nil {
-			return fmt.Errorf("cleanup: %w", err)
+			return nil, fmt.Errorf("cleanup: %w", err)
 		}
 	}
-	if op, ok := e.ops[j.Type]; ok && op.Recover != nil {
-		logf := func(level, msg string) { e.appendLog(j.ID, "recover", level, msg) }
+	op, ok := e.ops[j.Type]
+	logf := func(level, msg string) { e.appendLog(j.ID, "recover", level, msg) }
+	if ok && op.Recover != nil {
 		if err := op.Recover(ctx, j, logf); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return nil
+	if ok && op.Resume != nil {
+		return op.Resume(ctx, j, logf)
+	}
+	return nil, nil
 }
 
 func (e *Engine) closeInterrupted(id string, state State, jerr *Error) {
+	e.closeWith(id, state, jerr, nil)
+}
+
+// closeWith ends a recovered job; steps left running take the outcome (succeeded, cancelled or failed).
+func (e *Engine) closeWith(id string, state State, jerr *Error, result json.RawMessage) {
 	_, _ = e.Store.Update(id, func(j *Job) {
 		now := e.Now()
 		j.State, j.Error, j.FinishedAt = state, jerr, &now
+		if result != nil {
+			j.Result = result
+		}
 		for i := range j.Steps {
 			if j.Steps[i].Status == StepRunning || j.Steps[i].Status == StepPending {
-				j.Steps[i].Status = StepFailed
-				if state == Cancelled {
-					j.Steps[i].Status = StepCancelled
-				}
 				j.Steps[i].FinishedAt = &now
-				j.Steps[i].Detail = "interrupted: agent restarted"
+				switch state {
+				case Succeeded:
+					j.Steps[i].Status = StepSucceeded
+					j.Steps[i].Detail = "completed after an agent restart"
+				case Cancelled:
+					j.Steps[i].Status = StepCancelled
+					j.Steps[i].Detail = "interrupted: agent restarted"
+				default:
+					j.Steps[i].Status = StepFailed
+					j.Steps[i].Detail = "interrupted: agent restarted"
+				}
 			}
 		}
 	})
-	e.appendLog(id, "", "error", "finished: "+string(state)+" (recovered after agent restart)")
+	msg := "finished: " + string(state)
+	if jerr != nil {
+		msg += " (" + jerr.Code + ": " + e.redactJob(id, jerr.Detail) + ")"
+	}
+	e.appendLog(id, "", levelFor(state), msg+" (recovered after agent restart)")
 	e.Store.CloseLog(id)
+}
+
+// Closing reports whether the agent is shutting down.
+func (e *Engine) Closing() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.closing
 }
 
 // Shutdown stops accepting jobs and waits for running ones until ctx expires (they are recovered on next start).
@@ -570,6 +712,27 @@ func (jc *JobContext) Logf(level, format string, args ...any) {
 	jc.e.appendLog(jc.id, jc.step, level, fmt.Sprintf(format, args...))
 }
 
+// ErrNoSecrets: the job was submitted without secrets, or they were lost (agent restart: secrets are never persisted).
+var ErrNoSecrets = errors.New("job secrets not available")
+
+// Secrets decodes the job's in-memory secrets.
+func (jc *JobContext) Secrets(v any) error {
+	jc.e.mu.Lock()
+	raw, ok := jc.e.secrets[jc.id]
+	jc.e.mu.Unlock()
+	if !ok {
+		return ErrNoSecrets
+	}
+	return json.Unmarshal(raw, v)
+}
+
+// Redact adds values that must never appear in this job's log lines or error detail.
+func (jc *JobContext) Redact(values ...string) {
+	jc.e.mu.Lock()
+	jc.e.literals[jc.id] = append(jc.e.literals[jc.id], values...)
+	jc.e.mu.Unlock()
+}
+
 // Beat signals progress during long silent waits.
 func (jc *JobContext) Beat() { jc.e.Lock.Beat(jc.id) }
 
@@ -580,6 +743,15 @@ func (jc *JobContext) CancelRequested() bool { return jc.ctx.Err() != nil }
 // before the step starts skips it with ErrCancelled.
 func (jc *JobContext) Step(name string, fn func(ctx context.Context) error) error {
 	return jc.step0(name, jc.ctx, fn)
+}
+
+// Skip records a step that was not needed (status SKIPPED with the reason as detail).
+func (jc *JobContext) Skip(name, detail string) {
+	now := jc.e.Now()
+	_, _ = jc.e.Store.Update(jc.id, func(j *Job) {
+		j.Steps = append(j.Steps, Step{Name: name, Status: StepSkipped, StartedAt: &now, FinishedAt: &now, Detail: detail})
+	})
+	jc.Logf("info", "step %s skipped: %s", name, detail)
 }
 
 // Critical runs a step that ignores cancellation (it completes; the cancel takes effect afterwards).
@@ -603,12 +775,17 @@ func (jc *JobContext) step0(name string, ctx context.Context, fn func(ctx contex
 	status, detail := StepSucceeded, ""
 	switch {
 	case err == nil:
+	case errors.Is(err, ErrHandover):
+		// the step stays RUNNING: the next agent process closes it with the job's outcome (Resume)
+		jc.Logf("info", "step %s handed over to the next agent process", name)
+		jc.step = ""
+		return err
 	case jc.ctx.Err() != nil && (errors.Is(err, context.Canceled) || errors.Is(err, ErrCancelled)):
 		// only an explicit "I have stopped" from the step counts as cancelled; any other error stays a failure
 		status, detail = StepCancelled, "cancelled"
 		err = ErrCancelled
 	default:
-		status, detail = StepFailed, redact.Line(err.Error())
+		status, detail = StepFailed, jc.e.redactJob(jc.id, err.Error())
 	}
 	end := jc.e.Now()
 	_, _ = jc.e.Store.Update(jc.id, func(j *Job) {

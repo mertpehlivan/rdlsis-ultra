@@ -192,3 +192,58 @@ func TestOneOffLifecycleThroughProxy(t *testing.T) {
 		c.Remove(ctx, x.ID)
 	}
 }
+
+// O4: secrets reach job containers on stdin (attach allowed for rdlultra-job-* and stdin only), and a labelled
+// named volume can be created through a container mount (the proxy has no volumes API).
+func TestStdinAttachAndLabelledVolumeThroughProxy(t *testing.T) {
+	c, base := itClient(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	v, err := c.apiVersion(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img := os.Getenv("ULTRA_IT_IMAGE")
+	name := fmt.Sprintf("rdlultra-job-it-stdin-%d", time.Now().UnixNano())
+	vol := fmt.Sprintf("ultra-it-labelled-%d", time.Now().UnixNano())
+	spec := CreateSpec{
+		Image:      img,
+		Entrypoint: []string{"/bin/sh", "-c", `read -r line; echo "got=$line"; ls -d /kept`},
+		User:       "65534:65534", Labels: map[string]string{"net.rdlultra.job": "it"}, NetworkMode: "none", OpenStdin: true,
+		Mounts: []Mount{{Type: "volume", Source: vol, Target: "/kept", VolumeOptions: &VolumeOptions{Labels: map[string]string{"net.rdlultra.job": "it", "net.rdlultra.kept-before-restore": "it"}}}},
+	}
+	id, err := c.Create(ctx, name, spec)
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	defer c.Remove(context.Background(), id)
+	// reading output through attach is refused
+	if code := raw(t, base, "POST", "/v"+v+"/containers/"+name+"/attach?stream=1&stdout=1", ""); code != 403 {
+		t.Errorf("attach stdout → %d, want 403", code)
+	}
+	in, err := c.AttachStdin(ctx, name)
+	if err != nil {
+		t.Fatalf("attach: %v", err)
+	}
+	if err := c.Start(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := in.Write([]byte("s3cr3t-over-stdin\n")); err != nil {
+		t.Fatal(err)
+	}
+	in.Close()
+	code, err := c.Wait(ctx, id)
+	if err != nil || code != 0 {
+		t.Fatalf("wait: %d %v", code, err)
+	}
+	var out []string
+	_ = c.Logs(ctx, id, LogOptions{}, func(l LogLine) error { out = append(out, l.Line); return nil })
+	if len(out) == 0 || out[0] != "got=s3cr3t-over-stdin" {
+		t.Fatalf("stdin not delivered: %q", out)
+	}
+	ins, _ := c.Inspect(ctx, id)
+	if len(ins.Mounts) != 1 || ins.Mounts[0].Name != vol {
+		t.Fatalf("mounts %+v", ins.Mounts)
+	}
+	t.Logf("LABELLED_VOLUME=%s", vol)
+}

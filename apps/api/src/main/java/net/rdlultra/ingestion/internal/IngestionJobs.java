@@ -119,7 +119,14 @@ class ErasureListener {
     @ApplicationModuleListener
     void on(PeopleEvents.PersonErased e) {
         if (e.mawResearcherId() != null && maw.configured()) {
-            maw.erase(e.mawResearcherId());
+            try {
+                maw.erase(e.mawResearcherId());
+            } catch (MawClient.MawError err) {
+                // idempotent: a re-applied erasure (database restored from an older backup) finds MAW already clean
+                if (err.status != 404 && err.status != 410) {
+                    throw err;
+                }
+            }
             log.info("Erased MAW researcher {}", e.mawResearcherId());
         }
     }

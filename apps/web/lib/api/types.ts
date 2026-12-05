@@ -42,7 +42,10 @@ export interface Me {
   personId: Uuid | null;
   mfaEnabled: boolean;
   mfaVerified: boolean;
+  /** MFA must be set up (privileged permissions, or every account under the `all` MFA policy): banner/redirect. */
   mfaSetupRequired: boolean;
+  /** Whether MFA enrolment needs an enrolment token (§9.7); older APIs omit it → fall back to mfaSetupRequired. */
+  mfaTokenRequired?: boolean;
   grants: GrantView[];
 }
 
@@ -145,6 +148,13 @@ export interface SetupResult {
   catalogue: SetupCatalogueReport | null;
   /** One-time MFA enrolment token of the first administrator (shown once). */
   adminMfaEnrolmentToken: string | null;
+  /** O3 (§9.8): one-time ticket for summary / job / first-backup (valid 2 h; memory only). */
+  finishTicket?: string | null;
+  /** Wizard checks (dns, tls, smtp, maw, offsite) as recorded in the draft. */
+  checks?: Record<string, { ok: boolean; skipped?: boolean | null; at?: Instant | null; detail?: string | null; jobId?: string | null }> | null;
+  siteUrl?: string | null;
+  /** config.apply started for the backup policy of the draft (null when unchanged). */
+  configJobId?: string | null;
 }
 
 /* ---------- user administration ---------- */

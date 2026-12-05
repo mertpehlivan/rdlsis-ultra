@@ -73,12 +73,17 @@ proj valkey 999:1000 "valkey.conf=requirepass $(cat /h/secrets/valkey_password)"
 proj s3 0:0 's3.json={"identities":[{"name":"e2e","credentials":[{"accessKey":"E2EACCESSKEY","secretKey":"e2esecret"}],"actions":["Admin"]}]}'
 proj backup 0:0 "PGPASSWORD=$(cat /h/secrets/db_password)" "backup_recipients.txt=$(cat /h/secrets/backup_recipients.txt)" "backup_hmac.key=$(cat /h/secrets/backup_hmac.key)"
 proj restore 70:70 "backup_identity.txt=$(cat /h/secrets/backup_identity.txt)" "backup_hmac.key=$(cat /h/secrets/backup_hmac.key)"
-cp /infra/caddy/Caddyfile /h/config/caddy/; cp /infra/caddy/maintenance/index.html /h/config/caddy/maintenance/
+cp /infra/caddy/maintenance/index.html /h/config/caddy/maintenance/
 cp /infra/socket-proxy/haproxy.cfg.template /h/config/socket-proxy/; cp /infra/backup/*.sh /h/config/backup/
 cp /infra/postgres/init-wal-dir.sh /h/config/postgres/
-chmod 644 /h/config/caddy/Caddyfile /h/config/socket-proxy/* /h/config/backup/* /h/config/postgres/*
+chmod 644 /h/config/caddy/maintenance/index.html /h/config/socket-proxy/* /h/config/backup/* /h/config/postgres/*
 echo "ultra-e2e-$(cat /proc/sys/kernel/random/uuid)" > /h/config/installation-id
 EOS
+
+echo "--- render caddy/Caddyfile + settings keys of ultra.env + settings.json (ultra config bootstrap, as install.sh)"
+docker run --rm --user 0:0 -v "$H/config:/c" "$AGENT_IMAGE" config bootstrap --templates /usr/share/rdlultra/templates --config-dir /c --server-ip 127.0.0.1
+docker run --rm --network none -v "$H/config/caddy:/etc/caddy:ro" caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+  && ok "bootstrap Caddyfile valid (caddy validate)" || no "bootstrap Caddyfile invalid"
 
 echo "--- start postgres, valkey, s3, docker-socket-proxy, ultra-agent"
 compose up -d postgres valkey s3 docker-socket-proxy ultra-agent
@@ -100,6 +105,7 @@ echo "--- CLI over the root-only socket (HMAC-signed)"
 out=$(cli status); echo "$out" | sed 's/^/      /' | head -n 14
 check "status lists postgres" sh -c "echo \"\$1\" | grep -q '^postgres'" _ "$out"
 check "services" sh -c "docker exec $P-ultra-agent-1 /usr/local/bin/ultra-agent ultra services | grep -q valkey"
+check "config.current: bootstrap settings, server address" sh -c "docker exec $P-ultra-agent-1 /usr/local/bin/ultra-agent ultra config | grep -q '\"source\": \"bootstrap\"' && docker exec $P-ultra-agent-1 /usr/local/bin/ultra-agent ultra config | grep -q 127.0.0.1"
 docker exec "$P-postgres-1" psql -U rdlultra -d rdlultra -qc "create table person(id bigserial primary key, email text, tc text);
   insert into person(email, tc) select 'user'||g||'@uni.edu.tr', lpad(g::text, 11, '1') from generate_series(1, 400000) g;
   create table flyway_schema_history(installed_rank int, version text, description text, success bool);

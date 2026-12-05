@@ -19,7 +19,12 @@
 #   --release-manifest FILE  use a local signed release manifest (FILE + FILE.sigstore.json) instead of downloading
 #   --offline-bundle FILE    air-gapped install from a release bundle (.tar[.gz]: release.json, release.json.sigstore.json,
 #                            images.tar, cosign-linux-<arch>, optional trusted_root.json; see infra/release/README.md)
-#   --restore FILE           migration package from another server (validated now; restoring lands in phase O7)
+#   --restore FILE           move an installation here from a migration package of another server (O7, §8): verifies
+#                            it (passphrase, HMAC, checksums, version policy), restores secrets, settings, certificates,
+#                            the database and the erasure ledger. Release: the package's version unless --version is
+#                            given (same major version, not older). With --domain the site moves to a new name.
+#   --passphrase-file FILE   package passphrase from the first line of FILE (default: asked on the terminal)
+#   --passphrase-stdin       package passphrase from the first line of standard input
 #   --dry-run                preflight checks and the plan only; changes nothing (does not need root)
 #   --yes                    do not ask for confirmation
 #   -h | --help
@@ -49,6 +54,7 @@ HEALTH_TIMEOUT=${ULTRA_HEALTH_TIMEOUT:-900}
 
 DOMAIN='' EMAIL='' HTTP_PROXY_URL='' CHANNEL=stable VERSION_PIN='' REGISTRY='' COSIGN_KEY=''
 RELEASE_MANIFEST='' OFFLINE_BUNDLE='' RESTORE_PKG='' DRY_RUN=0 ASSUME_YES=0
+PASS_FILE='' PASS_STDIN=0 RESTORE_PASS='' RESTORE_VERSION='' RESTORE_DOMAIN='' RESTORE_DONE=0
 
 # ------------------------------------------------------------------------------------------------ output
 if [[ "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" =~ [Uu][Tt][Ff]-?8 ]]; then
@@ -82,6 +88,8 @@ parse_args() {
       --release-manifest) RELEASE_MANIFEST=${2:?--release-manifest needs a file}; shift 2 ;;
       --offline-bundle) OFFLINE_BUNDLE=${2:?--offline-bundle needs a file}; shift 2 ;;
       --restore) RESTORE_PKG=${2:?--restore needs a file}; shift 2 ;;
+      --passphrase-file) PASS_FILE=${2:?--passphrase-file needs a file}; shift 2 ;;
+      --passphrase-stdin) PASS_STDIN=1; shift ;;
       --dry-run|--preflight-only) DRY_RUN=1; shift ;;
       --yes|-y) ASSUME_YES=1; shift ;;
       -h|--help) usage; exit 0 ;;
@@ -303,7 +311,8 @@ preflight() {
 
   if [[ -n "$DOMAIN" ]]; then
     if [[ ! "$DOMAIN" =~ ^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$ ]]; then fail "--domain '$DOMAIN' is not a valid host name"; fi
-    if [[ -z "$EMAIL" ]]; then fail "--domain needs --email (ACME account and certificate expiry notices)"
+    if [[ -z "$EMAIL" && -n "$RESTORE_PKG" ]]; then info "--domain without --email: the ACME e-mail of the restored settings is used"
+    elif [[ -z "$EMAIL" ]]; then fail "--domain needs --email (ACME account and certificate expiry notices)"
     elif [[ ! "$EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]]; then fail "--email '$EMAIL' is not an e-mail address"; fi
     code=$(reach "$ACME_DIRECTORY")
     case "$code" in 200|tcp) ok "Let's Encrypt (ACME) reachable" ;;
@@ -318,6 +327,12 @@ preflight() {
       if (( match )); then ok "DNS: $DOMAIN → $resolved(this server)"
       else warn "DNS: $DOMAIN → $resolved; this server's addresses are: ${mine:-unknown}" "fine behind NAT/a firewall that forwards 80/443 here; otherwise fix the A record before continuing"; fi
     fi
+  elif [[ -n "$RESTORE_PKG" ]]; then
+    if [[ -n "$RESTORE_DOMAIN" ]]; then
+      info "the restored site keeps its name $RESTORE_DOMAIN: point its DNS A record to this server when you switch over"
+    else
+      info "the restored site has no domain: it answers on https://$(primary_ipv4 || echo '<server-ip>')"
+    fi
   else
     warn "No --domain given" "the panel starts on https://$(primary_ipv4 || echo '<server-ip>') with a temporary self-signed certificate; set the domain later in the setup wizard"
     [[ -z "$EMAIL" ]] || info "--email is only used together with --domain"
@@ -329,19 +344,92 @@ preflight() {
 }
 
 # ------------------------------------------------------------------------------------------------ --restore
+# First look at the package (before anything is installed): structure, manifest schema, source version and domain.
+# The cryptographic verification (passphrase key check, manifest HMAC, checksums, version policy) is done by the
+# verified agent binary in restore_unpack once the release is installed (agent-protocol §5.9).
 check_restore_package() {
   step "Migration package"
-  local f=$RESTORE_PKG why manifest
-  [[ -r "$f" ]] || die "cannot read $f"
-  if ! why=$(tar_entries_safe "$f"); then fail "package rejected: $why"; else ok "archive structure is safe (no absolute paths, '..' or links)"; fi
-  if manifest=$(tar -xOf "$f" manifest.json 2>/dev/null) && [[ "$manifest" == *'"rdlultra.migration/v1"'* ]]; then
-    ok "manifest.json found (schema rdlultra.migration/v1)"
-  else
-    fail "manifest.json with schema rdlultra.migration/v1 not found"
+  local f=$RESTORE_PKG why manifest first
+  [[ -r "$f" && -f "$f" ]] || die "cannot read $f"
+  if ! why=$(tar_entries_safe "$f"); then fail "package rejected: $why"; return; fi
+  # tar lists a damaged archive up to the damage and then fails: the entries seen so far may all be safe
+  tar -tf "$f" >/dev/null 2>&1 \
+    || die "the migration package was modified or is damaged (nothing was changed): the archive cannot be read to the end" "copy it again from the old server and compare its sha256" 5
+  ok "archive structure is safe (no absolute paths, '..' or links)"
+  first=$(tar -tf "$f" 2>/dev/null | awk 'NR <= 3' | tr '\n' ' ')
+  if ! manifest=$(tar -xOf "$f" manifest.json 2>/dev/null) || [[ "$manifest" != *'"rdlultra.migration/v1"'* ]]; then
+    fail "manifest.json with schema rdlultra.migration/v1 not found"; return
   fi
-  printf '\n  Restoring from a migration package (§8) is delivered in phase O7. This run made no changes.\n'
-  printf '  Meanwhile: install normally, then restore a backup with %s/config/backup/restore.sh.\n' "$ULTRA_HOME"
-  exit 3
+  [[ "$first" == "manifest.json manifest.hmac secrets.enc "* ]] || { fail "package rejected: unexpected layout ($first)"; return; }
+  RESTORE_VERSION=$(grep -m1 -o '"version": *"[^"]*"' <<<"$manifest" | sed 's/.*"\([^"]*\)"$/\1/' || true)
+  RESTORE_DOMAIN=$(grep -m1 -o '"domain": *"[^"]*"' <<<"$manifest" | sed 's/.*"\([^"]*\)"$/\1/' || true)
+  [[ "$RESTORE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { fail "package rejected: no valid source version in the manifest"; return; }
+  ok "manifest.json: RDL Ultra $RESTORE_VERSION${RESTORE_DOMAIN:+, site $RESTORE_DOMAIN} (verified with the passphrase later)"
+  if [[ -n "$VERSION_PIN" && "${VERSION_PIN%%.*}" != "${RESTORE_VERSION%%.*}" ]]; then
+    fail "--version $VERSION_PIN is another major version than the package ($RESTORE_VERSION)" "install $RESTORE_VERSION or a newer ${RESTORE_VERSION%%.*}.x release"
+  elif [[ -z "$VERSION_PIN" && -z "$OFFLINE_BUNDLE" && -z "$RELEASE_MANIFEST" ]]; then
+    VERSION_PIN=$RESTORE_VERSION
+    info "release pinned to the package's version $RESTORE_VERSION (choose a newer one of the same major version with --version)"
+  fi
+  if [[ -s "$ULTRA_HOME/secrets/kek.b64" && ! -f "$ULTRA_HOME/agent/state/migration/pending.json" \
+        && ! -f "$ULTRA_HOME/agent/state/migration/imported.json" ]]; then
+    fail "this server already has an RDL Ultra installation ($ULTRA_HOME/secrets/kek.b64)" "restore a migration package onto a fresh server only"
+  fi
+  if [[ -n "$PASS_FILE" && ! -r "$PASS_FILE" ]]; then fail "cannot read the passphrase file $PASS_FILE"; fi
+}
+
+# The passphrase is read once at the start (stdin may be consumed later by package managers) and handed to the
+# agent binary through a pipe — never on a command line or in a file of this script.
+read_restore_passphrase() {
+  [[ -n "$RESTORE_PKG" && -z "$PASS_FILE" ]] || return 0
+  [[ ! -f "$ULTRA_HOME/agent/state/migration/pending.json" && ! -f "$ULTRA_HOME/agent/state/migration/imported.json" ]] || return 0
+  if (( PASS_STDIN )); then
+    IFS= read -r RESTORE_PASS || true
+  elif [[ -t 0 ]]; then
+    IFS= read -r -s -p 'Migration package passphrase: ' RESTORE_PASS; echo
+  else
+    die "the migration package passphrase is needed" "use --passphrase-file FILE or --passphrase-stdin, or run on a terminal" 2
+  fi
+  [[ ${#RESTORE_PASS} -ge 12 ]] || die "the passphrase is shorter than 12 characters" "use the passphrase given when the package was created" 2
+}
+
+restore_unpack() {
+  step "Migration package: verify, decrypt and place (secrets, settings, certificates)"
+  local st=$ULTRA_HOME/agent/state/migration out rc=0 flags=(--home "$ULTRA_HOME" --target-version "$ULTRA_VERSION" --json)
+  if [[ -f "$st/imported.json" ]]; then info "already restored on this server ($st/imported.json)"; RESTORE_DONE=1; return; fi
+  if [[ -f "$st/pending.json" ]]; then info "package already unpacked; continuing with the import"; return; fi
+  [[ -z "$DOMAIN" ]] || flags+=(--domain "$DOMAIN")
+  if [[ -n "$PASS_FILE" ]]; then
+    out=$(/usr/local/bin/ultra migration unpack "$RESTORE_PKG" "${flags[@]}" --passphrase-file "$PASS_FILE" 2>&1) || rc=$?
+  else
+    out=$(printf '%s\n' "$RESTORE_PASS" | /usr/local/bin/ultra migration unpack "$RESTORE_PKG" "${flags[@]}" --passphrase-stdin 2>&1) || rc=$?
+  fi
+  RESTORE_PASS=''
+  case $rc in
+    0) ok "package verified (passphrase, manifest HMAC, checksums, version policy) and unpacked"
+       printf '%s\n' "$out" | jq -r '"      backup \(.backupId) of \(.sourceVersion); site: \(.domain // "-")\(if .domainChanged then " (was \(.sourceDomain))" else "" end); TLS: \(.tlsMode); KEK \(.kekKid)", (.notes[]? | "      note: \(.)")' 2>/dev/null || true ;;
+    4) die "wrong passphrase for the migration package (nothing was changed)" "run the installer again with the passphrase given when the package was created" 5 ;;
+    5) die "the migration package was modified or is damaged (nothing was changed): ${out##*ultra migration: }" "copy it again from the old server and compare its sha256" 5 ;;
+    6) die "version policy: ${out##*ultra migration: }" "install the package's release (--version $RESTORE_VERSION) or a newer one of the same major version" 5 ;;
+    7) die "this server already holds an installation: ${out##*ultra migration: }" "restore onto a fresh server" 5 ;;
+    *) die "unpacking the migration package failed: $out" "" 5 ;;
+  esac
+}
+
+restore_import() {
+  (( ! RESTORE_DONE )) || return 0
+  step "Migration: database and erasure ledger (restore of the package's backup)"
+  /usr/local/bin/ultra migration import --yes -r "migration from package $(basename "$RESTORE_PKG")" \
+    || die "importing the database failed" "inspect 'ultra jobs' and 'ultra logs'; re-running the installer continues the import" 4
+  ok "database, settings and erasure ledger restored; services restarted"
+  # the import cleared this server's WAL archive: point-in-time recovery starts with this server's first full backup
+  if /usr/local/bin/ultra backup -r "first backup on this server after the migration" >/dev/null 2>&1; then
+    ok "first full backup on this server taken (point-in-time recovery starts here)"
+  else
+    warn "the first backup on this server failed" "run 'sudo ultra backup -r \"first backup\"' now; until then there is no point-in-time recovery on this server"
+  fi
+  PUBLIC_URL=$(env_get PUBLIC_BASE_URL)
+  [[ -n "$PUBLIC_URL" ]] || PUBLIC_URL="https://$(primary_ipv4)"
 }
 
 # ------------------------------------------------------------------------------------------------ plan (dry run)
@@ -354,9 +442,15 @@ print_plan() {
   info "generate missing bootstrap secrets (KEK, DB/Valkey/S3 passwords, agent key, setup token, backup keys) — existing ones are kept"
   if [[ -n "$OFFLINE_BUNDLE" ]]; then info "verify the offline bundle signature (cosign $COSIGN_VERSION) and load its images, checking every image id"
   else info "download and verify the signed release manifest (${VERSION_PIN:-channel $CHANNEL}); pull every image by digest; verify RDL Ultra image signatures with cosign $COSIGN_VERSION"; fi
-  info "write $ULTRA_HOME/config (compose.yaml, ultra.env with digests, Caddyfile, socket-proxy policy, backup scripts)"
+  info "write $ULTRA_HOME/config (compose.yaml, ultra.env with digests, socket-proxy policy, backup scripts)"
+  info "render the first infrastructure settings with 'ultra config bootstrap' (Caddyfile, settings keys, settings.json)"
   info "install the host CLI /usr/local/bin/ultra; start the stack (project $PROJECT); wait until healthy"
-  info "print the setup address and the one-time setup token"
+  if [[ -n "$RESTORE_PKG" ]]; then
+    info "migration: verify and unpack $RESTORE_PKG with the passphrase (secrets, settings${DOMAIN:+ moved to $DOMAIN}, certificates) before the configuration is rendered"
+    info "migration: restore the package's database backup and erasure ledger ('ultra migration import'), then print the switch-over steps"
+  else
+    info "print the setup address and the one-time setup token"
+  fi
 }
 
 # ------------------------------------------------------------------------------------------------ install steps
@@ -531,7 +625,7 @@ resolve_release() {
   [[ -z "$VERSION_PIN" || "$VERSION_PIN" == "$ULTRA_VERSION" ]] || die "manifest is for $ULTRA_VERSION, not $VERSION_PIN"
   ok "RDL Ultra $ULTRA_VERSION ($(jq -r '.channel // "?"' "$MANIFEST"))"
   local key ref digest
-  for key in api web agent backup; do
+  for key in api web agent backup migrate; do
     ref=$(jq -r ".images.$key.ref // empty" "$MANIFEST"); digest=$(jq -r ".images.$key.digest // empty" "$MANIFEST")
     [[ -n "$ref" && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "release manifest lacks a digest for $key"
     [[ -z "$REGISTRY" ]] || ref="$REGISTRY/${ref##*/}"
@@ -571,7 +665,7 @@ pull_images() {
   for key in "${!IMG[@]}"; do
     docker pull -q "${IMG[$key]}" >/dev/null || die "could not pull ${IMG[$key]}"
   done
-  for key in api web agent backup; do
+  for key in api web agent backup migrate; do
     "$COSIGN" verify --key "$KEYFILE" "${TLOG_FLAG[@]}" "${IMG[$key]}" >/dev/null 2>&1 \
       || die "signature verification FAILED for ${IMG[$key]}" "the image is not started; report this to your supplier"
     ok "$key: signature valid (${IMG[$key]##*@})"
@@ -600,7 +694,7 @@ backup_keys() {
 TEMPLATES=''
 fetch_templates() {
   local here; here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-  if [[ -f "$here/../compose.prod.yaml" && -f "$here/../caddy/Caddyfile" ]]; then
+  if [[ -f "$here/../compose.prod.yaml" && -f "$here/../caddy/Caddyfile.tmpl" && -f "$here/../config/settings.env.tmpl" ]]; then
     TEMPLATES=$(cd "$here/.." && pwd)
     info "templates from the local checkout ($TEMPLATES)"
     return
@@ -613,24 +707,30 @@ fetch_templates() {
   info "templates from the verified agent image"
 }
 
+# Keys of ultra.env owned by the infrastructure settings (agent-protocol §5.5): rendered by `ultra config bootstrap`
+# now and by config.apply later; a re-run keeps them as they are (the panel owns them once settings.json exists).
+SETTINGS_KEYS='^(DOMAIN|ACME_EMAIL|SERVER_IP|SITE_ADDRESS|TLS_ARG|DEFAULT_SNI|PUBLIC_BASE_URL|BACKUP_AT|BACKUP_RETENTION_DAYS|HTTP_PROXY|HTTPS_PROXY|NO_PROXY|[A-Z]+_MEM_LIMIT|[A-Z]+_CPUS)='
+
 render_config() {
   step "Configuration (rendered from the release templates)"
   fetch_templates
-  local c=$ULTRA_HOME/config ip site tls url sni
+  local c=$ULTRA_HOME/config ip kept out line flags=()
   install -m 0644 "$TEMPLATES/compose.prod.yaml" "$c/compose.yaml"
-  install -m 0644 "$TEMPLATES/caddy/Caddyfile" "$c/caddy/Caddyfile"
   install -m 0644 "$TEMPLATES/caddy/maintenance/index.html" "$c/caddy/maintenance/index.html"
   install -m 0644 "$TEMPLATES/socket-proxy/haproxy.cfg.template" "$c/socket-proxy/haproxy.cfg.template"
   install -m 0644 "$TEMPLATES"/backup/*.sh "$c/backup/"
   install -m 0644 "$TEMPLATES/postgres/init-wal-dir.sh" "$c/postgres/init-wal-dir.sh"
   [[ ! -f "$TEMPLATES/upgrade/upgrade.sh" ]] || install -m 0644 "$TEMPLATES/upgrade/upgrade.sh" "$c/upgrade/upgrade.sh"
-  # keep earlier choices on a re-run without flags
-  [[ -n "$DOMAIN" ]] || DOMAIN=$(env_get DOMAIN)
-  [[ -n "$EMAIL" ]] || EMAIL=$(env_get ACME_EMAIL)
-  if [[ -n "$DOMAIN" ]]; then site=$DOMAIN tls=$EMAIL url="https://$DOMAIN" sni=$DOMAIN
-  else ip=$(primary_ipv4); [[ -n "$ip" ]] || die "cannot determine the server IPv4 address" "use --domain"; site="https://$ip" tls=internal url="https://$ip" sni=$ip; fi
+  ip=$(primary_ipv4)
+  [[ -n "$ip" ]] || die "cannot determine the server IPv4 address" "check 'ip -4 route' (the address is also the fallback site address)"
+  # bootstrap values only: image pins, version, project. The settings keys of an earlier run are carried over
+  # unchanged; the settings themselves (domain, TLS, backup policy, limits, proxy) are rendered below.
+  kept=''
+  [[ ! -f "$c/ultra.env" ]] || kept=$(grep -E "$SETTINGS_KEYS" "$c/ultra.env" || true)
   write_file "$c/ultra.env" 0640 "# Rendered by install.sh $INSTALLER_VERSION on $(date -u +%FT%TZ). No secrets in this file.
 # Images are pinned by digest from the signed release manifest; do not edit by hand (re-run install.sh).
+# The settings keys below the image pins are rendered by the host agent from the infrastructure settings
+# (Sistem → Yapılandırma; 'ultra config show'); change them in the panel, not here.
 ULTRA_PROJECT=$PROJECT
 ULTRA_HOME=$ULTRA_HOME
 ULTRA_VERSION=$ULTRA_VERSION
@@ -639,23 +739,32 @@ API_IMAGE=${IMG[api]}
 WEB_IMAGE=${IMG[web]}
 AGENT_IMAGE=${IMG[agent]}
 BACKUP_IMAGE=${IMG[backup]}
+MIGRATE_IMAGE=${IMG[migrate]}
 POSTGRES_IMAGE=${IMG[postgres]}
 VALKEY_IMAGE=${IMG[valkey]}
 SEAWEEDFS_IMAGE=${IMG[seaweedfs]}
 CADDY_IMAGE=${IMG[caddy]}
 SOCKET_PROXY_IMAGE=${IMG[socketProxy]}
-DOMAIN=$DOMAIN
-ACME_EMAIL=$EMAIL
-SITE_ADDRESS=$site
-TLS_ARG=$tls
-DEFAULT_SNI=$sni
-PUBLIC_BASE_URL=$url
-BACKUP_AT=$(env_get BACKUP_AT | grep . || echo 02:30)
-BACKUP_RETENTION_DAYS=$(env_get BACKUP_RETENTION_DAYS | grep . || echo 35)
-HTTP_PROXY=$HTTP_PROXY_URL
-"
-  PUBLIC_URL=$url
-  ok "compose.yaml, ultra.env (digest-pinned), Caddyfile, maintenance page, socket-proxy policy, backup scripts"
+ULTRA_RELEASES_URL=$RELEASES_URL
+${kept:+$kept
+}"
+  # first configuration with the agent's own renderer (same code as config.apply): Caddyfile, settings keys of
+  # ultra.env, settings.json. When settings.json exists the stored settings win (flags ignored with a warning).
+  [[ -z "$DOMAIN" ]] || flags+=(--domain "$DOMAIN" --email "$EMAIL")
+  [[ -z "$HTTP_PROXY_URL" ]] || flags+=(--http-proxy "$HTTP_PROXY_URL")
+  out=$(/usr/local/bin/ultra config bootstrap --templates "$TEMPLATES" --config-dir "$c" --server-ip "$ip" "${flags[@]}" 2>&1) \
+    || die "rendering the configuration failed: $out" "check --domain/--email; then re-run the installer"
+  while IFS= read -r line; do
+    case "$line" in
+      warning:*) warn "${line#warning: }" "the panel owns these settings: Sistem → Yapılandırma" ;;
+      '') ;;
+      *) info "$line" ;;
+    esac
+  done <<<"$out"
+  [[ -f "$c/caddy/Caddyfile" ]] || die "the agent did not render caddy/Caddyfile"
+  PUBLIC_URL=$(env_get PUBLIC_BASE_URL)
+  [[ -n "$PUBLIC_URL" ]] || PUBLIC_URL="https://$ip"
+  ok "compose.yaml, ultra.env (digest-pinned + settings keys), Caddyfile (rendered), maintenance page, socket-proxy policy, backup scripts"
 }
 
 image_uid() { # image → uid:gid of its default user
@@ -682,9 +791,15 @@ project_secrets() {
   [[ "$api_owner" =~ ^[0-9]+:[0-9]+$ ]] || die "cannot determine the API image user"
   web_owner=$(image_uid "${IMG[web]}")
   [[ "$web_owner" =~ ^[0-9]+:[0-9]+$ ]] || die "cannot determine the web image user"
+  # O6 rotations: a staged next key / the KEK history (retired keys) are projected when they exist
+  local -a api_extra=()
+  [[ ! -s "$ULTRA_HOME/secrets/kek.next.b64" ]] || api_extra+=("APP_KEK_NEXT_BASE64=$(secret kek.next.b64)")
+  [[ ! -s "$ULTRA_HOME/secrets/kek_history.json" ]] || api_extra+=("APP_KEK_HISTORY=$(secret kek_history.json)")
+  [[ ! -s "$ULTRA_HOME/secrets/agent_hmac.next.key" ]] || api_extra+=("ULTRA_AGENT_HMAC_KEY_NEXT=$(secret agent_hmac.next.key)")
   project api "$api_owner" \
     "DB_PASSWORD=$(secret db_password)" "APP_KEK_BASE64=$(secret kek.b64)" "APP_SETUP_TOKEN=$(secret setup_token)" \
-    "spring.data.redis.password=$(secret valkey_password)" "ULTRA_AGENT_HMAC_KEY=$(secret agent_hmac.key)"     "PUBLIC_INTERNAL_TOKEN=$(secret public_internal_token)"
+    "spring.data.redis.password=$(secret valkey_password)" "ULTRA_AGENT_HMAC_KEY=$(secret agent_hmac.key)" \
+    "PUBLIC_INTERNAL_TOKEN=$(secret public_internal_token)" "${api_extra[@]}"
   project web "$web_owner" "PUBLIC_INTERNAL_TOKEN=$(secret public_internal_token)"
   project postgres 70:70 "POSTGRES_PASSWORD=$(secret db_password)"
   project valkey 999:1000 "valkey.conf=requirepass $(secret valkey_password)
@@ -746,12 +861,23 @@ installedAt=$(date -u +%FT%TZ)
 "
 }
 
+summary_restore() {
+  step "Done: installation moved to this server"
+  printf '\n  Sign in with the existing accounts (password and authenticator):  %s/tr/login\n' "$PUBLIC_URL"
+  printf '\n  %s Before users switch over:\n' "$S_WARN"
+  printf '      1. Shut the OLD server down (or stop its stack) so that only one copy writes data and sends e-mail.\n'
+  printf '      2. Point the DNS A record of the site to this server; Let'\''s Encrypt certificates are issued then.\n'
+  printf '      3. Check Sistem → Sertleştirme and run a backup; delete the package file (it holds the keys).\n'
+  printf '\n  The KEK, its history and backup_identity.txt are the same as on the old server: the off-server copies stay valid.\n\n'
+}
+
 summary() {
+  if [[ -n "$RESTORE_PKG" ]]; then summary_restore; return; fi
   step "Done"
   printf '\n  Open the setup wizard:   %s/tr/setup\n' "$PUBLIC_URL"
   printf '  One-time setup token:    %s\n' "$(secret setup_token)"
   printf '  The token works once; it is invalid as soon as setup is complete.\n'
-  [[ -n "$DOMAIN" ]] || printf '\n  %s No domain yet: the browser will warn about the temporary self-signed certificate.\n    Set the domain in the wizard (step 3) to get a trusted Let'\''s Encrypt certificate.\n' "$S_WARN"
+  [[ "$PUBLIC_URL" != "https://$(primary_ipv4)" ]] || printf '\n  %s No domain yet: the browser will warn about the temporary self-signed certificate.\n    Set the domain in the wizard (step "Domain and TLS") to get a trusted Let'\''s Encrypt certificate.\n' "$S_WARN"
   printf '\n  %s Store these two files OFF this server (password vault / sealed envelope):\n' "$S_WARN"
   printf '      %s/secrets/kek.b64               without it sealed audit data cannot be read\n' "$ULTRA_HOME"
   printf '      %s/secrets/backup_identity.txt   without it backups cannot be restored\n' "$ULTRA_HOME"
@@ -762,6 +888,7 @@ main() {
   parse_args "$@"
   printf 'RDL Ultra installer %s\n' "$INSTALLER_VERSION"
   [[ -z "$RESTORE_PKG" ]] || check_restore_package
+  (( DRY_RUN || N_FAIL > 0 )) || read_restore_passphrase
   preflight
   if (( N_FAIL > 0 )); then
     printf '\n%s %d check(s) failed. Fix them and run the installer again.\n' "$S_FAIL" "$N_FAIL" >&2
@@ -775,14 +902,17 @@ main() {
   install_packages
   install_docker
   prepare_dirs
-  bootstrap_secrets
+  # a migration restore takes the secrets from the package (restore_unpack); only missing ones are generated after it
+  [[ -n "$RESTORE_PKG" ]] || bootstrap_secrets
   resolve_release
   pull_images
+  if [[ -n "$RESTORE_PKG" ]]; then install_cli; restore_unpack; bootstrap_secrets; fi
   backup_keys
+  install_cli
   render_config
   project_secrets
-  install_cli
   start_stack
+  [[ -z "$RESTORE_PKG" ]] || restore_import
   record_state
   summary
 }

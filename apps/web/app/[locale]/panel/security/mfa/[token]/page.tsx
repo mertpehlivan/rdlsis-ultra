@@ -29,7 +29,7 @@ export default async function MfaEnrolmentLinkPage({ params }: { params: Params 
     <>
       <PageHeader title={t("linkTitle")} description={t("linkDescription")} />
       <NextIntlClientProvider messages={pickMessages(messages, [...BASE_CLIENT_NAMESPACES, "security"])}>
-        <MfaSetup enabled={me.mfaEnabled} tokenRequired={me.mfaSetupRequired} linkToken={linkToken} />
+        <MfaSetup enabled={me.mfaEnabled} tokenRequired={me.mfaTokenRequired ?? me.mfaSetupRequired} linkToken={linkToken} />
       </NextIntlClientProvider>
     </>
   );

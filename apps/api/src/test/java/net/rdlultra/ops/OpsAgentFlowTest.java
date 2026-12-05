@@ -93,7 +93,7 @@ class OpsAgentFlowTest {
         String email = "ops2." + n + "@example.edu";
         TestClient c = Fixtures.account(mvc, jdbc, admin, person, email);
         admin.post("/api/v1/admin/access/assignments", Map.of("userId", userId(email).toString(), "roleCode", "SISTEM_YONETICISI",
-                "validFrom", LocalDate.now().toString(), "reason", "second operator")).andExpect(status().isCreated());
+                "validFrom", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "reason", "second operator")).andExpect(status().isCreated());
         String token = (String) json(admin.post("/api/v1/admin/users/" + userId(email) + "/mfa-enrolment-token", Map.of())
                 .andExpect(status().isOk())).get("token");
         c.enableMfaWithToken(token);
@@ -136,8 +136,10 @@ class OpsAgentFlowTest {
         Map<String, Object> caps = json(admin.get(OPS + "/capabilities").andExpect(status().isOk()));
         assertThat(caps).containsEntry("source", "agent");
         assertThat((List<Map<String, Object>>) caps.get("operations"))
-                .anySatisfy(o -> assertThat(o).containsEntry("type", "backup.restore").containsEntry("implemented", false)
-                        .containsEntry("phase", "O4"));
+                .anySatisfy(o -> assertThat(o).containsEntry("type", "secret.rotate").containsEntry("implemented", true)
+                        .containsEntry("phase", "O6"))
+                .anySatisfy(o -> assertThat(o).containsEntry("type", "update.rollback").containsEntry("implemented", true)
+                        .containsEntry("phase", "O5"));
 
         Map<String, Object> b = json(admin.get(OPS + "/backups").andExpect(status().isOk()));
         assertThat(b).containsEntry("configured", false).containsEntry("agentConfigured", true); // file view + agent view
@@ -154,27 +156,34 @@ class OpsAgentFlowTest {
     @SuppressWarnings("unchecked")
     void heartbeatPreviewIsVerbatimAndHasNoPersonalData() throws Exception {
         TestClient admin = TestClient.admin(mvc);
-        Map<String, Object> hb = json(admin.get(OPS + "/heartbeat/preview").andExpect(status().isOk()));
-        assertThat(hb).containsEntry("enabled", true).containsEntry("agentEnabled", true).containsEntry("schemaValid", true);
+        Map<String, Object> hb = json(admin.get(OPS + "/heartbeat").andExpect(status().isOk()));
+        assertThat(hb).containsEntry("schemaValid", true).containsEntry("payloadText", FakeAgent.HEARTBEAT_TEXT)
+                .containsEntry("sha256", net.rdlultra.shared.crypto.Hashing.sha256Hex(FakeAgent.HEARTBEAT_TEXT));
         assertThat((List<String>) hb.get("violations")).isEmpty();
+        assertThat(json(admin.get(OPS + "/heartbeat/preview"))).containsEntry("payloadText", FakeAgent.HEARTBEAT_TEXT);
         Map<String, Object> payload = (Map<String, Object>) hb.get("payload");
         // schema assertion: exactly the K28 key set, nothing institution-specific
-        assertThat(payload.keySet()).containsExactlyInAnyOrder("schema", "installationId", "version", "channel", "sentAt",
-                "components", "certificate", "backup", "disk");
-        assertThat(((Map<String, Object>) payload.get("components")).keySet())
-                .isSubsetOf("api", "web", "postgres", "valkey", "s3", "caddy", "agent");
-        String text = Json.write(payload);
-        assertThat(text).doesNotContain("@", "example.edu", "arastirma", "127.0.0.1", "Yönetici");
+        assertThat(payload.keySet()).containsExactly("schema", "installationId", "sentAt", "release", "components", "tls",
+                "backup", "disk", "settings", "hardening", "import");
+        assertThat((String) hb.get("payloadText")).doesNotContain("@", "example.edu", "arastirma", "127.0.0.1", "Yönetici");
+        assertThat((Map<String, Object>) hb.get("agent")).containsEntry("endpoint", "https://fleet.rdlultra.net/v1/heartbeat");
 
-        // institution setting (K28): editable, audited, reason required
-        admin.put(OPS + "/policy", Map.of("heartbeatEnabled", false)).andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.code").value("reason_required"));
+        // the decision moved to the versioned settings (PUT heartbeat); the policy endpoint refuses it
         admin.put(OPS + "/policy", Map.of("heartbeatEnabled", false, "reason", "Kurul kararı 2026/12"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.heartbeatEnabled").value(false));
-        assertThat(json(admin.get(OPS + "/heartbeat/preview"))).containsEntry("enabled", false);
-        admin.put(OPS + "/policy", Map.of("heartbeatEnabled", true, "reason", "Kurul kararı geri alındı"))
-                .andExpect(status().isOk());
-        assertThat(audits("ops.policy.update", "1")).isGreaterThanOrEqualTo(2);
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("heartbeat_setting_moved"));
+        admin.put(OPS + "/heartbeat", Map.of("enabled", false)).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("reason_required"));
+
+        // a leaky agent: the API shows the violation (paths only, never the value)
+        AGENT.heartbeatPayloadText = FakeAgent.HEARTBEAT_TEXT.replace("\"import\":", "\"domain\":\"arastirma.example.edu.tr\",\"import\":");
+        try {
+            Map<String, Object> leaky = json(admin.get(OPS + "/heartbeat").andExpect(status().isOk()));
+            assertThat(leaky).containsEntry("schemaValid", false);
+            assertThat((List<String>) leaky.get("violations")).containsExactly("$: unexpected property domain")
+                    .allSatisfy(v -> assertThat(v).doesNotContain("arastirma"));
+        } finally {
+            AGENT.heartbeatPayloadText = FakeAgent.HEARTBEAT_TEXT;
+        }
     }
 
     // ------------------------------------------------------------------ restart, job mirror, logs, cancel
@@ -339,7 +348,7 @@ class OpsAgentFlowTest {
         MvcResult r = admin.get(OPS + "/jobs/" + id + "/artifact").andExpect(status().isOk()).andReturn();
         assertThat(r.getResponse().getContentType()).isEqualTo("application/zip");
         assertThat(r.getResponse().getContentAsByteArray()).isEqualTo(FakeAgent.ZIP);
-        assertThat(r.getResponse().getHeader("Content-Disposition")).contains("rdlultra-" + job.get("agentJobId") + ".zip");
+        assertThat(r.getResponse().getHeader("Content-Disposition")).contains("diag.zip");
         assertThat(r.getResponse().getHeader("X-Artifact-Sha256")).hasSize(64);
         assertThat(audits("ops.artifact.download", id)).isEqualTo(1);
         assertThat(audits("ops.diag.bundle", id)).isEqualTo(1);
@@ -361,7 +370,7 @@ class OpsAgentFlowTest {
         String email = "nomfa." + n + "@example.edu";
         TestClient noMfa = Fixtures.account(mvc, jdbc, admin, p2, email);
         admin.post("/api/v1/admin/access/assignments", Map.of("userId", userId(email).toString(), "roleCode", "SISTEM_YONETICISI",
-                "validFrom", LocalDate.now().toString(), "reason", "test")).andExpect(status().isCreated());
+                "validFrom", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "reason", "test")).andExpect(status().isCreated());
         noMfa.get(OPS + "/status").andExpect(status().isForbidden());
         noMfa.get(OPS + "/jobs").andExpect(status().isForbidden());
         noMfa.post(OPS + "/approvals", Map.of("type", "update.rollback", "reason", "Sürüm hatalı")).andExpect(status().isForbidden());
@@ -386,8 +395,23 @@ class OpsAgentFlowTest {
                 .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("reason_required"));
         admin.post(OPS + "/approvals", Map.of("type", "backup.run", "reason", "Dört göz değil"))
                 .andExpect(jsonPath("$.code").value("not_four_eyes_operation"));
+        // O4: typed confirmation, a valid backup, a target inside [end of the backup, newest WAL]
+        String phrase = restorePhrase();
+        admin.post(OPS + "/approvals", Map.of("type", "backup.restore", "params", Map.of("backup", "20261204T023000Z"),
+                        "reason", "Yanlış toplu silme geri alınacak", "confirmation", "GERI YUKLE yanlış"))
+                .andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.code").value("confirmation_mismatch"));
+        admin.post(OPS + "/approvals", Map.of("type", "backup.restore", "params", Map.of("backup", "20261203T023000Z"),
+                        "reason", "Yanlış toplu silme geri alınacak", "confirmation", phrase))
+                .andExpect(jsonPath("$.code").value("backup_not_restorable"));
+        admin.post(OPS + "/approvals", Map.of("type", "backup.restore", "params", Map.of("backup", "20261204T023000Z",
+                        "targetTime", "2026-12-04T02:00:00Z"), "reason", "Yanlış toplu silme geri alınacak", "confirmation", phrase))
+                .andExpect(jsonPath("$.code").value("target_out_of_range"));
+        admin.post(OPS + "/approvals", Map.of("type", "backup.restore", "params", Map.of("backup", "20261204T023000Z",
+                        "targetTime", "2026-12-04T14:30:00Z"), "reason", "Yanlış toplu silme geri alınacak", "confirmation", phrase))
+                .andExpect(jsonPath("$.code").value("target_out_of_range"));
         Map<String, Object> req = json(admin.post(OPS + "/approvals", Map.of("type", "backup.restore",
-                "params", Map.of("backup", "20261204T023000Z"), "reason", "Yanlış toplu silme geri alınacak"))
+                "params", Map.of("backup", "20261204T023000Z", "targetTime", "2026-12-04T13:00:00Z"),
+                "reason", "Yanlış toplu silme geri alınacak", "confirmation", "  " + phrase.toLowerCase(java.util.Locale.forLanguageTag("tr")).replace(" ", "   ")))
                 .andExpect(status().isCreated()));
         String id = (String) req.get("id");
         assertThat(req).containsEntry("state", "PENDING_APPROVAL").containsEntry("fourEyes", true);
@@ -403,17 +427,19 @@ class OpsAgentFlowTest {
         Map<String, Object> pending = json(second.get(OPS + "/approvals?state=PENDING_APPROVAL").andExpect(status().isOk()));
         assertThat((List<Map<String, Object>>) pending.get("items")).anySatisfy(i -> assertThat(i).containsEntry("id", id));
 
-        // a second MFA-verified administrator approves → submitted with approvedBy/approvalMode; the agent does not
-        // implement restores before O4 → recorded as SUBMIT_FAILED / not_implemented, both are told
+        // a second MFA-verified administrator approves → submitted with approvedBy/approvalMode (O4: implemented)
         Map<String, Object> decided = json(second.post(OPS + "/approvals/" + id + "/decision",
                 Map.of("decision", "APPROVE", "note", "Kontrol ettim")).andExpect(status().isOk()));
         assertThat(decided).containsEntry("approvalMode", "four-eyes").containsEntry("approvedBy", secondId.toString())
-                .containsEntry("state", "SUBMIT_FAILED").containsEntry("errorCode", "not_implemented")
-                .containsEntry("phase", "O4");
+                .containsEntry("state", "RUNNING");
         Map<String, Object> sent = Json.read(AGENT.calls("POST", "/v1/jobs").getLast().body(), Map.class);
         assertThat(sent).containsEntry("type", "backup.restore").containsEntry("approvedBy", "user:" + secondId)
-                .containsEntry("approvalMode", "four-eyes").containsEntry("requestedBy", "user:" + adminId);
+                .containsEntry("approvalMode", "four-eyes").containsEntry("requestedBy", "user:" + adminId)
+                .containsEntry("params", Map.of("backup", "20261204T023000Z", "targetTime", "2026-12-04T13:00:00Z"));
         assertThat(audits("ops.approval.approved", id)).isEqualTo(1);
+        // the restore fails and is rolled back: both are told
+        AGENT.finish((String) decided.get("agentJobId"), "ROLLED_BACK", "rolled_back");
+        json(admin.get(OPS + "/jobs/" + id).andExpect(status().isOk()));
         Fixtures.await("failed notification (requester)", () -> notifications(adminId, "OPS_JOB_FAILED", "ops-job:" + id) == 1);
         Fixtures.await("failed notification (approver)", () -> notifications(secondId, "OPS_JOB_FAILED", "ops-job:" + id) == 1);
         second.post(OPS + "/approvals/" + id + "/decision", Map.of("decision", "APPROVE")).andExpect(status().isConflict())
@@ -421,11 +447,11 @@ class OpsAgentFlowTest {
 
         // reject path and withdrawal
         String r2 = (String) json(admin.post(OPS + "/approvals", Map.of("type", "secret.rotate", "params", Map.of("secret", "kek"),
-                "reason", "Yıllık KEK rotasyonu")).andExpect(status().isCreated())).get("id");
+                "reason", "Yıllık KEK rotasyonu", "confirmation", kekPhrase())).andExpect(status().isCreated())).get("id");
         second.post(OPS + "/approvals/" + r2 + "/decision", Map.of("decision", "REJECT", "note", "Yedek güncel değil"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.state").value("REJECTED"));
-        String r3 = (String) json(admin.post(OPS + "/approvals", Map.of("type", "update.rollback",
-                "reason", "Sürüm 0.3 hatalı")).andExpect(status().isCreated())).get("id");
+        String r3 = (String) json(admin.post(OPS + "/approvals", Map.of("type", "secret.rotate", "params", Map.of("secret", "kek"),
+                "reason", "KEK rotasyonu öne alınacak", "confirmation", kekPhrase())).andExpect(status().isCreated())).get("id");
         admin.post(OPS + "/jobs/" + r3 + "/cancel", Map.of("reason", "Sorun başka yerde")).andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.state").value("WITHDRAWN"));
     }
@@ -434,8 +460,8 @@ class OpsAgentFlowTest {
     void approvalExpiresAfter24Hours() throws Exception {
         TestClient admin = TestClient.admin(mvc);
         TestClient second = secondAdmin(admin);
-        String id = (String) json(admin.post(OPS + "/approvals", Map.of("type", "update.rollback",
-                "reason", "Sürüm geri alınmalı")).andExpect(status().isCreated())).get("id");
+        String id = (String) json(admin.post(OPS + "/approvals", Map.of("type", "secret.rotate", "params", Map.of("secret", "kek"),
+                "reason", "KEK yenilenmeli", "confirmation", kekPhrase())).andExpect(status().isCreated())).get("id");
         // 24 h pass (the window is checked against the clock at decision time and by the scheduled sweep)
         jdbc.update("update ops_job set requested_at = requested_at - interval '25 hours', "
                 + "expires_at = expires_at - interval '25 hours' where id = ?", UUID.fromString(id));
@@ -455,11 +481,13 @@ class OpsAgentFlowTest {
             admin.put(OPS + "/policy", Map.of("fourEyes", false, "reason", "Tek yöneticili kurum (K30)"))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.fourEyes").value(false));
             assertThat(audits("ops.policy.four_eyes_disabled", "1")).isGreaterThanOrEqualTo(1);
-            Map<String, Object> r = json(admin.post(OPS + "/approvals", Map.of("type", "update.rollback",
-                    "reason", "Tek onayla geri al")).andExpect(status().isCreated()));
+            Map<String, Object> r = json(admin.post(OPS + "/approvals", Map.of("type", "secret.rotate",
+                    "params", Map.of("secret", "kek"), "reason", "Tek onayla KEK rotasyonu", "confirmation", kekPhrase()))
+                    .andExpect(status().isCreated()));
             String id = (String) r.get("id");
-            assertThat(r).containsEntry("approvalMode", "single").containsEntry("state", "SUBMIT_FAILED")
-                    .containsEntry("errorCode", "not_implemented").containsEntry("phase", "O5");
+            assertThat(r).containsEntry("approvalMode", "single").containsEntry("state", "RUNNING");
+            AGENT.finish((String) r.get("agentJobId"), "SUCCEEDED", null);
+            json(admin.get(OPS + "/jobs/" + id).andExpect(status().isOk()));
             assertThat(jdbc.queryForObject("select reason from audit_event where action = 'ops.approval.single' and entity_id = ?",
                     String.class, id)).startsWith("single approval");
             assertThat(AGENT.calls("POST", "/v1/jobs").getLast().body()).contains("\"approvalMode\":\"single\"");
@@ -469,6 +497,118 @@ class OpsAgentFlowTest {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    // ------------------------------------------------------------------ certificates and secrets (O6)
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void certificateCheckNotifiesOncePerThresholdAndUploadKeepsNoKey() throws Exception {
+        TestClient admin = TestClient.admin(mvc);
+        UUID adminId = userId(TestClient.ADMIN_EMAIL);
+        Map<String, Object> saved = AGENT.certStatus;
+        try {
+            // custom certificate, 6 days left: the 7-day threshold, once however often it is checked
+            AGENT.certStatus = FakeAgent.certStatus("custom", 6, false);
+            String sha = at(AGENT.certStatus, "installed", "sha256");
+            Map<String, Object> m = json(admin.post(OPS + "/certs/check", Map.of()).andExpect(status().isOk()));
+            assertThat(m).containsEntry("daysLeft", 6);
+            String key = "ops-cert:" + sha + ":7";
+            Fixtures.await("expiry notification", () -> notifications(adminId, "OPS_CERT_EXPIRING", key) == 1);
+            admin.post(OPS + "/certs/check", Map.of()).andExpect(status().isOk());
+            admin.get(OPS + "/certs").andExpect(status().isOk()).andExpect(jsonPath("$.daysLeft").value(6));
+            Thread.sleep(500);
+            assertThat(notifications(adminId, "OPS_CERT_EXPIRING", key)).isEqualTo(1);
+            assertThat(jdbc.queryForObject("select link from notification where user_id = ? and dedupe_key = ?", String.class,
+                    adminId, key)).isEqualTo("/panel/admin/system/certificates");
+            assertThat(audits("ops.cert.check", "tls")).isGreaterThanOrEqualTo(2);
+
+            // ACME renewal stuck (3 days left)
+            AGENT.certStatus = FakeAgent.certStatus("acme", 3, true);
+            String acmeSha = (String) ((Map<String, Object>) ((List<Map<String, Object>>) AGENT.certStatus.get("targets")).getFirst()
+                    .get("leaf")).get("sha256");
+            admin.post(OPS + "/certs/check", Map.of()).andExpect(status().isOk());
+            Fixtures.await("renewal stuck notification", () -> notifications(adminId, "OPS_CERT_RENEWAL_STUCK",
+                    "ops-cert-stuck:arastirma.example.edu.tr:" + acmeSha) == 1);
+            Fixtures.await("3-day threshold", () -> notifications(adminId, "OPS_CERT_EXPIRING", "ops-cert:" + acmeSha + ":7") == 1);
+
+            // the internal CA renews itself: no notification however short the certificate
+            AGENT.certStatus = FakeAgent.certStatus("internal", 2, false);
+            String internalSha = at(((List<Map<String, Object>>) AGENT.certStatus.get("targets")).getFirst(), "leaf", "sha256");
+            admin.post(OPS + "/certs/check", Map.of()).andExpect(status().isOk());
+            Thread.sleep(500);
+            assertThat(notifications(adminId, "OPS_CERT_EXPIRING", "ops-cert:" + internalSha + ":1")).isZero();
+        } finally {
+            AGENT.certStatus = saved;
+        }
+
+        // upload: the key transits to the agent once and is never stored, returned or audited
+        String keyPem = "-----BEGIN PRIVATE KEY-----\nGIZLIANAHTARMATERYALI\n-----END PRIVATE KEY-----\n";
+        Map<String, Object> up = json(admin.post(OPS + "/certs/upload", Map.of("certPem",
+                "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n", "keyPem", keyPem, "reason", "Kurumsal sertifika"))
+                .andExpect(status().isOk()));
+        assertThat(up).containsEntry("ok", true);
+        assertThat(Json.write(up)).doesNotContain("GIZLIANAHTAR");
+        assertThat(AGENT.calls("POST", "/v1/certs/upload").getLast().body()).contains("GIZLIANAHTAR");
+        assertThat(audits("ops.cert.upload", "c".repeat(64))).isEqualTo(1);
+        Map<String, Object> bad = json(admin.post(OPS + "/certs/upload", Map.of("certPem",
+                "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n", "keyPem", keyPem.replace("GIZLI", "MISMATCH"),
+                "reason", "Yanlış anahtar denemesi")).andExpect(status().isOk()));
+        assertThat(bad).containsEntry("ok", false);
+        assertThat((List<Map<String, Object>>) bad.get("problems")).extracting(p -> p.get("code")).containsExactly("key_mismatch");
+        Integer leaked = jdbc.queryForObject("select count(*) from audit_event where coalesce(changes::text, '') like '%ANAHTARMATERYAL%' "
+                + "or coalesce(reason, '') like '%ANAHTARMATERYAL%'", Integer.class);
+        assertThat(leaked).isZero();
+        Integer settingsLeak = jdbc.queryForObject("select count(*) from app_setting where coalesce(value::text, '') like '%ANAHTARMATERYAL%'",
+                Integer.class);
+        assertThat(settingsLeak).isZero();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void secretRotationRequests() throws Exception {
+        TestClient admin = TestClient.admin(mvc);
+        Map<String, Object> view = json(admin.get(OPS + "/secrets").andExpect(status().isOk()));
+        assertThat((List<Map<String, Object>>) view.get("items")).extracting(i -> i.get("kind"))
+                .containsExactly("smtp", "maw", "db", "agent", "kek");
+        assertThat((List<Map<String, Object>>) view.get("items")).filteredOn(i -> "agent".equals(i.get("kind")))
+                .singleElement().satisfies(i -> assertThat(i).containsEntry("keyId", "k-0123456789abcdef"));
+        assertThat((Map<String, Object>) view.get("kek")).containsKeys("currentKid", "sealingKid", "retired", "values", "macGraceDays");
+        assertThat(Json.write(view)).doesNotContain("password").doesNotContain("Base64");
+
+        admin.post(OPS + "/secrets/smtp/rotate", Map.of("reason", "Parola sızdı")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("invalid_secret"));
+        admin.post(OPS + "/secrets/db/rotate", Map.of()).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("reason_required"));
+        Map<String, Object> job = json(admin.post(OPS + "/secrets/db/rotate", Map.of("reason", "Yıllık parola yenileme"))
+                .andExpect(status().isAccepted()));
+        assertThat(job).containsEntry("type", "secret.rotate").containsEntry("state", "RUNNING");
+        assertThat(Json.read(AGENT.calls("POST", "/v1/jobs").getLast().body(), Map.class)).containsEntry("params", Map.of("secret", "db"));
+        admin.post(OPS + "/secrets/db/rotate", Map.of("reason", "İkinci deneme")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("secret_rotation_running"));
+        assertThat(audits("ops.secret.rotate", (String) job.get("id"))).isEqualTo(1);
+        AGENT.finish((String) job.get("agentJobId"), "SUCCEEDED", null);
+        json(admin.get(OPS + "/jobs/" + job.get("id")).andExpect(status().isOk()));
+        Map<String, Object> after = json(admin.get(OPS + "/secrets").andExpect(status().isOk()));
+        assertThat((List<Map<String, Object>>) after.get("items")).filteredOn(i -> "db".equals(i.get("kind"))).singleElement()
+                .satisfies(i -> assertThat(i.get("lastRotatedAt")).isNotNull());
+
+        // the KEK: four-eyes request with the typed confirmation
+        admin.post(OPS + "/approvals", Map.of("type", "secret.rotate", "params", Map.of("secret", "kek"),
+                "reason", "Yıllık KEK rotasyonu", "confirmation", "ANAHTARI YENILE yanlış")).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("confirmation_mismatch"));
+    }
+
+    /** "ANAHTARI YENİLE &lt;institution short name&gt;" of the test installation. */
+    String kekPhrase() {
+        List<String> names = jdbc.queryForList("select short_name from institution_settings where short_name is not null", String.class);
+        return names.isEmpty() || names.getFirst().isBlank() ? "ANAHTARI YENİLE" : "ANAHTARI YENİLE " + names.getFirst().strip();
+    }
+
+    /** "GERİ YÜKLE &lt;institution short name&gt;" of the test installation. */
+    String restorePhrase() {
+        List<String> names = jdbc.queryForList("select short_name from institution_settings where short_name is not null", String.class);
+        return names.isEmpty() || names.getFirst().isBlank() ? "GERİ YÜKLE" : "GERİ YÜKLE " + names.getFirst().strip();
+    }
 
     /** Opens an SSE endpoint through MockMvc and returns the relayed body once the agent ended the stream. */
     String stream(TestClient c, String url, String lastEventId) throws Exception {

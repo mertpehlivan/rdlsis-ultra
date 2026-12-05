@@ -42,6 +42,26 @@ jobs:
       - name: Verify
         run: mvn -B -ntp verify
 
+  migrate-tool:
+    name: rdl-sis migration tool (Java 21)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tools/migrate-rdlsis
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # fixture rdl-sis and Ultra databases in Testcontainers (the panel snapshot/plan/code-map tests included)
+      - name: Verify
+        run: mvn -B -ntp verify
+
   web:
     name: web (Node 24)
     runs-on: ubuntu-24.04

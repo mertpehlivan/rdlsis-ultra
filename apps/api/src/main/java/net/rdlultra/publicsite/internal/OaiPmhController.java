@@ -39,17 +39,18 @@ class OaiPmhController {
 
     private final JdbcTemplate jdbc;
     private final InstitutionInfo institution;
-    private final String publicBaseUrl;
+    /** Public base URL: database setting (AppSettings), read at use — environment value only as a first-boot seed. */
+    private final net.rdlultra.platform.AppSettings appSettings;
 
-    OaiPmhController(JdbcTemplate jdbc, InstitutionInfo institution, @Value("${app.public-base-url}") String publicBaseUrl) {
+    OaiPmhController(JdbcTemplate jdbc, InstitutionInfo institution, net.rdlultra.platform.AppSettings appSettings) {
         this.jdbc = jdbc;
         this.institution = institution;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        this.appSettings = appSettings;
     }
 
     private String baseUrl() {
         return institution.current().map(InstitutionInfo.Institution::publicBaseUrl)
-                .filter(s -> s != null && !s.isBlank()).map(s -> s.replaceAll("/+$", "")).orElse(publicBaseUrl);
+                .filter(s -> s != null && !s.isBlank()).map(s -> s.replaceAll("/+$", "")).orElse(appSettings.publicBaseUrl());
     }
 
     private String repoHost() {

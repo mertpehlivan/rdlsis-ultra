@@ -60,6 +60,8 @@ seal() {
 }
 
 log "base backup"
+# start of the base backup: WAL archived before it is not needed for this backup (see the WAL pruning below)
+START=$(date -u +%s)
 pg_basebackup -D "$DEST/pgdata" -Ft -z -X stream -c fast -l "rdlultra-$TS"
 # pg_basebackup creates the directory 0700; group 70 (API status page, read-only) may list the encrypted files
 chmod 0750 "$DEST/pgdata"
@@ -95,7 +97,10 @@ echo "$TS" > /backup/base/LATEST.tmp && mv /backup/base/LATEST.tmp /backup/base/
 
 log "retention (${BACKUP_RETENTION_DAYS:-35} days)"
 find /backup/base -mindepth 1 -maxdepth 1 -type d -name '????????T??????Z' -mtime "+${BACKUP_RETENTION_DAYS:-35}" -exec rm -rf {} +
-# WAL older than the oldest kept *successful* base backup is no longer needed for PITR
+# The directory's mtime is set to the *start* of the base backup: segments archived while it ran (and right after
+# it) are needed for point-in-time recovery from it, so they must survive the pruning below.
+touch -d "@$START" "$DEST"
+# WAL archived before the start of the oldest kept *successful* base backup is no longer needed for PITR
 OLDEST=$(for d in $(find /backup/base -mindepth 1 -maxdepth 1 -type d -name '????????T??????Z' | sort); do
   [ -f "$d/FAILED" ] || { echo "$d"; break; }; done)
 if [ -n "$OLDEST" ] && [ -d /backup/wal ]; then

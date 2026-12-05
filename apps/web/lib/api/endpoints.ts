@@ -26,7 +26,17 @@ import type {
   StatsTarget,
   TargetInput,
 } from "./analytics-types";
-import { api, apiDownload, apiFileOrJson, buildQuery, type DownloadedFile } from "./client";
+import { api, apiDownload, apiFileOrJson, apiUpload, buildQuery, type DownloadedFile } from "./client";
+import type {
+  CodeMapDecision,
+  ImportIssuePage,
+  ImportOverview,
+  ImportReport,
+  ImportSession,
+  ImportSessionInput,
+  ImportSourceInput,
+  RefOptions,
+} from "./import-types";
 import type {
   Audience,
   AudiencePreview,
@@ -64,9 +74,22 @@ import type {
   AgentJobQuery,
   ApprovalPage,
   ApprovalRequestInput,
-  HeartbeatPreview,
+  CertsOverview,
+  CertUploadInput,
+  CertUploadResult,
+  DownloadLink,
+  DrillList,
+  DrillSchedule,
+  DrillScheduleInput,
+  HardeningOverview,
+  FleetHeartbeat,
+  HeartbeatSettingInput,
+  HeartbeatSettingResult,
   JobLogPage,
   JobQuery,
+  MigrationOverview,
+  OffsiteInput,
+  OffsiteSettings,
   OpsBase,
   OpsCapabilities,
   OpsJob,
@@ -76,8 +99,40 @@ import type {
   OpsServices,
   OpsStatus,
   PolicyInput,
+  SecretsOverview,
   ServiceLogTail,
+  UpdateSchedule,
+  UpdateSettings,
+  UpdateSettingsInput,
+  UpdatesOverview,
 } from "./system-types";
+import type {
+  AppSettings,
+  ConfigApplyInput,
+  ConfigApplyResult,
+  ConfigHistoryPage,
+  ConfigImportAnalysis,
+  ConfigOverview,
+  ConfigPreview,
+  ConfigVersion,
+  DnsCheckResult,
+  GeneralInput,
+  GeneralSettings,
+  InfraSettings,
+  MailInput,
+  MailSettings,
+  MailTestResult,
+  MawInput,
+  MawSettings,
+  MawTestResult,
+  RorItem,
+  SetupDraft,
+  SetupDraftUpdate,
+  SetupJob,
+  SetupSummary,
+  SiteSettings,
+  TlsSettings,
+} from "./config-types";
 import type {
   AdminUser,
   AssignmentInput,
@@ -176,11 +231,31 @@ export const authApi = {
   setPreferences: (locale: string) => api("/api/v1/auth/me/preferences", { method: "PUT", json: { locale } }),
 };
 
+const SETUP = "/api/v1/setup";
+
 export const setupApi = {
   status: () => api<SetupStatus>("/api/v1/setup/status"),
   verifyToken: (token: string) =>
     api<{ valid: boolean }>("/api/v1/setup/verify-token", { method: "POST", json: { token } }),
   complete: (body: SetupCompleteRequest) => api<SetupResult>("/api/v1/setup/complete", { method: "POST", json: body }),
+  /** §9.8 (O3). The token travels in the body only (never a URL). */
+  draft: (token: string) => api<SetupDraft>(`${SETUP}/draft`, { method: "POST", json: { token } }),
+  saveDraft: (body: SetupDraftUpdate) => api<SetupDraft>(`${SETUP}/draft`, { method: "PUT", json: body }),
+  ror: (token: string, query: string) => api<{ items: RorItem[] }>(`${SETUP}/ror`, { method: "POST", json: { token, query } }),
+  dns: (token: string, domain: string) => api<DnsCheckResult>(`${SETUP}/dns`, { method: "POST", json: { token, domain } }),
+  sitePreview: (token: string, site: SiteSettings, tls: TlsSettings) =>
+    api<ConfigPreview>(`${SETUP}/site/preview`, { method: "POST", json: { token, site, tls } }),
+  siteApply: (token: string, site: SiteSettings, tls: TlsSettings, expectSha256: string) =>
+    api<{ jobId: string; version: number }>(`${SETUP}/site/apply`, { method: "POST", json: { token, site, tls, expectSha256 } }),
+  mailTest: (token: string, to: string, mail?: Partial<MailInput>) =>
+    api<MailTestResult>(`${SETUP}/mail/test`, { method: "POST", json: { token, to, mail } }),
+  mawTest: (token: string, maw?: Partial<MawInput>) => api<MawTestResult>(`${SETUP}/maw/test`, { method: "POST", json: { token, maw } }),
+  offsiteTest: (token: string) => api<{ jobId: string }>(`${SETUP}/offsite/test`, { method: "POST", json: { token } }),
+  /** Either the setup token (before completion) or the finish ticket (after). */
+  job: (auth: { token: string } | { ticket: string }, jobId: string) =>
+    api<SetupJob>(`${SETUP}/job`, { method: "POST", json: { ...auth, jobId } }),
+  summary: (ticket: string) => api<SetupSummary>(`${SETUP}/summary`, { method: "POST", json: { ticket } }),
+  firstBackup: (ticket: string) => api<{ jobId: string }>(`${SETUP}/first-backup`, { method: "POST", json: { ticket } }),
 };
 
 export const publicApi = {
@@ -692,11 +767,37 @@ export const opsApi = {
   breakLock: (reason: string) => api<OpsBase & { broken: unknown }>(`${OPS}/lock/break`, { method: "POST", json: { reason } }),
   backups: () => api<BackupStatus>(`${OPS}/backups`),
   runBackup: (reason: string) => api<OpsJob>(`${OPS}/backups`, { method: "POST", json: { reason } }),
-  verifyBackup: (id: string, reason: string | null) =>
-    api<OpsJob>(`${OPS}/backups/${enc(id)}/verify`, { method: "POST", json: { reason } }),
+  /** `drill: true` = restore rehearsal into a throwaway database (RTO, schema version, counts). */
+  verifyBackup: (id: string, reason: string | null, drill = false) =>
+    api<OpsJob>(`${OPS}/backups/${enc(id)}/verify`, { method: "POST", json: { reason, drill } }),
+  drills: () => api<DrillList>(`${OPS}/backups/drills`),
+  updateDrillSchedule: (body: DrillScheduleInput) =>
+    api<DrillSchedule>(`${OPS}/backups/drills/schedule`, { method: "PUT", json: body }),
+  offsite: () => api<OffsiteSettings>(`${OPS}/backups/offsite`),
+  updateOffsite: (body: OffsiteInput) => api<OffsiteSettings>(`${OPS}/backups/offsite`, { method: "PUT", json: body }),
+  testOffsite: (reason: string | null) => api<OpsJob>(`${OPS}/backups/offsite/test`, { method: "POST", json: { reason } }),
+  copyOffsite: (id: string, reason: string | null) =>
+    api<OpsJob>(`${OPS}/backups/${enc(id)}/offsite`, { method: "POST", json: { reason } }),
+  /** Single-use, 15-minute same-origin link to the still-encrypted backup (.tar); audited. */
+  downloadLink: (id: string, reason: string) =>
+    api<DownloadLink>(`${OPS}/backups/${enc(id)}/download-link`, { method: "POST", json: { reason } }),
+  /** Updates (O5): the agent's verified releases, pre-checks, rollback offer, settings, schedule and history. */
+  updates: () => api<UpdatesOverview>(`${OPS}/updates`),
+  /** The agent fetches and verifies the channel's signed manifest now (can take up to ~100 s). */
+  checkUpdates: () => api<UpdatesOverview>(`${OPS}/updates/check`, { method: "POST" }),
+  runUpdate: (version: string, reason: string) =>
+    api<OpsJob>(`${OPS}/updates/run`, { method: "POST", json: { version, reason } }),
+  scheduleUpdate: (version: string, reason: string) =>
+    api<UpdateSchedule>(`${OPS}/updates/schedule`, { method: "POST", json: { version, reason } }),
+  cancelScheduledUpdate: (id: Uuid, reason: string) =>
+    api<UpdateSchedule>(`${OPS}/updates/schedule/${enc(id)}/cancel`, { method: "POST", json: { reason } }),
+  updateUpdateSettings: (body: UpdateSettingsInput) =>
+    api<UpdateSettings>(`${OPS}/updates/settings`, { method: "PUT", json: body }),
   diagBundle: (reason: string | null, logLines: number | null) =>
     api<OpsJob>(`${OPS}/diag-bundle`, { method: "POST", json: { reason, logLines } }),
-  heartbeat: () => api<HeartbeatPreview>(`${OPS}/heartbeat/preview`),
+  heartbeat: () => api<FleetHeartbeat>(`${OPS}/heartbeat`),
+  setHeartbeat: (body: HeartbeatSettingInput) =>
+    api<HeartbeatSettingResult>(`${OPS}/heartbeat`, { method: "PUT", json: body }),
   policy: () => api<OpsPolicy>(`${OPS}/policy`),
   updatePolicy: (body: PolicyInput) => api<OpsPolicy>(`${OPS}/policy`, { method: "PUT", json: body }),
   jobs: (q: JobQuery) => api<OpsJobPage>(`${OPS}/jobs`, { query: { ...q } }),
@@ -713,6 +814,75 @@ export const opsApi = {
   requestApproval: (body: ApprovalRequestInput) => api<OpsJob>(`${OPS}/approvals`, { method: "POST", json: body }),
   decide: (id: Uuid, decision: "APPROVE" | "REJECT", note: string | null) =>
     api<OpsJob>(`${OPS}/approvals/${enc(id)}/decision`, { method: "POST", json: { decision, note } }),
+  /** Certificates (O6): settings, the agent's live probe per address, the installed custom certificate. */
+  certs: () => api<CertsOverview>(`${OPS}/certs`),
+  /** Probe now (and evaluate the expiry notifications); audited. */
+  checkCerts: () => api<CertsOverview>(`${OPS}/certs/check`, { method: "POST", json: {} }),
+  /** Validates and stages a custom certificate on the host; the private key never comes back. */
+  uploadCert: (body: CertUploadInput) => api<CertUploadResult>(`${OPS}/certs/upload`, { method: "POST", json: body }),
+  /** Secrets (O6): rotation state of each secret and the KEK history. */
+  secrets: () => api<SecretsOverview>(`${OPS}/secrets`),
+  /** DB password / agent key rotation (202 job record); the KEK goes through `requestApproval`. */
+  rotateSecret: (secret: "db" | "agent", reason: string) =>
+    api<OpsJob>(`${OPS}/secrets/${secret}/rotate`, { method: "POST", json: { reason } }),
+  /** Hardening (O7): latest audit (agent + API checks), history, leftovers, acknowledgements, break-glass record. */
+  hardening: () => api<HardeningOverview>(`${OPS}/hardening`),
+  /** Starts a hardening.audit job (202 job record). */
+  runHardening: (reason: string | null) => api<OpsJob>(`${OPS}/hardening/run`, { method: "POST", json: { reason } }),
+  /** The administrator confirms an off-server copy of the KEK (only `kek_offsite`). */
+  acknowledgeHardening: (check: "kek_offsite", note: string | null) =>
+    api<HardeningOverview>(`${OPS}/hardening/acknowledge`, { method: "POST", json: { check, note } }),
+  /** Migration package (O7): agent state, export requests and the confirmation words; exports go through approvals. */
+  migration: () => api<MigrationOverview>(`${OPS}/migration`),
+};
+
+/** rdl-sis import wizard (O9): session, source check and snapshot, plan, code map, report; migrate goes through approvals. */
+const IMPORT = `${OPS}/import`;
+export const importApi = {
+  overview: () => api<ImportOverview>(IMPORT),
+  create: (body: ImportSessionInput) => api<ImportSession>(`${IMPORT}/sessions`, { method: "POST", json: body }),
+  updateSource: (id: Uuid, source: ImportSourceInput) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/source`, { method: "PUT", json: source }),
+  upload: (id: Uuid, file: File, onProgress?: (sent: number, total: number) => void) =>
+    apiUpload<ImportSession>(`${IMPORT}/sessions/${enc(id)}/upload`, file, { onProgress }),
+  test: (id: Uuid, reason: string | null) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/test`, { method: "POST", json: { reason } }),
+  snapshot: (id: Uuid, reason: string | null) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/snapshot`, { method: "POST", json: { reason } }),
+  plan: (id: Uuid, reason: string | null) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/plan`, { method: "POST", json: { reason } }),
+  saveCodeMap: (id: Uuid, decisions: CodeMapDecision[], reason: string | null) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/code-map`, { method: "PUT", json: { decisions, reason } }),
+  refOptions: (list: string) => api<RefOptions>(`${IMPORT}/ref-options`, { query: { list } }),
+  applySettings: (id: Uuid, body: { smtp: boolean; smtpFrom?: string; maw?: { baseUrl: string; apiKey: string }; reason: string }) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/settings`, { method: "POST", json: body }),
+  resume: (id: Uuid, reason: string) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/resume`, { method: "POST", json: { reason } }),
+  issues: (id: Uuid, q: { severity?: string; code?: string; page: number; size: number }) =>
+    api<ImportIssuePage>(`${IMPORT}/sessions/${enc(id)}/issues`, { query: { ...q } }),
+  report: (id: Uuid) => api<ImportReport>(`${IMPORT}/sessions/${enc(id)}/report`),
+  close: (id: Uuid, reason: string) =>
+    api<ImportSession>(`${IMPORT}/sessions/${enc(id)}/close`, { method: "POST", json: { reason } }),
+};
+
+/** Configuration (O3, §9.7): infrastructure versions (config.apply) and application settings. */
+export const configApi = {
+  overview: () => api<ConfigOverview>(`${OPS}/config`),
+  preview: (settings: InfraSettings) => api<ConfigPreview>(`${OPS}/config/preview`, { method: "POST", json: { settings } }),
+  apply: (body: ConfigApplyInput) => api<ConfigApplyResult>(`${OPS}/config/apply`, { method: "POST", json: body }),
+  history: (page: number, size: number) => api<ConfigHistoryPage>(`${OPS}/config/history`, { query: { page, size } }),
+  version: (version: number) => api<ConfigVersion>(`${OPS}/config/history/${version}`),
+  /** Settings package (.rdlpack); secrets are never part of it. */
+  exportPack: () => apiDownload(`${OPS}/config/export`),
+  /** Analysis only: nothing is saved. */
+  importPack: (pack: unknown) => api<ConfigImportAnalysis>(`${OPS}/config/import`, { method: "POST", json: pack }),
+  app: () => api<AppSettings>(`${OPS}/settings/app`),
+  saveMail: (body: MailInput) => api<MailSettings>(`${OPS}/settings/app/mail`, { method: "PUT", json: body }),
+  testMail: (to: string, mail?: Partial<MailInput>) =>
+    api<MailTestResult>(`${OPS}/settings/app/mail/test`, { method: "POST", json: { to, mail } }),
+  saveMaw: (body: MawInput) => api<MawSettings>(`${OPS}/settings/app/maw`, { method: "PUT", json: body }),
+  testMaw: (maw?: Partial<MawInput>) => api<MawTestResult>(`${OPS}/settings/app/maw/test`, { method: "POST", json: { maw } }),
+  saveGeneral: (body: GeneralInput) => api<GeneralSettings>(`${OPS}/settings/app/general`, { method: "PUT", json: body }),
 };
 
 /** Same-origin EventSource URLs (the session cookie travels; EventSource cannot send other headers). */

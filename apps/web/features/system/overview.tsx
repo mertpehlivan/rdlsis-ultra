@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, CircleAlert, Clock, HardDrive, RefreshCw, Server, ShieldCheck, Wrench } from "lucide-react";
+import { CalendarClock, CheckCircle2, CircleAlert, Clock, HardDrive, PackageCheck, RefreshCw, Server, ShieldCheck, Wrench } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,10 @@ import {
   imageVersion,
   useBytes,
   useDuration,
+  useExplain,
   useOperationLabel,
 } from "./shared";
+import { browserZone, useWindowRange } from "./update-shared";
 
 /** Section overview (kurulum-yonetimi §5.1). */
 export function SystemOverview() {
@@ -71,6 +73,7 @@ function OverviewBody({ s }: { s: OpsStatus }) {
         <ComponentsCard s={s} />
         <WorkCard s={s} />
         <BackupCard s={s} />
+        {s.update ? <UpdateCard s={s} /> : null}
         {a ? <HostCard s={s} /> : null}
         {a ? <CertCard s={s} /> : null}
         {a ? <MaintenanceCard s={s} /> : null}
@@ -268,6 +271,71 @@ function BackupCard({ s }: { s: OpsStatus }) {
   );
 }
 
+/** "Bekleyen güncelleme" (kurulum-yonetimi §5.1): installable release, schedule, last check. */
+function UpdateCard({ s }: { s: OpsStatus }) {
+  const t = useTranslations("system.overview");
+  const tu = useTranslations("system.updates");
+  const instant = useInstant();
+  const explain = useExplain();
+  const range = useWindowRange();
+  const u = s.update!;
+  const channel = u.channel === "stable" || u.channel === "lts" ? tu(`channels.${u.channel}`) : u.channel;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <PackageCheck className="size-5 text-accent" aria-hidden="true" />
+          {t("updateTitle")}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        {u.updateOpen ? (
+          <p className="flex items-center gap-2 font-medium">
+            <Clock className="size-4 text-accent" aria-hidden="true" />
+            {t("updateOpen")}
+          </p>
+        ) : null}
+        {u.scheduled ? (
+          <p className="flex items-start gap-2">
+            <CalendarClock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+            {t("updateScheduled", { version: u.scheduled.version, start: range({ start: u.scheduled.windowStart, end: u.scheduled.windowEnd }, browserZone()) })}
+          </p>
+        ) : null}
+        {u.lastCheckError ? (
+          <p className="flex items-start gap-2 text-warning">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            {t("updateCheckFailed", { problem: explain(u.lastCheckError).title })}
+          </p>
+        ) : !u.lastCheckAt ? (
+          <p className="text-muted">{t("updateNotChecked")}</p>
+        ) : u.latestVersion && u.latestEligible ? (
+          <p className="flex items-center gap-2">
+            <Badge variant="accent">{u.latestVersion}</Badge>
+            <span className="font-medium">{t("updateReady", { version: u.latestVersion })}</span>
+          </p>
+        ) : u.latestVersion ? (
+          <p className="flex items-start gap-2">
+            <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+            {t("updateNotEligible", { version: u.latestVersion })}
+          </p>
+        ) : (
+          <p className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
+            {t("updateUpToDate")}
+          </p>
+        )}
+        {u.lastCheckAt ? <p className="text-xs text-muted">{t("updateLastCheck", { time: instant(u.lastCheckAt) })}</p> : null}
+        <p className="text-xs text-muted">{t("updateSettings", { channel, auto: u.autoUpdate ? t("autoOn") : t("autoOff") })}</p>
+        <div>
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/panel/admin/system/updates">{t("viewUpdates")}</Link>
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function HostCard({ s }: { s: OpsStatus }) {
   const t = useTranslations("system.overview");
   const bytes = useBytes();
@@ -355,6 +423,11 @@ function CertCard({ s }: { s: OpsStatus }) {
             {days !== null && days <= 30 ? <Callout variant={days <= 7 ? "danger" : "warning"}>{t("certSoon")}</Callout> : null}
           </>
         )}
+        <div>
+          <Button asChild size="sm" variant="secondary">
+            <Link href="/panel/admin/system/certificates">{t("viewCertificates")}</Link>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

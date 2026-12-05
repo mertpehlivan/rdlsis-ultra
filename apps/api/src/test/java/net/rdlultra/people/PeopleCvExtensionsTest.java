@@ -62,8 +62,8 @@ class PeopleCvExtensionsTest {
         // undated award = oldest: a dated award wins as the current title (public profile and analytics alike)
         admin.post("/api/v1/admin/people/" + okutman + "/titles", Map.of("titleCode", "core:professor")).andExpect(status().isOk());
         admin.post("/api/v1/admin/people/" + okutman + "/titles", Map.of("titleCode", "core:associate_professor",
-                "conferredOn", LocalDate.now().minusYears(1).toString())).andExpect(status().isOk());
-        int year = LocalDate.now().getYear();
+                "conferredOn", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(1).toString())).andExpect(status().isOk());
+        int year = LocalDate.now(java.time.ZoneOffset.UTC).getYear();
         Fixtures.await("person period projected with the undated title", () -> "core:professor".equals(title(uzmanId, year)));
         Fixtures.await("dated title wins over undated", () -> "core:associate_professor".equals(title(okutman, year)));
         // primary membership started three years ago: the year before the dated award shows the undated title

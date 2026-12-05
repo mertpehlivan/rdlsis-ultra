@@ -28,7 +28,7 @@ import java.util.UUID;
 public final class Migrator {
 
     public record Result(UUID runId, Issues issues, Map<String, Map<String, Integer>> counts, List<DiffReport.Row> report,
-                         List<String> blocking, Path outDir) {
+                         List<String> blocking, Path outDir, CodeMap codeMap, List<String[]> coverage, String fingerprint) {
     }
 
     private static final List<String> PHASES = List.of("preflight", UnitPhase.PHASE, PeoplePhase.PHASE, PublicationPhase.PHASE,
@@ -38,16 +38,32 @@ public final class Migrator {
     }
 
     public static Result run(Settings s, boolean plan) throws SQLException, IOException {
+        if (s.snapshot != null) {
+            // panel (O9): the source was read once into an encrypted snapshot; this process never connects to rdl-sis
+            SourceData data = new SourceData(net.rdlultra.migrate.panel.Snapshot.read(s.snapshot, s.snapshotKey));
+            try (Connection target = Db.openTarget(s)) {
+                return run(s, plan, data, target);
+            }
+        }
         try (Connection source = Db.openSourceReadOnly(s); Connection target = Db.openTarget(s)) {
             SourceData data = SourceData.read(source);
             return run(s, plan, data, target);
         }
     }
 
+    private static void phase(Settings s, String name) {
+        if (s.phaseMarkers) {
+            System.out.println("@@phase " + name);
+            System.out.flush();
+        }
+    }
+
     public static Result run(Settings s, boolean plan, SourceData data, Connection target) throws SQLException, IOException {
         Catalog catalog = Catalog.load(s.catalogDir);
         Mapping mapping = new Mapping(s.mappingOverrides);
+        CodeMap codeMap = CodeMap.load(s.codeMapFile);
         Issues issues = new Issues();
+        phase(s, "preflight");
         issues.phase("preflight");
         List<String> blocking = preflight(target);
         if (!blocking.isEmpty()) {
@@ -56,7 +72,7 @@ public final class Migrator {
                 throw new IllegalStateException("target not ready: " + String.join("; ", blocking));
             }
             blocking.forEach(b -> issues.add("target", "-", null, "PREFLIGHT_BLOCKING", Issues.Severity.UNMAPPABLE, null, b));
-            return new Result(null, issues, Map.of(), List.of(), blocking, null);
+            return new Result(null, issues, Map.of(), List.of(), blocking, null, codeMap, List.of(), data.fingerprint);
         }
         MapStore.ensureSchema(target);
         if (!plan) {
@@ -75,15 +91,27 @@ public final class Migrator {
         }
         RefData ref = RefData.fromTarget(target, catalog);
         Ctx ctx = new Ctx(s, data, target, map, issues, catalog, ref, mapping, !plan);
+        ctx.codeMap = codeMap;
         try {
+            phase(s, UnitPhase.PHASE);
             new UnitPhase(ctx).run();
+            phase(s, PeoplePhase.PHASE);
             new PeoplePhase(ctx).run();
+            phase(s, PublicationPhase.PHASE);
             new PublicationPhase(ctx).run();
+            phase(s, RecordPhase.PHASE);
             new RecordPhase(ctx).run();
             AftercarePhase after = new AftercarePhase(ctx);
+            phase(s, "rejections");
             after.rejections();
+            phase(s, "baseline");
             after.baseline();
+            phase(s, "redirects");
             after.redirects();
+            phase(s, "report");
+            if (!plan) {
+                codeMap.persist(map);
+            }
             for (String p : PHASES) {
                 map.writeIssues(p, issues.all());
             }
@@ -104,7 +132,7 @@ public final class Migrator {
             } else {
                 target.commit();
             }
-            return new Result(runId, issues, ctx.counts, report.rows(), blocking, out);
+            return new Result(runId, issues, ctx.counts, report.rows(), blocking, out, codeMap, report.coverageRows(), data.fingerprint);
         } catch (SQLException | RuntimeException | IOException e) {
             target.rollback();
             if (!plan) {

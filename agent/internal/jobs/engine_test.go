@@ -509,3 +509,43 @@ func TestPanicBecomesFailure(t *testing.T) {
 		t.Fatal("lock leaked after panic")
 	}
 }
+
+// An update hands over to the next agent process: the hand-over step must not be recorded as failed; the next
+// process closes it with the outcome its Resume hook decides.
+func TestHandoverStepClosedByNextAgent(t *testing.T) {
+	dir := t.TempDir()
+	mk := func() *Op {
+		return &Op{Type: "t.update", Kind: "job", Destructive: true, Implemented: true,
+			Validate: func(p json.RawMessage) (json.RawMessage, error) { return p, nil },
+			Run: func(ctx context.Context, jc *JobContext) (any, error) {
+				if err := jc.Step("swap", func(ctx context.Context) error { return nil }); err != nil {
+					return nil, err
+				}
+				return nil, jc.Critical("agent", func(ctx context.Context) error { return ErrHandover })
+			},
+			Resume: func(ctx context.Context, j *Job, logf func(string, string)) (*Outcome, error) {
+				return &Outcome{State: Succeeded, Result: map[string]any{"agentUpdated": true}}, nil
+			}}
+	}
+	en1 := newEnv(t, dir, mk())
+	j, _, err := en1.eng.Submit(req("t.update"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	en1.eng.Wait(ctx, j.ID)
+	got, _ := en1.store.Get(j.ID)
+	if got.State != Running || len(got.Steps) != 2 || got.Steps[1].Status != StepRunning || en1.lock.Current() == nil {
+		t.Fatalf("after hand-over: %s %+v lock=%v", got.State, got.Steps, en1.lock.Current())
+	}
+	en2 := newEnv(t, dir, mk())
+	en2.eng.Recover(context.Background())
+	got = waitTerminal(t, en2.eng, j.ID)
+	if got.State != Succeeded || got.Steps[1].Status != StepSucceeded || got.Steps[0].Status != StepSucceeded {
+		t.Fatalf("after resume: %s %+v", got.State, got.Steps)
+	}
+	if en2.lock.Current() != nil {
+		t.Fatal("lock not released after the resumed job")
+	}
+}

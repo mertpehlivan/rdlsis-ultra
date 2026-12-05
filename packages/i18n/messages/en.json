@@ -300,7 +300,12 @@
     "catalogue_install_failed": "The default record-type catalogue could not be installed.",
     "report_failed": "The report could not be produced. Try again later; if the problem persists, open a support request.",
     "retryInSeconds": "Too many attempts. Try again in {seconds} seconds.",
-    "retryInMinutes": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+    "retryInMinutes": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "config_apply_running": "Another configuration version is being applied. Try again when the job has finished.",
+    "invalid_settings": "The settings are invalid; correct the marked fields.",
+    "pack_kind_invalid": "This file is not a settings package.",
+    "ror_unreachable": "The ROR service could not be reached. You can enter the institution details manually.",
+    "first_backup_started": "The first backup has already been started."
   },
   "validation": {
     "required": "This field is required.",
@@ -394,7 +399,102 @@
     "nextStep1": "Sign in with the administrator account.",
     "nextStep2": "On Account → Security, enter your password and this token to set up two-factor authentication.",
     "nextStep3": "The administration sections open once two-factor authentication is enabled.",
-    "goToMfaSetup": "Sign in and set up two-factor authentication"
+    "goToMfaSetup": "Sign in and set up two-factor authentication",
+    "siteStep": "Domain and TLS",
+    "siteStepDescription": "Choose the domain the site is published under and the certificate method. The change is previewed, applied and passed through the health gate; if it fails, the previous configuration is restored.",
+    "mailStep": "E-mail",
+    "mailStepDescription": "Define the SMTP server that sends the system messages. This step can be skipped; the settings can be made later under System → Configuration.",
+    "mawStep": "MAW connection",
+    "mawStepDescription": "Define the connection to the MAW service that supplies publication and citation data. This step can be skipped.",
+    "backupStep": "Backup policy",
+    "backupStepDescription": "Set the time of the nightly backup and the retention period. Copying the backups to another location is recommended for disaster protection.",
+    "catalogueStep": "Catalogue report",
+    "catalogueStepDescription": "Result of the default record type catalogue installed with the setup.",
+    "summaryStep": "Summary and first backup",
+    "summaryStepDescription": "Review the setup checklist, take the first backup and sign in with the administrator account.",
+    "optional": "Optional",
+    "skip": "Skip this step",
+    "skippedBadge": "Skipped",
+    "resumed": "The saved setup draft has been loaded; you can continue from where you left off.",
+    "draftFailed": "The step could not be saved on the server: {message}",
+    "agentMissing": "The server agent is not configured; this step cannot be applied now. You can skip it and make the setting later in the panel.",
+    "ror": {
+      "title": "Fill in from the ROR registry",
+      "hint": "Type the name or the ROR ID of the institution; the selected entry fills in the ROR ID and the name fields.",
+      "query": "Institution name or ROR ID",
+      "search": "Search",
+      "noResults": "No matching entry was found.",
+      "use": "Use this entry",
+      "applied": "ROR entry applied: {name}",
+      "results": "ROR search results"
+    },
+    "logoNote": "The institution logo can be uploaded after the setup under Administration → Institution settings.",
+    "site": {
+      "serverIp": "Server address: {ip}. The DNS record (A/AAAA) of the domain must point to this address.",
+      "dnsCheck": "Check the DNS record",
+      "dnsOk": "The DNS record is correct: {domain} → {addresses}",
+      "dnsMismatch": "The DNS record does not point to the expected address. Found: {addresses}; expected: {expected}. A recently changed record may take time to propagate.",
+      "dnsNone": "none found",
+      "preview": "Preview",
+      "apply": "Apply",
+      "applying": "The configuration is being applied; obtaining the certificate can take a few minutes.",
+      "applied": "The domain and TLS configuration has been applied.",
+      "live": "The site is live at its new address: {url}",
+      "redirecting": "Moving to the new address…",
+      "go": "Go to the new address",
+      "redirectNote": "On the new address you need to enter the setup key again; the information entered so far has been kept on the server.",
+      "notReachable": "If the new address does not open (possibly because of DNS propagation or a staging certificate), you can continue on this address; the applied configuration stays in effect.",
+      "continueHere": "Continue on this address",
+      "skip": "Skip the domain for now",
+      "skipWarning": "Without a domain the site is served only on the IP address with a self-signed certificate; browsers show a security warning. The domain can be defined later under System → Configuration.",
+      "skipConfirm": "Skip anyway",
+      "domainRequired": "Enter a domain to apply in this step, or skip the step.",
+      "stagingTip": "Tip: you can first apply with Let's Encrypt staging to test the domain and ports, then switch to a real certificate.",
+      "redirectIn": "Moving to the new address in {seconds} seconds.",
+      "previewHint": "The preview changes no file. The site may not respond for a short time during the apply.",
+      "stayHere": "Staying on this address."
+    },
+    "test": {
+      "running": "Testing…",
+      "ok": "The test succeeded.",
+      "notRun": "Not tested yet."
+    },
+    "backup": {
+      "offsiteEnable": "Define an offsite target (recommended)",
+      "offsiteHint": "Credentials are stored cryptographically protected on the server and are not shown again. The write-read test writes, reads and deletes a small file on the target.",
+      "offsiteTest": "Start the write-read test",
+      "offsiteOk": "Writing to and reading from the offsite target succeeded.",
+      "offsiteFailed": "The offsite test failed.",
+      "offsiteSkip": "Skip the offsite copy for now",
+      "offsiteSkipped": "The offsite copy was skipped. Backups will stay on this server only; a target can be defined later under System → Backups → Offsite copy.",
+      "appliedOnComplete": "The backup time and retention period are applied as a new configuration version when the setup is completed."
+    },
+    "summary": {
+      "checklistTitle": "Setup checklist",
+      "checks": {
+        "dns": "DNS record",
+        "tls": "Domain and TLS certificate",
+        "smtp": "E-mail delivery",
+        "maw": "MAW connection",
+        "offsite": "Offsite copy"
+      },
+      "states": {
+        "ok": "Succeeded",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "notRun": "Not tested"
+      },
+      "siteUrl": "Site address: {url}",
+      "unavailable": "The summary could not be loaded (the setup ticket may be invalid or expired). After signing in you can follow the status in the System section.",
+      "configJob": "Applying the backup policy",
+      "firstBackupTitle": "First backup",
+      "firstBackupBody": "Taking a full backup right after the setup is recommended; it creates the first recovery point.",
+      "firstBackupRun": "Take the first backup now",
+      "firstBackupRunning": "The backup is running…",
+      "firstBackupDone": "The first backup has been taken.",
+      "firstBackupFailed": "The first backup could not be taken. After signing in, try again under System → Backups.",
+      "continue": "Continue to the summary"
+    }
   },
   "institutionForm": {
     "name": "Official name of the institution",
@@ -498,7 +598,8 @@
     "cvCardTitle": "Academic CV",
     "cvCardBody": "Manage your publications, projects and other academic activities from your CV; new publications from sources await your approval in the inbox.",
     "cvCardNoPerson": "Your account is not yet linked to a person record. Contact your institution's system administrator to enable your CV.",
-    "cvCardAction": "Go to CV"
+    "cvCardAction": "Go to CV",
+    "mfaBannerBodyPolicy": "Under the institution policy two-factor authentication is required for all accounts. Complete the setup to continue."
   },
   "account": {
     "title": "My account",
@@ -554,7 +655,8 @@
     "sendTokenNeedsPassword": "Enter your current password first.",
     "linkTitle": "Set up two-factor authentication",
     "linkDescription": "Set up two-factor authentication with the enrolment token from your e-mail.",
-    "replayHint": "Each code can be used only once. If a code is rejected, wait for the next code from your app."
+    "replayHint": "Each code can be used only once. If a code is rejected, wait for the next code from your app.",
+    "requiredNoticePolicy": "Under the institution policy you need to set up two-factor authentication."
   },
   "institution": {
     "title": "Institution settings",
@@ -2863,7 +2965,12 @@
       "JOIN_REQUEST": "A researcher asks to be added to your record: {title}",
       "OPS_JOB_DONE": "System job finished: {title}",
       "OPS_JOB_FAILED": "System job did not complete successfully: {title}",
-      "OPS_APPROVAL_REQUESTED": "A system operation awaits a second administrator's approval: {title}"
+      "OPS_APPROVAL_REQUESTED": "A system operation awaits a second administrator's approval: {title}",
+      "OPS_UPDATE_AVAILABLE": "A new release is ready to install: {title}",
+      "OPS_CERT_EXPIRING": "The TLS certificate of {title} expires in {days, plural, one {# day} other {# days}}.",
+      "OPS_CERT_RENEWAL_STUCK": "The certificate of {title} is not being renewed; it expires in {days, plural, one {# day} other {# days}}.",
+      "OPS_HARDENING_FAILED": "{count, plural, one {The hardening audit found # new failed check: {title}} other {The hardening audit found # new failed checks: {title}}}",
+      "OPS_BREAK_GLASS": "An administrator's two-factor authentication was reset from the server command line (break-glass); the affected administrator must enrol a new authenticator."
     },
     "typeNames": {
       "INBOX_PENDING": {
@@ -2921,6 +3028,26 @@
       "OPS_APPROVAL_REQUESTED": {
         "label": "System operation awaiting approval",
         "hint": "When a four-eyes operation awaits a second administrator's approval (system operators)."
+      },
+      "OPS_UPDATE_AVAILABLE": {
+        "label": "New release ready to install",
+        "hint": "When a new release that can be installed on this server is verified in the release channel (system operators)."
+      },
+      "OPS_CERT_EXPIRING": {
+        "label": "Certificate expiring",
+        "hint": "When the remaining validity of the served TLS certificate reaches 30, 14, 7 and 1 days (system administrators)."
+      },
+      "OPS_CERT_RENEWAL_STUCK": {
+        "label": "Certificate not being renewed",
+        "hint": "When, with the automatic (ACME) method, the certificate is not renewed although it is close to expiry (system administrators)."
+      },
+      "OPS_HARDENING_FAILED": {
+        "label": "New problem in the hardening audit",
+        "hint": "When a daily or manually started hardening audit finds a failed check that did not fail in the previous audit (system administrators)."
+      },
+      "OPS_BREAK_GLASS": {
+        "label": "Break-glass action",
+        "hint": "When an action such as a two-factor authentication reset is performed from the server command line (break-glass) (system administrators)."
       }
     },
     "prefs": {
@@ -2983,7 +3110,11 @@
       "config_apply": "applying the configuration",
       "cert_upload": "certificate upload",
       "secret_rotate": "key rotation",
-      "diag_bundle": "diagnostic bundle"
+      "diag_bundle": "diagnostic bundle",
+      "hardening_audit": "hardening audit",
+      "admin_reset_mfa": "two-factor authentication reset",
+      "migration_export": "migration package export",
+      "migration_import": "installation from a migration package"
     }
   },
   "unsubscribe": {
@@ -3659,9 +3790,17 @@
       "services": "Services and logs",
       "maintenance": "Maintenance mode",
       "backups": "Backups",
+      "updates": "Updates",
       "diagnostics": "Diagnostics",
+      "fleet": "Fleet heartbeat",
       "jobs": "Job centre",
-      "approvals": "Approvals"
+      "approvals": "Approvals",
+      "config": "Configuration",
+      "certificates": "Certificate",
+      "secrets": "Secrets",
+      "hardening": "Hardening",
+      "migration": "Migration",
+      "import": "Import (rdl-sis)"
     },
     "mfa": {
       "title": "Two-factor authentication required",
@@ -4005,6 +4144,422 @@
         "what": "The host agent does not know this type of operation.",
         "did": "No operation was started.",
         "todo": "Check that the API and agent versions are compatible."
+      },
+      "restore_failed": {
+        "title": "The restore failed",
+        "what": "The restore from the backup could not be completed.",
+        "did": "The restore was stopped. If the current data had already been changed, the system puts it back automatically; the steps section shows where the job stopped.",
+        "todo": "Check the job log for the cause of the failure. Once the problem is resolved, you can create a new restore request."
+      },
+      "rollback_failed": {
+        "title": "The previous state could not be put back",
+        "what": "The operation (restore, update or rollback) failed, and putting the previous state back automatically could not be completed either.",
+        "did": "No data was deleted: the previous data is kept in a separate volume whose name is shown in the job log. The site stays in maintenance mode.",
+        "todo": "Do not switch maintenance mode off. Follow the recovery runbook or contact technical support and give them the volume name from the job log."
+      },
+      "target_out_of_range": {
+        "title": "The chosen moment is outside the permitted range",
+        "what": "The chosen moment lies before the backup finished, after the newest archived WAL segment, or in the future.",
+        "did": "No request was created.",
+        "todo": "Choose a moment within the range shown in the restore dialog, or choose to return to the end of the backup."
+      },
+      "drill_failed": {
+        "title": "The restore drill failed",
+        "what": "The backup could not be loaded into the throwaway database, or the result did not pass the checks (duration, schema version, record counts).",
+        "did": "The throwaway database was removed; production data was not touched.",
+        "todo": "Check the job log for the cause; verify the backup and, if necessary, take a new backup and repeat the drill."
+      },
+      "offsite_failed": {
+        "title": "The offsite copy failed",
+        "what": "The backup could not be copied to the remote target, or the copy did not pass the check.",
+        "did": "The local backup is kept; the administrators have been notified.",
+        "todo": "Check the remote target's settings and credentials, run the write-read test and repeat the copy."
+      },
+      "offsite_not_configured": {
+        "title": "No offsite copy target is configured",
+        "what": "No target for offsite copies (S3-compatible storage or an SFTP server) is configured, or it is not enabled.",
+        "did": "The operation was not started.",
+        "todo": "Configure and enable the target in the 'Offsite copy' section of the Backups page."
+      },
+      "secrets_missing": {
+        "title": "The credentials are no longer available",
+        "what": "The host agent restarted, so the credentials held in memory for the offsite copy job were discarded.",
+        "did": "The job was stopped. The host agent never writes credentials to disk.",
+        "todo": "Start the job again."
+      },
+      "confirmation_mismatch": {
+        "title": "The confirmation phrase did not match",
+        "what": "The confirmation phrase you typed is not the expected one.",
+        "did": "No request was created.",
+        "todo": "Type the phrase exactly as shown in the dialog and try again."
+      },
+      "backup_not_restorable": {
+        "title": "This backup cannot be used",
+        "what": "The chosen backup is not valid, is incomplete or could not be verified; it cannot be restored or downloaded.",
+        "did": "The operation was not started.",
+        "todo": "Verify the backup, or choose another backup whose status is 'valid'."
+      },
+      "download_link_invalid": {
+        "title": "The download link is not valid",
+        "what": "The link has already been used, or its 15-minute validity has expired.",
+        "did": "No file was sent.",
+        "todo": "Create a new download link on the Backups page."
+      },
+      "offsite_secrets_required": {
+        "title": "The access credentials of the target are missing",
+        "what": "An S3-compatible target needs an access key ID and a secret access key; an SFTP target needs a password or a private key.",
+        "did": "The settings were not saved.",
+        "todo": "Enter the credentials of the target and save again."
+      },
+      "invalid_offsite_target": {
+        "title": "The offsite target is not valid",
+        "what": "A field of the target (endpoint, bucket, prefix, host, port, user name, path or host key) does not have the expected form. Endpoints must use HTTPS; the SFTP host key is pinned.",
+        "did": "The settings were not saved.",
+        "todo": "Correct the field named in the message and save again."
+      },
+      "offsite_disabled": {
+        "title": "Offsite copies are switched off",
+        "what": "A target is configured, but offsite copies are not enabled.",
+        "did": "The operation was not started.",
+        "todo": "Enable offsite copies in the 'Offsite copy' section and try again."
+      },
+      "download_link_not_yours": {
+        "title": "The download link belongs to another administrator",
+        "what": "A download link can be used only by the administrator who created it.",
+        "did": "The download was refused and recorded in the audit log.",
+        "todo": "Create a new download link for yourself."
+      },
+      "backup_not_downloadable": {
+        "title": "This backup cannot be downloaded",
+        "what": "Only a backup that the host agent has verified as valid and encrypted can be downloaded.",
+        "did": "No download link was created.",
+        "todo": "Verify the backup first, or choose another backup."
+      },
+      "backup_unencrypted": {
+        "title": "The backup is not encrypted",
+        "what": "Unencrypted backups do not leave the server (download or offsite copy).",
+        "did": "The operation was not started.",
+        "todo": "Configure backup encryption (age recipients) and take a new backup."
+      },
+      "invalid_interval": {
+        "title": "The drill interval is out of range",
+        "what": "The interval between restore drills must be between 30 and 366 days.",
+        "did": "The schedule was not changed.",
+        "todo": "Enter a value between 30 and 366 days."
+      },
+      "invalid_retention": {
+        "title": "The retention period is out of range",
+        "what": "The retention period on the offsite target must be between 0 and 3650 days (0 keeps every copy).",
+        "did": "The settings were not saved.",
+        "todo": "Enter a value between 0 and 3650 days."
+      },
+      "agent_rehearsal_failed": {
+        "title": "The new host agent could not be tried out",
+        "what": "In the trial before the switch, the host agent of the new release did not start as expected or did not report the expected version.",
+        "did": "The update was stopped before anything was changed; the installed release keeps running.",
+        "todo": "Read the job log and download the diagnostic bundle. If the problem persists, contact technical support."
+      },
+      "digest_mismatch": {
+        "title": "Image digest does not match the signature",
+        "what": "The digest of an image that was pulled or loaded from a bundle differs from the digest in the signed release manifest. The image may have been altered or damaged.",
+        "did": "No service was started from this image; the update was stopped and the installed release keeps running.",
+        "todo": "Check for updates again and retry. If the problem persists, check the trustworthiness of the image registry and of any proxies on the network path, and report it to technical support."
+      },
+      "health_gate_failed": {
+        "title": "The health gate was not passed",
+        "what": "The new release started, but one of the health checks (API, web, a sample public page or a sample sign-in flow) failed.",
+        "did": "The system automatically returned to the previous images and the pre-update database; the site runs the previous release. A diagnostic bundle was attached to the job.",
+        "todo": "Download the diagnostic bundle and examine it with the job log, or pass it on to technical support. Do not retry the update until the cause has been resolved."
+      },
+      "image_load_failed": {
+        "title": "The images in the offline bundle could not be loaded",
+        "what": "The image archive in the offline release bundle could not be read or could not be loaded into Docker.",
+        "did": "No service was changed; the installed release keeps running.",
+        "todo": "Check that the bundle was copied completely; if necessary download it again, place it in /opt/rdlultra/updates and retry."
+      },
+      "image_missing": {
+        "title": "A required image was not found",
+        "what": "An image of the release to return to is no longer present on the server and cannot be pulled again by its signed digest.",
+        "did": "No service was changed; the installed release keeps running.",
+        "todo": "On an offline installation, place that release's bundle in /opt/rdlultra/updates again and retry; on an online installation, check access to the image registry."
+      },
+      "image_pull_failed": {
+        "title": "An image could not be pulled",
+        "what": "One of the new release's images could not be pulled from the image registry (network, registry access or disk space).",
+        "did": "No service was changed; the installed release keeps running.",
+        "todo": "Check the server's access to the image registry and the free disk space, then retry. Servers without internet access use an offline bundle."
+      },
+      "not_eligible": {
+        "title": "The release does not suit this installation",
+        "what": "The host agent determined that the requested release cannot be reached directly from the installed one (version window, minimum source version, or a release that is not a patch release in an automatic update).",
+        "did": "The update was stopped before anything was changed.",
+        "todo": "See the release's eligibility explanation on the updates page; if necessary, install the intermediate release first."
+      },
+      "precheck_failed": {
+        "title": "Pre-checks failed",
+        "what": "When the update started, at least one pre-check (last backup, disk space, running jobs, Docker access) failed.",
+        "did": "The update was stopped before anything was changed.",
+        "todo": "Resolve the failed item in the pre-check list on the updates page and retry."
+      },
+      "prechecks_failed": {
+        "title": "Pre-checks failed",
+        "what": "The update cannot start because at least one pre-check (last backup, disk space, running jobs, Docker access) failed.",
+        "did": "The update was not started.",
+        "todo": "Resolve the failed item in the pre-check list, refresh the state with 'Check for updates' and retry."
+      },
+      "rehearsal_failed": {
+        "title": "The database migration rehearsal failed",
+        "what": "The new release's database migrations were tried on a temporary database opened from the pre-update backup, and they failed.",
+        "did": "Production data and services were not touched; the installed release keeps running.",
+        "todo": "Examine the migration error in the job log and the release's migration notes; contact technical support with the diagnostic bundle."
+      },
+      "release_unknown": {
+        "title": "Release information not found",
+        "what": "The host agent has no verified release manifest for the requested release.",
+        "did": "The operation was not started.",
+        "todo": "Refresh the release list with 'Check for updates' and retry."
+      },
+      "rollback_unavailable": {
+        "title": "No rollback is offered",
+        "what": "The host agent no longer offers this rollback: more than 7 days may have passed since the last update, the installed release may have changed, or the pre-update snapshot may be missing.",
+        "did": "The rollback was not started; the installed release keeps running.",
+        "todo": "See the rollback section on the updates page. If you need to return to an earlier state, consider a restore from a backup."
+      },
+      "rollback_not_available": {
+        "title": "No rollback is offered",
+        "what": "A rollback is offered only within 7 days of the last successful update and only while the installed release has not changed since; these conditions are not met now.",
+        "did": "No request was created.",
+        "todo": "See the rollback section on the updates page. If you need to return to an earlier state, consider a restore from a backup."
+      },
+      "signature_invalid": {
+        "title": "The release signature could not be verified",
+        "what": "The signature of the release manifest or of the offline bundle could not be verified with the publisher key configured for this installation; the content may have been altered or may come from another publisher.",
+        "did": "A release whose signature cannot be verified is not listed and is not installed.",
+        "todo": "Check the address of the release source and any proxies on the network path; download the offline bundle again from a trusted source. If the problem persists, report it to technical support."
+      },
+      "window_closed": {
+        "title": "The maintenance window has closed",
+        "what": "The scheduled update did not proceed to the switch because it could not be completed safely before the maintenance window closes.",
+        "did": "No service was changed; the installed release keeps running.",
+        "todo": "Schedule the update for the next window again, or lengthen the maintenance window."
+      },
+      "unreachable": {
+        "title": "The release source could not be reached",
+        "what": "The host agent could not download the signed release list from the release source (network, DNS or firewall problem).",
+        "did": "The release information verified in the previous check is kept; nothing was installed.",
+        "todo": "Check the server's HTTPS access to the release source; without internet access, use an offline bundle. The check is repeated automatically."
+      },
+      "update_not_available": {
+        "title": "Release not found",
+        "what": "The requested release is not among the releases the host agent has verified.",
+        "did": "The operation was not started.",
+        "todo": "Refresh the release list with 'Check for updates' and retry."
+      },
+      "update_not_eligible": {
+        "title": "The release cannot be installed on this server",
+        "what": "The requested release cannot be reached directly from the installed one (version window, minimum source version or server architecture).",
+        "did": "The operation was not started.",
+        "todo": "See the release's eligibility explanation; if necessary, install the intermediate release first."
+      },
+      "update_in_progress": {
+        "title": "Another update is in progress",
+        "what": "An update or rollback is awaiting approval, queued or running.",
+        "did": "No new operation was started.",
+        "todo": "Wait until the current job has finished; you can follow it in the job centre or on the approvals screen."
+      },
+      "update_scheduled": {
+        "title": "An update is already scheduled",
+        "what": "An update scheduled for the maintenance window is waiting.",
+        "did": "No new operation was started.",
+        "todo": "To update now or to schedule another release, cancel the existing schedule first."
+      },
+      "schedule_not_pending": {
+        "title": "The schedule can no longer be cancelled",
+        "what": "The scheduled update has already started, has been cancelled, or its window was missed.",
+        "did": "The schedule was not changed.",
+        "todo": "Follow an update that has started in the job centre; cancel it there if necessary."
+      },
+      "invalid_version": {
+        "title": "Invalid version number",
+        "what": "A version number must have the form X.Y.Z (e.g. 1.4.2).",
+        "did": "The operation was not started.",
+        "todo": "Reload the page and choose a release from the list."
+      },
+      "invalid_channel": {
+        "title": "Invalid release channel",
+        "what": "The release channel can only be 'stable' or 'lts'.",
+        "did": "The settings were not saved.",
+        "todo": "Choose a channel from the list and save again."
+      },
+      "invalid_window": {
+        "title": "The maintenance window is not valid",
+        "what": "The day must be between Monday and Sunday, the start time must have the form HH:MM and the length must be between 30 and 360 minutes.",
+        "did": "The change was not saved; no operation was started.",
+        "todo": "Correct the maintenance window settings and try again."
+      },
+      "invalid_time_zone": {
+        "title": "Invalid time zone",
+        "what": "The time zone must be an IANA region name (e.g. Europe/Istanbul, Asia/Baku). Fixed offsets (e.g. +03:00) are not accepted because the maintenance window follows daylight saving time changes.",
+        "did": "The settings were not saved.",
+        "todo": "Enter a valid time zone and save again."
+      },
+      "config_conflict": {
+        "title": "The configuration changed after the preview",
+        "what": "The configuration files on the server changed after the preview was taken (another apply or an update may have run).",
+        "did": "No file was changed.",
+        "todo": "Refresh the page, preview the changes again and apply them."
+      },
+      "config_invalid": {
+        "title": "The configuration could not be validated",
+        "what": "The rendered Caddy configuration or service definitions failed validation.",
+        "did": "No file was changed; the site runs with the previous configuration.",
+        "todo": "Examine the technical detail, correct the values and preview again."
+      },
+      "recreate_failed": {
+        "title": "The services could not be recreated",
+        "what": "One of the services recreated with the new configuration could not be started or did not become healthy.",
+        "did": "The previous configuration files were restored and the services recreated.",
+        "todo": "Examine the job log; check that the resource limits are sufficient."
+      },
+      "config_apply_running": {
+        "title": "Another configuration is being applied",
+        "what": "Another configuration version is being applied at the moment.",
+        "did": "No new version was created.",
+        "todo": "Wait for the running job to finish, then preview and apply again."
+      },
+      "invalid_settings": {
+        "title": "The settings are invalid",
+        "what": "The submitted settings document does not have the expected shape.",
+        "did": "No change was saved.",
+        "todo": "Correct the marked fields and try again."
+      },
+      "secret_rotation_running": {
+        "title": "A rotation of this secret is already open",
+        "what": "A rotation job for the same secret is awaiting approval, queued or running.",
+        "did": "No new rotation was started.",
+        "todo": "Wait for the open job to finish; you can follow it in the job centre or under approvals."
+      },
+      "rotation_failed": {
+        "title": "The rotation could not be completed",
+        "what": "A new value was generated or its application had begun, but the operation failed at one of its steps.",
+        "did": "The host agent returned to the previous value; the system continues to run with it.",
+        "todo": "Review the detail in the job log and start the operation again. If the problem persists, contact technical support with a diagnostic bundle."
+      },
+      "api_not_switched": {
+        "title": "The API did not switch to the new value",
+        "what": "The database password was changed, but after its restart the API could not be confirmed to connect with the new password.",
+        "did": "The password in the database was set back to its previous value and the API was restarted with the previous password.",
+        "todo": "Review the API service log and start the operation again."
+      },
+      "reseal_failed": {
+        "title": "The values could not be re-sealed",
+        "what": "An error occurred while the secret values were being re-sealed with the new key-encryption key (KEK).",
+        "did": "The previous key remains in effect; values not yet re-sealed continue to be read with it, and no value has been lost.",
+        "todo": "Review the detail in the job log and create a new rotation request."
+      },
+      "reseal_timeout": {
+        "title": "Re-sealing timed out",
+        "what": "Re-sealing the secret values with the new key did not finish within the expected time.",
+        "did": "The previous key remains in effect; completed values are readable with the new key, the rest with the previous one.",
+        "todo": "Check the system load and create a new rotation request."
+      },
+      "secret_rotate": {
+        "precheck_failed": {
+          "title": "A precondition was not met",
+          "what": "Rotating the key-encryption key (KEK) requires a valid backup taken within the last 26 hours; no such backup was found, or another pre-check failed.",
+          "did": "The rotation was stopped before anything was changed.",
+          "todo": "Take a new backup on the Backups page; once it has been verified, create a new rotation request."
+        },
+        "rolled_back": {
+          "title": "The rotation was rolled back",
+          "what": "The rotation failed at one of its steps and the previous value was restored automatically.",
+          "did": "The system continues to run with the previous value; existing connections and sessions were not affected.",
+          "todo": "Review the cause of the failure in the job log and start the operation again."
+        },
+        "rollback_failed": {
+          "title": "The previous value could not be restored",
+          "what": "The rotation failed, and restoring the previous value automatically could not be completed either.",
+          "did": "The services concerned may be in an inconsistent state between the previous and the new value; the details are in the job log.",
+          "todo": "Follow the recovery runbook or contact technical support with the details from the job log."
+        },
+        "interrupted": {
+          "title": "The rotation was interrupted",
+          "what": "The host agent restarted while the rotation was running.",
+          "did": "On start-up the agent found the unfinished job, made the previous value effective again, marked the job as failed and released the lock.",
+          "todo": "Check the state of the secret on the Secrets page and start the operation again."
+        }
+      },
+      "hardening_not_run": {
+        "title": "No hardening audit has run yet",
+        "what": "The acknowledgement is tied to the current key-encryption key (KEK) reported by the latest audit, and there is no stored audit.",
+        "did": "The acknowledgement was not saved.",
+        "todo": "Start the hardening audit first and acknowledge again once it has finished."
+      },
+      "not_acknowledgeable": {
+        "title": "This check cannot be acknowledged",
+        "what": "The only check an administrator can close by acknowledgement is the off-server copy of the KEK.",
+        "did": "The acknowledgement was not saved.",
+        "todo": "Carry out the steps recommended for the check and run the audit again."
+      },
+      "passphrase_too_short": {
+        "title": "The package passphrase is too short",
+        "what": "The passphrase of the migration package must have at least 12 characters, not counting leading and trailing blanks.",
+        "did": "No request was created.",
+        "todo": "Choose a longer passphrase (preferably a phrase of several words) and try again."
+      },
+      "passphrase_too_long": {
+        "title": "The package passphrase is too long",
+        "what": "The passphrase of the migration package cannot exceed 1024 bytes.",
+        "did": "No request was created.",
+        "todo": "Choose a shorter passphrase and try again."
+      },
+      "migration_export_open": {
+        "title": "A migration package request is already open",
+        "what": "Only one migration package request can be open at a time.",
+        "did": "No new request was created.",
+        "todo": "Wait until the open request is approved or finished; if it is no longer needed, withdraw it on the Approvals page."
+      },
+      "import_failed": {
+        "title": "The import tool ended with an error",
+        "what": "The migration tool could not complete the job.",
+        "did": "The job was closed as failed; the details are in the job record and in the tool's report.",
+        "todo": "Review the technical detail and the job log, resolve the problem and start the step again. If it happened during the import itself, you can resume it from where it stopped."
+      },
+      "preflight_blocking": {
+        "title": "The preflight check blocks the import",
+        "what": "The preflight check of the Ultra database found a condition that prevents the import (e.g. the catalogue is not installed or Ultra already contains data).",
+        "did": "Nothing was written to Ultra.",
+        "todo": "Resolve the warnings shown in the preflight step and create the plan again."
+      },
+      "import_session_open": {
+        "title": "An import session is already open",
+        "what": "Only one import session can be open at a time.",
+        "did": "No new session was created.",
+        "todo": "Complete the open session or close it with a written reason, then start a new one."
+      },
+      "import_invalid_state": {
+        "title": "This step is not possible in the current state of the session",
+        "what": "The requested action does not fit the stage the import session is at.",
+        "did": "Nothing was done.",
+        "todo": "Refresh the page and continue from the step the wizard shows."
+      },
+      "import_restored_since": {
+        "title": "The database was restored after this migration started",
+        "what": "A restore (for example the rollback of this import) replaced the database after the interrupted migration began. Continuing it would import the data again over the restored state.",
+        "did": "The migration was not continued.",
+        "todo": "If the import is still wanted, close this session and start a new one."
+      },
+      "upload_too_large": {
+        "title": "The file exceeds the permitted size",
+        "what": "The uploaded pg_dump file is larger than the maximum size the server accepts.",
+        "did": "The file was not stored.",
+        "todo": "Take the dump again in the compressed custom format (pg_dump -Fc) or use a direct database connection instead."
+      },
+      "checksum_mismatch": {
+        "title": "The file failed the integrity check",
+        "what": "The SHA-256 digest of the file received by the server does not match that of the file sent.",
+        "did": "The file was deleted; the source was not changed.",
+        "todo": "Upload the file again. If the problem persists, check the network connection and the file itself."
       }
     },
     "states": {
@@ -4039,7 +4594,36 @@
       "health": "Health check",
       "switch": "Switch",
       "collect": "Collecting information",
-      "package": "Packaging"
+      "package": "Packaging",
+      "maintenance": "Maintenance mode",
+      "stop": "Stopping services",
+      "keep": "Keeping the current data",
+      "restore": "Restore",
+      "recover": "Replaying the WAL archive",
+      "finalize": "Finalisation",
+      "start": "Starting services",
+      "rollback": "Returning to the previous state",
+      "drill": "Restore drill",
+      "verify": "Verification",
+      "copy": "Copying",
+      "check": "Checking the remote copy",
+      "retention": "Removing expired copies",
+      "test": "Write-read test",
+      "checks": "Pre-checks",
+      "images": "Preparing and verifying the images",
+      "rehearsal": "Database migration rehearsal",
+      "snapshot": "Snapshot of configuration and data",
+      "swap": "Swapping the images",
+      "maintenance-off": "Switching maintenance mode off",
+      "agent": "Updating the host agent",
+      "render": "Rendering and rule check",
+      "validate": "Validation of Caddy and the service definitions",
+      "write": "Writing the files",
+      "recreate": "Recreating the services",
+      "prune": "Pruning expired copies",
+      "store": "Storing the results",
+      "database": "Database connection",
+      "lookup": "Looking up the account"
     },
     "operations": {
       "status": "Status query",
@@ -4061,7 +4645,21 @@
       "cert_upload": "Certificate upload",
       "secret_rotate": "Key rotation",
       "diag_bundle": "Diagnostic bundle",
-      "heartbeat_preview": "Heartbeat preview"
+      "heartbeat_preview": "Heartbeat preview",
+      "backup_offsite": "Offsite copy",
+      "backup_download": "Backup download",
+      "withSecret": "{operation}: {secret}",
+      "hardening_audit": "Hardening audit",
+      "hardening_latest": "Latest hardening result",
+      "admin_reset_mfa": "Two-factor authentication reset (break-glass)",
+      "migration_export": "Migration package export",
+      "migration_import": "Installation from a migration package",
+      "migration_status": "Migration package status",
+      "import_source": "Reading the rdl-sis source",
+      "import_plan": "Import plan",
+      "import_migrate": "Importing rdl-sis data",
+      "import_cleanup": "Clearing the import workspace",
+      "import_upload": "pg_dump file upload"
     },
     "components": {
       "api": "API server",
@@ -4167,7 +4765,21 @@
       "comingLater": "In later phases",
       "comingInPhase": "in phase {phase}",
       "fourEyesTag": "second administrator's approval",
-      "destructiveTag": "takes the operations lock"
+      "destructiveTag": "takes the operations lock",
+      "updateTitle": "Pending update",
+      "updateReady": "Ready to install: release {version}",
+      "updateNotEligible": "Release {version} has been published but cannot be installed directly on this server.",
+      "updateUpToDate": "The system is up to date: there is no newer release in the channel.",
+      "updateNotChecked": "The release channel has not been checked yet.",
+      "updateCheckFailed": "The last check failed: {problem}",
+      "updateLastCheck": "Last check: {time}",
+      "updateScheduled": "Release {version} is scheduled for the maintenance window: {start}",
+      "updateOpen": "An update or rollback is running or awaiting approval.",
+      "updateSettings": "Release channel: {channel} · Automatic patch updates: {auto}",
+      "autoOn": "on",
+      "autoOff": "off",
+      "viewUpdates": "Go to updates",
+      "viewCertificates": "Certificate details"
     },
     "services": {
       "title": "Services and logs",
@@ -4302,7 +4914,27 @@
       "walTitle": "Continuous WAL archive",
       "walNewest": "Newest segment: {time}",
       "filesTitle": "Backup directory (read-only view)",
-      "filesDescription": "Direct reading of the backup directory mounted read-only into the API server; works without the host agent too."
+      "filesDescription": "Direct reading of the backup directory mounted read-only into the API server; works without the host agent too.",
+      "colOffsite": "Offsite copy",
+      "offsiteState": {
+        "copied": "Copied",
+        "failed": "Copy failed",
+        "running": "Copying",
+        "none": "Not copied",
+        "notConfigured": "No target configured",
+        "disabled": "Offsite copy off"
+      },
+      "moreActions": "More actions: {backup}",
+      "more": "More",
+      "drill": "Start a drill",
+      "download": "Download",
+      "copyOffsite": "Copy offsite now",
+      "drillTitle": "Start a restore drill with backup {backup}?",
+      "drillDescription": "The backup's logical dump is restored into a throwaway database; the recovery time (RTO), the schema version and the record counts are measured. The production database is not touched, and the throwaway database is removed when the job ends. The result appears in the job centre and in the drills section.",
+      "drillConfirm": "Start the drill",
+      "copyTitle": "Copy backup {backup} to the offsite target?",
+      "copyDescription": "The backup is copied to the offsite target as it is, with its cryptographic protection, and the copy is checked. New backups are already copied automatically every night; this action copies one backup immediately.",
+      "copyConfirm": "Copy"
     },
     "restore": {
       "title": "Restore request",
@@ -4310,8 +4942,7 @@
       "fourEyesOn": "This operation needs a second administrator's approval (four-eyes principle). If the request is not approved within 24 hours, it expires.",
       "fourEyesOff": "Four-eyes approval is switched off by institutional policy: the request is processed at once with a single approval and recorded in the audit log as 'single approval'.",
       "notYet": "Restore becomes available in phase {phase}. Today the request is recorded and goes through the approval workflow, but once approved the job closes as 'could not start' because the host agent cannot carry out the operation yet. In an emergency, follow the recovery runbook on the server.",
-      "targetTime": "Return to a specific moment (optional)",
-      "targetTimeHint": "If left empty, the system returns to the moment the backup was taken. The time is entered in your browser's time zone ({zone}).",
+      "targetTime": "Moment to return to",
       "targetInvalid": "Enter a valid date and time.",
       "confirmLabel": "Type {phrase} to confirm",
       "confirmHint": "Upper or lower case is accepted.",
@@ -4320,13 +4951,252 @@
       "submit": "Create restore request",
       "pendingTitle": "The request awaits a second administrator's approval",
       "pendingBody": "The other administrators have been notified. If the request is not approved by {expires}, it expires.",
-      "openApprovals": "Go to approvals"
+      "openApprovals": "Go to approvals",
+      "modeLegend": "Point to return to",
+      "modeEnd": "Return to the end of the backup",
+      "modeEndHint": "The data returns to its state at the moment the backup finished ({time}).",
+      "modePoint": "Return to a point in time",
+      "modePointHint": "After the backup is loaded, the WAL archive is replayed up to the chosen moment.",
+      "modePointUnavailable": "No WAL segment has been archived after this backup, so a point-in-time restore is not possible.",
+      "rangeHint": "Permitted range: {min} – {max}. Enter the time in your browser's time zone ({zone}).",
+      "rangeNoWal": "The time of the newest archived WAL segment is unknown, so the present moment is used as the upper limit. The server checks the request again.",
+      "pointRequired": "Choose a date and time.",
+      "pointBefore": "The moment cannot be earlier than the end of the backup.",
+      "pointAfter": "The moment cannot be later than the newest archived WAL segment.",
+      "consequencesTitle": "What happens during the restore?",
+      "consequenceMaintenance": "The site stays in maintenance mode during the restore; visitors see the maintenance page and no data can be entered.",
+      "consequenceKeep": "The current data is not deleted; it is kept under a separate name. If any step fails, the system puts this data back automatically.",
+      "consequenceLost": "Changes made after the chosen point (new records and edits) are not part of the restored data.",
+      "consequenceErasure": "Erasures (GDPR/KVKK) recorded after the backup are re-applied automatically after the restore.",
+      "consequenceApproval": "If four-eyes approval is on, a second administrator must approve the request within 24 hours.",
+      "consequenceProgress": "Progress and steps can be followed in the job centre; maintenance mode is switched off automatically when the operation ends.",
+      "notValid": "This backup's status is: {status}. Verify the backup before restoring; the server refuses to restore from a backup that is not valid."
+    },
+    "updates": {
+      "title": "Updates",
+      "description": "Signed releases in the release channel, pre-checks, maintenance window, rollback and update history.",
+      "checkNow": "Check for updates",
+      "checkingTitle": "Checking the release channel…",
+      "checkingBody": "The host agent is downloading and verifying the signed release list. This can take up to two minutes; if you leave the page, the check completes on the server.",
+      "checkDone": "Check completed: {time}",
+      "currentTitle": "Installed release",
+      "currentDescription": "The release running on the server and the last check of the release channel.",
+      "version": "Release {version}",
+      "channelLabel": "Release channel",
+      "channels": {
+        "stable": "Stable",
+        "lts": "Long-term support (LTS)"
+      },
+      "channelHints": {
+        "stable": "New features and fixes are published at regular intervals.",
+        "lts": "Less frequent releases with long-term support; in between, only security and bug fixes arrive as patch releases."
+      },
+      "arch": "Server architecture",
+      "lastCheck": "Last check",
+      "neverChecked": "Not checked yet",
+      "releasesUrl": "Release source",
+      "lastCheckFailed": "The last check failed",
+      "lastUpdateTitle": "Last transition",
+      "kinds": {
+        "update": "Update",
+        "rollback": "Rollback"
+      },
+      "agentNotUpdated": "The host agent stayed on the previous release; when you run the update again, the agent is updated as well.",
+      "runningTitle": "An update is in progress",
+      "runningBody": "The job {operation} is running. Meanwhile the site may be in maintenance mode for a few minutes; you can follow the progress in the job centre.",
+      "openTitle": "An update or rollback is pending",
+      "openBody": "An update or rollback request is awaiting approval or queued. A new update can be started once this request has been settled.",
+      "latestTitle": "Newest release",
+      "selectedTitle": "Selected release",
+      "upToDate": "The system is up to date",
+      "upToDateBody": "There is no verified release in the channel that is newer than the installed one.",
+      "notChecked": "The release channel has not been checked yet",
+      "notCheckedBody": "Use 'Check for updates' to download the signed release list now. The host agent also checks the channel automatically once a day.",
+      "releasedAt": "Published",
+      "minFrom": "Minimum source version",
+      "patch": "Patch release",
+      "offlineSource": "Offline bundle",
+      "eligible": "Can be installed on this server",
+      "notEligible": "Cannot be installed directly on this server",
+      "ineligible": {
+        "not_newer": "This release is not newer than the installed one.",
+        "version_window": "This release cannot be reached directly from the installed one: upgrades are supported only from the previous minor release (N-1). Install the intermediate release first.",
+        "min_from": "This release requires an upgrade from at least release {min}. Install the intermediate release first.",
+        "platform": "The images of this release are not published for the server's architecture ({arch}).",
+        "current_unknown": "Eligibility could not be assessed because the installed release could not be determined."
+      },
+      "signatureVerified": "Signature verified",
+      "signatureTlog": "In the transparency log",
+      "signatureNotVerified": "Signature not verified",
+      "signatureHint": "The release manifest is signed with the publisher's key; the host agent verifies the signature and the image digests. A release whose signature is not verified is not installed.",
+      "changelogTitle": "Release notes",
+      "changelogEmpty": "No release notes have been published for this release.",
+      "notesFallback": "The notes are not published in this language and are shown in another language.",
+      "migrationTitle": "Migration notes",
+      "changedTitle": "Changed components",
+      "changedNone": "No component image changes.",
+      "imagesTitle": "Images and their digests",
+      "otherReleasesTitle": "Releases in the channel",
+      "releasesCaption": "Releases verified by the host agent",
+      "colVersion": "Release",
+      "colReleased": "Published",
+      "colEligible": "Eligibility",
+      "colSource": "Source",
+      "onlineSource": "Release channel",
+      "showRelease": "Details",
+      "showReleaseLabel": "Show details: release {version}",
+      "shown": "Shown",
+      "checksTitle": "Pre-checks",
+      "checksDescription": "Before an update starts, the host agent checks these conditions; if one is not met, the update is not started.",
+      "checksEmpty": "No pre-check results.",
+      "checkOk": "Met",
+      "checkFailed": "Not met",
+      "checks": {
+        "last_backup": {
+          "label": "Last backup successful",
+          "hint": "A valid or not yet verified backup must exist; the update also takes its own backup first."
+        },
+        "disk": {
+          "label": "Sufficient disk space",
+          "hint": "The free space must suffice for a backup and the new images."
+        },
+        "no_running_jobs": {
+          "label": "No running jobs",
+          "hint": "No update starts while a job such as a backup or a restore is running."
+        },
+        "docker": {
+          "label": "Docker access",
+          "hint": "The host agent must be able to reach Docker."
+        }
+      },
+      "actionsTitle": "Start the update",
+      "runNow": "Update now",
+      "scheduleWindow": "Update in the maintenance window",
+      "blocked": {
+        "notEligible": "This release cannot be installed directly on this server (see the reason above).",
+        "prechecks": "At least one pre-check failed; resolve the problem and retry after 'Check for updates'.",
+        "open": "An update or rollback is awaiting approval, queued or running.",
+        "scheduled": "An update is scheduled for the maintenance window; to update now or to schedule another release, cancel the schedule first.",
+        "noWindow": "The next maintenance window could not be computed; check the settings below."
+      },
+      "windowRange": "{start} – {end} ({zone})",
+      "nextWindow": "Next maintenance window (institution's time): {range}",
+      "nextWindowLocal": "In your browser's time: {range}",
+      "inWindow": "The maintenance window is open now.",
+      "runTitle": "Install release {version} now?",
+      "runDescription": "The update runs as a job of the host agent and continues even if the panel is closed. Installed release: {current}.",
+      "flowTitle": "What happens during the update?",
+      "flowBackup": "A full backup is taken and verified before the update.",
+      "flowRehearsal": "The new release's database migrations are tried on a temporary database opened from this backup; production data is not touched.",
+      "flowMaintenance": "The site is in maintenance mode for a few minutes; visitors see the maintenance page and no data can be entered.",
+      "flowSwap": "The service images are replaced by their signed digests.",
+      "flowHealth": "The health gate is checked: API, web, a sample public page and a sample sign-in flow.",
+      "flowRollback": "If a step fails, the previous images and the pre-update database are put back automatically; you are notified and a diagnostic bundle is attached to the job.",
+      "runConfirm": "Update now",
+      "scheduleTitle": "Install release {version} in the maintenance window?",
+      "scheduleDescription": "The update starts automatically when the next maintenance window opens. You can cancel the schedule until the window opens.",
+      "scheduleChecksNote": "The pre-checks are repeated in the job's first step when the window opens; if one is not met, the job ends as failed without changing anything and you are notified.",
+      "scheduleConfirm": "Schedule",
+      "scheduledTitle": "Scheduled update",
+      "scheduledNone": "No update is scheduled.",
+      "scheduledBy": "Scheduled by {name} · {time}",
+      "cancelSchedule": "Cancel the schedule",
+      "cancelTitle": "Cancel the scheduled update?",
+      "cancelDescription": "The schedule for release {version} is cancelled; the update does not start.",
+      "cancelConfirm": "Cancel the schedule",
+      "scheduledNoticeTitle": "Update scheduled",
+      "scheduledNoticeBody": "Release {version} will be installed in the maintenance window opening at {start}.",
+      "cancelledNotice": "The schedule was cancelled.",
+      "scheduleStates": {
+        "SCHEDULED": "Scheduled",
+        "STARTED": "Started",
+        "CANCELLED": "Cancelled",
+        "MISSED": "Missed"
+      },
+      "missedHint": "A missed schedule: the window closed before the update could start (e.g. another update was running at the time, or the system was not running).",
+      "schedulesTitle": "Earlier schedules",
+      "schedulesCaption": "Maintenance window schedules",
+      "colWindow": "Window",
+      "colState": "State",
+      "colBy": "Scheduled by",
+      "cancelledBy": "Cancelled by {name} · {time}",
+      "rollbackTitle": "Roll back to the previous release",
+      "rollbackDescription": "For 7 days after the last successful update you can return to the previous release. A rollback needs the approval of a second administrator.",
+      "rollbackAvailable": "A rollback to release {version} is possible until {until}.",
+      "rollbackModeImages": "Only the service images change; the database stays as it is and changes made after the update are kept.",
+      "rollbackModeData": "This update changed the database schema: the rollback restores the database copy kept before the update. Everything written after the update (new records, edits, deletions) is lost.",
+      "rollbackAction": "Roll back",
+      "rollbackReasons": {
+        "no_update": "There is no update that could be rolled back.",
+        "expired": "The rollback period of the last update has ended.",
+        "version_changed": "No rollback is offered because the installed release changed after the last update.",
+        "snapshot_missing": "No rollback is offered because the pre-update snapshot (configuration or database copy) is missing."
+      },
+      "rollbackDialogTitle": "Request a rollback to release {version}",
+      "rollbackDialogDescription": "Installed release: {current}; after the rollback, release {version} runs.",
+      "rollbackConfirmWord": "ROLL BACK",
+      "rollbackFlowTitle": "What happens during the rollback?",
+      "rollbackFlowMaintenance": "The site stays in maintenance mode during the rollback.",
+      "rollbackFlowImages": "The service images are returned to the signed digests of the previous release.",
+      "rollbackFlowData": "The pre-update database copy is restored and later writes are lost. The current data is not deleted but kept under a separate name.",
+      "rollbackFlowHealth": "The health gate is checked; if it fails, the system returns to the installed release.",
+      "rollbackFlowApproval": "With four-eyes approval switched on, a second administrator must approve the request within 24 hours.",
+      "rollbackSubmit": "Request the rollback",
+      "offlineTitle": "Offline bundles",
+      "offlineDescription": "For servers without internet access, signed release bundles are placed in /opt/rdlultra/updates on the server. Releases from valid bundles appear in the release list with the source 'offline bundle'.",
+      "offlineEmpty": "There are no bundles in the directory.",
+      "offlineCaption": "Offline release bundles",
+      "colFile": "File",
+      "colSize": "Size",
+      "colValid": "State",
+      "bundleValid": "Valid",
+      "bundleInvalid": "Invalid",
+      "settingsTitle": "Update settings",
+      "settingsDescription": "Release channel, weekly maintenance window and automatic patch updates. Every change is written to the audit log together with its reason.",
+      "channelChangeHint": "After a channel change, the new channel is read at the next check.",
+      "windowLegend": "Maintenance window",
+      "windowDay": "Day",
+      "windowStart": "Start time",
+      "windowStartInvalid": "Enter the time as HH:MM.",
+      "windowMinutes": "Length (minutes)",
+      "windowMinutesHint": "Between 30 and 360 minutes.",
+      "windowMinutesInvalid": "Enter a whole number between 30 and 360.",
+      "timeZone": "Time zone",
+      "timeZoneHint": "In IANA form, e.g. Europe/Istanbul or Asia/Baku. The window follows daylight saving time changes.",
+      "timeZoneInvalid": "Enter a valid IANA time zone (e.g. Europe/Istanbul).",
+      "useBrowserZone": "Use the browser's time zone ({zone})",
+      "autoUpdate": "Automatic patch updates",
+      "autoUpdateHint": "When switched on, only patch releases (x.y.Z; e.g. 1.4.2 → 1.4.3) are installed automatically, and only in the maintenance window. Minor and major releases are always started by hand. A failed automatic update is rolled back and never retried automatically. Default: off.",
+      "autoUpdateOnWarning": "Automatic patch updates will be switched on. Pre-checks and signature verification apply every time; still, let users know that the site may be in maintenance mode for a few minutes during the window.",
+      "save": "Save settings",
+      "saved": "The settings were saved.",
+      "saveTitle": "Save the update settings?",
+      "saveDescription": "The new settings take effect immediately. The window of an update that is already scheduled does not change.",
+      "updatedBy": "Last change: {name} · {time}",
+      "historyTitle": "Update history",
+      "historyCaption": "Update and rollback jobs",
+      "historyEmpty": "No updates yet",
+      "historyEmptyBody": "Updates and rollbacks that are started are listed here.",
+      "colWhen": "Time",
+      "colType": "Operation",
+      "colVersions": "Release transition",
+      "colOrigin": "Started by",
+      "colDiag": "Diagnostics",
+      "origins": {
+        "user": "Administrator",
+        "schedule": "Maintenance window schedule",
+        "auto": "Automatic patch update",
+        "adopted": "Started on the server"
+      },
+      "approvedBy": "Approved by {name}",
+      "downloadDiag": "Diagnostic bundle",
+      "downloadDiagLabel": "Download the diagnostic bundle: {time}"
     },
     "diagnostics": {
       "title": "Diagnostics",
-      "description": "A masked diagnostic bundle for support, the heartbeat content to be sent to the central fleet dashboard, and the operations policy.",
+      "description": "A masked diagnostic bundle for support and the operations policy.",
       "bundleTitle": "Diagnostic bundle",
-      "bundleDescription": "Service states, recent log lines and version information are masked and collected in a single zip file. Passwords, keys and personal data are not included. You can attach the bundle to your support request.",
+      "bundleDescription": "Service states, recent log lines and version information are collected in a single zip file. The bundle is strictly redacted: secret values, keys, e-mail addresses and the names of people and users are removed; database contents and backups are never included. The same bundle can also be produced on the server with sudo ultra diag. You can attach the bundle to your support request.",
       "logLines": "Log lines per service",
       "logLinesHint": "Between 1 and 5000; default 500.",
       "logLinesInvalid": "Enter a whole number between 1 and 5000.",
@@ -4344,26 +5214,10 @@
       "entries": "{count, plural, one {# file} other {# files}}",
       "verified": "The SHA-256 digest of the downloaded file matches.",
       "mismatch": "The SHA-256 digest of the downloaded file does not match; do not use the file and download it again.",
-      "heartbeatTitle": "Heartbeat preview",
-      "heartbeatDescription": "If the institution allows it, the host agent sends only this information to the central fleet dashboard once a day: version, component health, certificate expiry, age of the latest backup and disk usage. No personal data, domain name, IP address or free text is sent.",
-      "payloadTitle": "Content to be sent (verbatim)",
-      "payloadLabel": "Heartbeat content in JSON format",
-      "endpoint": "Destination",
-      "institutionFlag": "Institutional decision",
-      "agentFlag": "Setting on the host agent",
-      "enabled": "On",
-      "disabled": "Off",
-      "flagsDiffer": "The institutional decision and the agent's setting differ. The decision will reach the agent with the sending feature (phase O8); until then nothing is sent.",
-      "notSentYet": "Nothing is sent yet (phase O8); this preview shows the content that will be sent.",
-      "schemaValid": "The content conforms to the schema: only permitted fields are present.",
-      "schemaInvalid": "The content does not conform to the schema; it will not be sent. Violations:",
-      "noPreview": "No preview: the host agent is not connected or did not answer.",
       "policyTitle": "Operations policy",
-      "policyDescription": "Four-eyes approval and heartbeat sending are institutional decisions; every change is written to the audit log with its reason.",
+      "policyDescription": "Four-eyes approval is an institutional decision; every change is written to the audit log with its reason.",
       "fourEyes": "Four-eyes approval",
       "fourEyesHint": "Restore, release rollback and rotation of the key-encryption key (KEK) are started by one administrator and approved within 24 hours by a second administrator signed in with two-factor authentication.",
-      "heartbeat": "Heartbeat sending",
-      "heartbeatHint": "Daily status summary to the central fleet dashboard; contains no personal data.",
       "operators": "{count, plural, one {# administrator holds the system operations permission.} other {# administrators hold the system operations permission.}}",
       "singleOperator": "Only one administrator is authorised: while four-eyes approval is on, there is no second administrator to approve requests. Grant another administrator the permission to manage system operations, or switch the policy off deliberately.",
       "policyUpdated": "Last changed: {time}",
@@ -4371,13 +5225,241 @@
       "fourEyesOffWarning": "After this change, irreversible operations such as a restore run on the decision of a single administrator. A single compromised account or a single mistake can lead to data loss. Switch it off only in institutions with a single administrator. The decision and every later single-approval operation are recorded in the audit log as 'single approval'.",
       "fourEyesOnTitle": "Switch four-eyes approval on?",
       "fourEyesOnBody": "Destructive operations again need a second administrator's approval.",
-      "heartbeatOnTitle": "Switch heartbeat sending on?",
-      "heartbeatOnBody": "Once sending starts (phase O8), the content above is sent to the central fleet dashboard once a day.",
-      "heartbeatOffTitle": "Switch heartbeat sending off?",
-      "heartbeatOffBody": "The central fleet dashboard will not see your institution's certificate, backup and release problems.",
       "turnOff": "Switch off",
       "turnOn": "Switch on",
-      "saved": "The policy was saved."
+      "saved": "The policy was saved.",
+      "fleetMovedTitle": "The heartbeat has its own page",
+      "fleetMovedBody": "The institution's decision on the heartbeat sent to the central fleet dashboard, the exact content and the outcome of the last send are in the Fleet heartbeat section.",
+      "fleetMovedLink": "Go to the fleet heartbeat"
+    },
+    "fleet": {
+      "title": "Fleet heartbeat",
+      "description": "The heartbeat sent once a day to the central fleet dashboard: the institution's decision, the exact content that is sent and the outcome of the last send.",
+      "statusTitle": "Sending status",
+      "statusDescription": "The heartbeat is on by default and can be switched off by the institution (K28). It lets the vendor notice certificate, backup and release problems before the institution does.",
+      "setting": "Send the fleet heartbeat",
+      "settingHint": "The institution's decision is applied as a new version of the infrastructure settings; the change is written to the audit log with its reason.",
+      "carriedOver": "The installed settings do not record a decision yet. The earlier decision is being carried over as a setting automatically; until then nothing is sent.",
+      "pendingTitle": "Settings version {version} is being applied",
+      "pendingOn": "This version switches the fleet heartbeat on.",
+      "pendingOff": "This version switches the fleet heartbeat off.",
+      "viewJob": "View job",
+      "jobState": "Job status:",
+      "unchanged": "The decision is already in this state; no new settings version was created.",
+      "savedBody": "The decision was saved as settings version {version} and is being applied.",
+      "configHistory": "Configuration history",
+      "agentStateLabel": "Host agent",
+      "endpoint": "Endpoint",
+      "endpointHint": "The address of the vendor's fleet dashboard is set at installation and cannot be changed here, so the content cannot be redirected elsewhere.",
+      "interval": "Interval",
+      "nextAttempt": "Next attempt",
+      "lastSuccess": "Last successful send",
+      "never": "None yet",
+      "settingsVersion": "Active settings version",
+      "settingsVersionValue": "Version {version}",
+      "noAgentAnswer": "No answer from the host agent.",
+      "viewOnly": "The fleet dashboard can only view: it cannot perform any action on this installation or send commands to it. A time-limited support mode has not been built.",
+      "onTitle": "Switch the fleet heartbeat on?",
+      "onBody": "The host agent sends the content shown below to the central fleet dashboard once a day. The content contains no personal data, domain names, IP addresses or free text.",
+      "offTitle": "Switch the fleet heartbeat off?",
+      "offBody": "The host agent will send nothing. The vendor will no longer see certificate, backup and release problems of your institution.",
+      "turnOn": "Switch on",
+      "turnOff": "Switch off",
+      "appliedAsSettings": "The decision is applied as a new version of the infrastructure settings (visible in the configuration history); no service is restarted.",
+      "payloadTitle": "This is what is sent",
+      "payloadDescription": "The content that is sent is shown below exactly. It contains no personal data, domain names, IP addresses or free text; the schema allows only fixed values, numbers and three fixed formats (installation id, time, release).",
+      "noPreview": "The content could not be obtained: the host agent did not answer.",
+      "noAgent": "The host agent is not connected; the content cannot be shown.",
+      "nothingSent": "Nothing is being sent at present; the content below is what would be sent if sending were on.",
+      "schemaInvalid": "The content does not match the schema; the host agent will not send it. Mismatches:",
+      "schemaValid": "The content matches the {schema} schema: only permitted fields are present.",
+      "exactTitle": "Content to be sent (byte for byte)",
+      "exactHint": "The text is wrapped for reading; no character is changed. The SHA-256 digest allows a comparison with the content stored on the fleet dashboard.",
+      "sha256": "SHA-256 digest:",
+      "fieldsTitle": "Meaning of the fields",
+      "fieldsHint": "Every field of the schema is listed with its meaning and its current value (as JSON).",
+      "colField": "Field",
+      "colMeaning": "Meaning",
+      "colValue": "Value",
+      "lastTitle": "Last send",
+      "lastDescription": "The host agent's last attempt to send and the exact content it sent at that time.",
+      "notSentYet": "Nothing has been sent yet.",
+      "lastAt": "Time",
+      "lastResult": "Result",
+      "httpStatus": "HTTP status code",
+      "lastError": "Reason",
+      "lastPayload": "Content sent (exactly)",
+      "lastPayloadHint": "The content stored on the fleet dashboard must be identical to this text byte for byte; the SHA-256 digests can be compared.",
+      "refusedNothingSent": "Nothing was sent because the content did not match the schema.",
+      "fields": {
+        "schema": {
+          "label": "Document type",
+          "help": "Type and version of the document; the fleet dashboard accepts only documents that match this version of the schema."
+        },
+        "installationId": {
+          "label": "Anonymous installation id",
+          "help": "A random identifier created during installation; it is not derived from the domain, an IP address or any key and does not name the institution."
+        },
+        "sentAt": {
+          "label": "Prepared at",
+          "help": "The moment the content was prepared (UTC, seconds); the dashboard uses it to reject old or repeated sends and to notice installations that have stopped reporting."
+        },
+        "release": {
+          "version": {
+            "label": "Installed release",
+            "help": "The RDL Ultra release running on the server; custom build labels are never sent and are reported as \"unknown\"."
+          },
+          "agentVersion": {
+            "label": "Host agent version",
+            "help": "Version of the host agent; it differs from the installed release only during the hand-over of an update."
+          },
+          "channel": {
+            "label": "Release channel",
+            "help": "The channel the installation follows for updates (stable or lts)."
+          },
+          "updatePending": {
+            "label": "Update pending",
+            "help": "Whether the host agent knows a newer, verified release that is not yet installed."
+          }
+        },
+        "components": {
+          "api": {
+            "label": "API server",
+            "help": "Health of the API service (healthy, unhealthy, starting, running, restarting, stopped or absent)."
+          },
+          "web": {
+            "label": "Web interface",
+            "help": "Health of the web interface service."
+          },
+          "postgres": {
+            "label": "Database",
+            "help": "Health of the PostgreSQL database; the content of the database is never sent."
+          },
+          "valkey": {
+            "label": "Cache",
+            "help": "Health of the Valkey cache service."
+          },
+          "s3": {
+            "label": "Object store",
+            "help": "Health of the object store that holds the files; the files themselves are never sent."
+          },
+          "caddy": {
+            "label": "Reverse proxy",
+            "help": "Health of the Caddy service that serves the site over HTTPS."
+          },
+          "agent": {
+            "label": "Host agent",
+            "help": "Health of the host agent that sends this report."
+          }
+        },
+        "tls": {
+          "mode": {
+            "label": "TLS mode",
+            "help": "How the certificate is provided (ACME, internal CA, external proxy or uploaded certificate); the domain is never sent."
+          },
+          "certDaysLeft": {
+            "label": "Certificate days left",
+            "help": "Days until the served certificate expires; empty when it cannot be measured (internal CA, external proxy, no certificate yet)."
+          }
+        },
+        "backup": {
+          "lastSuccessAgeHours": {
+            "label": "Age of the last backup",
+            "help": "Age of the newest valid local backup in hours; empty when there is none."
+          },
+          "lastDrillAgeDays": {
+            "label": "Age of the last restore drill",
+            "help": "Age of the last successful restore drill in days; empty when there is none."
+          },
+          "offsiteConfigured": {
+            "label": "Offsite copy",
+            "help": "Whether a copy to the offsite target or its write-read test succeeded in the last 35 days; the target address is never sent."
+          }
+        },
+        "disk": {
+          "usedPercent": {
+            "label": "Disk usage",
+            "help": "Used share of the installation's file system, in per cent."
+          }
+        },
+        "settings": {
+          "version": {
+            "label": "Settings version",
+            "help": "Version number of the installed infrastructure settings; their content is never sent."
+          }
+        },
+        "hardening": {
+          "pass": {
+            "label": "Hardening: passed",
+            "help": "Number of checks that passed in the last hardening audit; check names and findings are never sent."
+          },
+          "warn": {
+            "label": "Hardening: warnings",
+            "help": "Number of warnings in the last hardening audit."
+          },
+          "fail": {
+            "label": "Hardening: failed",
+            "help": "Number of checks that failed in the last hardening audit; the section is empty when no audit has run."
+          }
+        },
+        "import": {
+          "sessionOpen": {
+            "label": "Open import session",
+            "help": "Whether an rdl-sis import session is open on the server; its source, names and counts are never sent."
+          }
+        }
+      },
+      "sections": {
+        "envelope": "Document",
+        "release": "Release",
+        "components": "Component health",
+        "tls": "Certificate",
+        "backup": "Backups",
+        "disk": "Disk",
+        "settings": "Settings",
+        "hardening": "Hardening",
+        "import": "Import"
+      },
+      "agentState": {
+        "enabled": {
+          "label": "Sending",
+          "help": "The host agent sends the report once a day, with a small random delay."
+        },
+        "disabled": {
+          "label": "Off",
+          "help": "Switched off by the institution; the host agent sends nothing."
+        },
+        "awaiting_settings": {
+          "label": "Awaiting the decision",
+          "help": "The installed settings do not contain a decision yet; the host agent sends nothing until it is applied as a setting."
+        },
+        "host_disabled": {
+          "label": "Switched off on the server",
+          "help": "A server administrator has switched sending off on the host (file config/heartbeat.disabled); nothing is sent even if the panel decision is on."
+        }
+      },
+      "result": {
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "failed": "Not delivered",
+        "refused": "Not sent"
+      },
+      "errors": {
+        "unsigned": "The fleet dashboard rejected an unsigned request.",
+        "signature_invalid": "The signature could not be verified.",
+        "timestamp_out_of_range": "The request time does not match the dashboard's clock; check the server's time synchronisation (NTP).",
+        "key_mismatch": "This installation id is enrolled on the dashboard with another signing key; if the key changed, the vendor has to reset the enrolment.",
+        "replay": "The dashboard has already received this content or holds a newer report.",
+        "rate_limited": "Reports were sent too often; the dashboard waits for the next one.",
+        "schema_invalid": "The dashboard found the content not to match the schema.",
+        "body_too_large": "The content exceeds the permitted size.",
+        "id_mismatch": "The installation id of the request differs from the one in the content.",
+        "unreachable": "The fleet dashboard could not be reached (network, proxy or DNS); the host agent retries later.",
+        "http_error": "The fleet dashboard returned an unexpected HTTP response.",
+        "payload_invalid": "Nothing was sent because the prepared content did not match the schema.",
+        "endpoint_invalid": "The endpoint is not a valid HTTPS address; nothing was sent.",
+        "not_configured": "The tool image needed for sending is not configured; nothing was sent."
+      }
     },
     "jobs": {
       "title": "Job centre",
@@ -4478,7 +5560,1597 @@
       "noteHint": "At most 1000 characters; stored with the decision.",
       "noteTooLong": "The note may be at most 1000 characters long.",
       "decided": "Decision: {name} · {time}",
-      "caption": "Approval requests"
+      "caption": "Approval requests",
+      "paramToVersion": "Target release: {version}",
+      "migrationExportNote": "Once approved, a migration package protected by the requester's passphrase is created, containing the full backup, the configuration, all keys including the key-encryption key (KEK), the certificates and the erasure ledger. The package can be downloaded from the panel for 24 hours. Approve only for a server move the institution is aware of."
+    },
+    "download": {
+      "title": "Download link for backup {backup}",
+      "description": "A single-use link valid for 15 minutes is created. Creating the link and the download are written to the audit log.",
+      "protectedNote": "The file is downloaded with the backup's cryptographic protection intact (a .tar archive). Opening and restoring it needs the backup identity key (age identity), which is not kept on the server.",
+      "confirm": "Create link",
+      "readyTitle": "The download link is ready",
+      "readyBody": "The link works only once and is valid until {time}.",
+      "remaining": "Time remaining: {time}",
+      "button": "Download the backup",
+      "expired": "The link has expired. Create a new link if necessary.",
+      "used": "The download has started; the link can no longer be used.",
+      "keyNote": "Keep the backup identity key in a safe place, separate from the server. Without the key the file cannot be opened."
+    },
+    "drills": {
+      "title": "Restore drills",
+      "description": "A drill restores a backup into a throwaway database and so proves that a restore really works; production data is not touched.",
+      "scheduleTitle": "Automatic drill schedule",
+      "scheduleEnabled": "Automatic drills",
+      "scheduleEnabledHint": "When on, a drill is run at regular intervals with the latest valid backup.",
+      "intervalLabel": "Drill interval (days)",
+      "intervalHint": "Between 30 and 366 days; the recommended value is 91 days (quarterly).",
+      "intervalInvalid": "Enter a whole number between 30 and 366.",
+      "save": "Save the schedule",
+      "saveTitle": "Save the drill schedule?",
+      "saveDescription": "The change is written to the audit log together with the reason.",
+      "saved": "The schedule has been saved.",
+      "nextDue": "Next drill: {time}",
+      "overdue": "The drill is overdue: it was due on {time}.",
+      "lastAt": "Last drill: {time}",
+      "never": "No drill has been run yet.",
+      "disabledNote": "Automatic drills are off. You can start a drill manually from the 'More' menu in the backup list.",
+      "lastTitle": "Result of the last drill",
+      "passed": "Passed",
+      "failed": "Failed",
+      "rto": "Recovery time (RTO)",
+      "rpo": "Recovery point (RPO)",
+      "schema": "Schema version",
+      "measured": "{value} (target: at most {target})",
+      "schemaValue": "{actual} (expected: {expected})",
+      "notMeasured": "not measured",
+      "withinTarget": "Within target",
+      "outsideTarget": "Target exceeded",
+      "matches": "Matches",
+      "mismatch": "Does not match",
+      "counts": "Restored record counts",
+      "countKeys": {
+        "institutions": "Institutions",
+        "people": "People",
+        "publications": "Publications",
+        "records": "CV records",
+        "auditEvents": "Audit log events"
+      },
+      "lastWrite": "Last write in the backup: {time}",
+      "historyTitle": "Drill history",
+      "historyCaption": "Past drills",
+      "colWhen": "Time",
+      "colBackup": "Backup",
+      "colTrigger": "Started by",
+      "colState": "Job state",
+      "colResult": "Result",
+      "triggerSchedule": "Schedule",
+      "triggerUser": "Manual: {name}",
+      "historyEmpty": "No drills recorded yet",
+      "historyEmptyBody": "You can start the first drill from the 'More' menu in the backup list."
+    },
+    "offsite": {
+      "title": "Offsite copy",
+      "description": "Backups are copied automatically every night to another location (S3-compatible storage or an SFTP server); a backup on the same disk offers no protection against disaster. If a copy fails, the administrators are notified.",
+      "stateOn": "On: new backups are copied to the {kind} target every night.",
+      "stateOff": "A target is configured, but offsite copying is off; no copies are made.",
+      "stateNone": "No offsite target is configured; the backups exist only on this server.",
+      "kindLabel": "Target type",
+      "kind": {
+        "s3": "S3-compatible storage (MinIO, AWS S3, institutional storage)",
+        "sftp": "SFTP server"
+      },
+      "kindShort": {
+        "s3": "S3",
+        "sftp": "SFTP"
+      },
+      "enabled": "Offsite copy enabled",
+      "enabledHint": "When off, the settings are kept but no copies are made.",
+      "s3Endpoint": "Endpoint URL",
+      "s3EndpointHint": "An address starting with https://, for example https://s3.eu-central-1.amazonaws.com",
+      "s3Region": "Region (optional)",
+      "s3Bucket": "Bucket",
+      "s3Prefix": "Prefix (optional)",
+      "s3PrefixHint": "Copies are written under this path, for example rdlultra/backups.",
+      "s3PathStyle": "Path-style addressing (for MinIO and similar servers)",
+      "s3AccessKeyId": "Access key ID",
+      "s3SecretAccessKey": "Secret access key",
+      "sftpHost": "Host name",
+      "sftpPort": "Port",
+      "sftpUsername": "User name",
+      "sftpPath": "Target directory",
+      "sftpHostKey": "Server host key",
+      "sftpHostKeyHint": "A known_hosts line or a public key such as 'ssh-ed25519 AAAA…'. Mandatory: the server's identity is verified so that the connection is protected against interception (MITM).",
+      "sftpPassword": "Password",
+      "sftpPrivateKey": "Private key (PEM)",
+      "sftpAuthHint": "At least one of the password or the private key is needed.",
+      "retentionDays": "Retention of offsite copies (days)",
+      "retentionHint": "Offsite copies older than this are deleted; between 1 and 3650 days.",
+      "secretStored": "Stored. Left empty, the stored value is kept; type a new value to replace it.",
+      "secretNotStored": "Not stored.",
+      "storedBadge": "Stored",
+      "secretsNote": "Credentials are stored on the server under cryptographic protection and are never displayed again; only whether they are stored is shown.",
+      "required": "This field is required.",
+      "httpsRequired": "Enter a valid address starting with https://.",
+      "portInvalid": "Enter a number between 1 and 65535.",
+      "retentionInvalid": "Enter a whole number between 1 and 3650.",
+      "authRequired": "Enter a password or a private key.",
+      "serverRejected": "The server did not accept this value.",
+      "formInvalid": "Some fields in the form need correcting.",
+      "save": "Save the settings",
+      "saveTitle": "Save the offsite copy settings?",
+      "saveDescription": "The settings are written to the audit log together with the reason; credentials are not included in the log.",
+      "saved": "The settings have been saved.",
+      "reset": "Discard changes",
+      "dirty": "There are unsaved changes.",
+      "updated": "Last changed: {time} · {name}",
+      "test": "Write-read test",
+      "testTitle": "Run a write-read test on the offsite target?",
+      "testDescription": "A small test file is written to the offsite target, read back and deleted. Backups are not touched. The test uses the saved settings.",
+      "testConfirm": "Start the test",
+      "testNeedsSave": "The test uses the saved settings; save your changes first.",
+      "lastTest": "Last test",
+      "lastTestNever": "No test has been run yet."
+    },
+    "erasureLedger": {
+      "title": "Erasure ledger (GDPR/KVKK)",
+      "description": "Erasures (GDPR/KVKK) are recorded in a separate ledger outside the database. After a restore, erasures made after the backup date are re-applied automatically from this ledger, so erased personal data does not return.",
+      "entries": "Ledger entries",
+      "erasures": "Erasures",
+      "integrity": "Integrity",
+      "verified": "Verified",
+      "notVerified": "Not verified",
+      "lastEntry": "Last entry",
+      "unavailable": "The erasure ledger could not be read. It must be accessible so that erasures can be re-applied after a restore.",
+      "problem": "Problem: {problem}",
+      "retention": "An erased person's data remains in backups for at most {days} days (the backup retention period); older backups are deleted at the end of this period.",
+      "retentionUnknown": "An erased person's data remains in backups for at most the backup retention period (35 days by default; set in the server configuration)."
+    },
+    "jobResult": {
+      "backup": "Backup",
+      "targetTime": "Restored to",
+      "targetEnd": "End of the backup",
+      "keptVolumes": "Previous data kept as",
+      "keptVolumesHint": "The data from before the restore is kept under these names; if necessary it can be brought back by following the recovery runbook.",
+      "duration": "Duration",
+      "rolledBack": "The restore failed, so the previous data was put back.",
+      "mode": "Operation",
+      "modeCopy": "Copy",
+      "modeTest": "Write-read test",
+      "files": "Files",
+      "bytes": "Size",
+      "remote": "Remote target",
+      "retentionDeleted": "Expired copies deleted",
+      "other": "Other details",
+      "kind": "Operation",
+      "kindUpdate": "Update",
+      "kindRollback": "Rollback",
+      "versions": "Release transition",
+      "preBackup": "Pre-update backup",
+      "schema": "Database schema",
+      "keptVolume": "Kept previous database",
+      "keptVolumeHint": "The database from before the change is kept under this name; it is used by a rollback or with the recovery runbook.",
+      "agentUpdated": "Host agent updated",
+      "warningsTitle": "Warnings",
+      "warnings": {
+        "agent_not_updated": "The host agent could not complete its own update and stays on the previous release; the application runs the new release. When you run the update again, the agent is updated as well.",
+        "rehearsal_skipped": "This installation has no rehearsal network, so the database migration rehearsal was skipped; the pre-update backup and the automatic rollback still applied."
+      },
+      "hostActionTitle": "Action required on the server",
+      "hostActionBody": "For security reasons the host agent cannot change the Docker access proxy (docker-socket-proxy) itself. For the change to take effect, run the installation script (install.sh) again on the server as root; it repairs the existing installation and keeps secrets and data.",
+      "hostActions": {
+        "socketProxyPolicy": "The access policy of the Docker access proxy changed in this release.",
+        "socketProxyImage": "The image of the Docker access proxy changed in this release."
+      },
+      "secret": {
+        "secret": "Secret",
+        "restarted": "Restarted services",
+        "keyIds": "Key ID",
+        "kids": "Key-encryption key (KEK)",
+        "macGraceUntil": "Links signed with the old key valid until",
+        "historyEntries": "Entries in the KEK history",
+        "ledger": "Erasure ledger",
+        "ledgerValue": "{entries} entries, {rechained} re-chained",
+        "rolledBackTitle": "The rotation was rolled back",
+        "rolledBackBody": "Because the rotation could not be completed, the previous value was restored; the system runs with the previous value.",
+        "cause": "Cause: {cause}",
+        "countsCaption": "Re-sealed values by purpose",
+        "purpose": "Purpose",
+        "columns": {
+          "resealed": "Re-sealed",
+          "current": "With the new key",
+          "shredded": "Erased (unreadable)",
+          "unreadable": "Unreadable"
+        }
+      }
+    },
+    "config": {
+      "title": "Configuration",
+      "description": "Infrastructure settings (domain, TLS, backup time, proxy, resource limits) are versioned and applied through a preview and a health gate. Application settings (e-mail, MAW, general) take effect as soon as they are saved.",
+      "loadFailed": "The configuration could not be loaded.",
+      "status": {
+        "title": "Active configuration",
+        "version": "Version {version}",
+        "none": "No configuration version has been recorded yet.",
+        "domain": "Domain",
+        "tls": "Certificate method",
+        "ipAccess": "Access by IP address",
+        "serverIp": "Server address",
+        "appliedAt": "Applied",
+        "source": "Source",
+        "noDomain": "No domain (IP address only)",
+        "drift": "The configuration on the server (version {agentVersion}) differs from the version shown as active in the panel ({version}). A change may have been made on the server outside the panel; a new apply replaces the files on the server with the values in the panel.",
+        "pending": "Version {version} is being applied; a new apply cannot start until this job has finished."
+      },
+      "states": {
+        "INSTALLED": "From installation",
+        "APPLYING": "Applying",
+        "APPLIED": "Applied",
+        "SUPERSEDED": "Superseded",
+        "ROLLED_BACK": "Rolled back",
+        "FAILED": "Failed"
+      },
+      "sources": {
+        "install": "Installation",
+        "panel": "Panel",
+        "setup": "Setup wizard",
+        "revert": "Return to an earlier version",
+        "import": "Imported package",
+        "adopted": "Adopted from the server",
+        "seed": "From environment variables at first start"
+      },
+      "tlsModes": {
+        "acme": "Automatic certificate (ACME)",
+        "internal": "Local certificate authority (self-signed)",
+        "external": "TLS is terminated by a proxy in front",
+        "custom": "Institutional certificate (uploaded)"
+      },
+      "tlsModeHints": {
+        "acme": "The certificate is obtained and renewed automatically from an ACME certificate authority (Let's Encrypt by default). The DNS record of the domain must point to this server and ports 80 and 443 must be reachable from the internet.",
+        "internal": "Browsers show a security warning; suitable only for trials or internal networks.",
+        "external": "Caddy serves plain HTTP on port 80 and trusts the X-Forwarded-For header only on requests from the trusted proxies.",
+        "custom": "The certificate chain and private key issued by your institution's certificate authority are used. The certificate can only be uploaded and validated on the Certificate page; a new one must be uploaded before it expires."
+      },
+      "acmeCas": {
+        "letsencrypt": "Let's Encrypt (recommended)",
+        "letsencrypt-staging": "Let's Encrypt staging (pre-check only)",
+        "custom": "Institutional ACME certificate authority"
+      },
+      "fields": {
+        "siteLegend": "Domain and access",
+        "domain": "Domain",
+        "domainHint": "For example research.example.ac.uk. If left empty, the site is served from the IP address of the server with a temporary self-signed certificate.",
+        "additionalDomains": "Additional domains",
+        "additionalDomainsHint": "One name per line; at most 10. Additional names redirect permanently to the main domain.",
+        "ipAccess": "Also serve the IP address of the server",
+        "ipAccessHint": "The site also answers on https://{ip} with a self-signed certificate. Useful while the domain is being switched; switching it off afterwards is recommended.",
+        "tlsLegend": "TLS certificate",
+        "tlsMode": "Certificate method",
+        "acmeEmail": "E-mail address of the ACME account",
+        "acmeEmailHint": "The certificate authority sends expiry and account notices to this address.",
+        "acmeCa": "Certificate authority",
+        "stagingWarning": "Staging certificates are not trusted by browsers; visitors see a security warning. Use it only to pre-check the domain and ports, then switch to Let's Encrypt.",
+        "acmeDirectory": "ACME directory URL",
+        "acmeDirectoryHint": "An address starting with https://.",
+        "acmeCaRoot": "Root certificate(s) (PEM, optional)",
+        "acmeCaRootHint": "Root certificates of the institutional certificate authority; at most 64 KiB, certificate blocks only.",
+        "trustedProxies": "Trusted proxies",
+        "trustedProxiesHint": "One IP address or CIDR block per line; between 1 and 20.",
+        "proxyLegend": "Proxy for outbound connections",
+        "httpProxy": "Proxy address",
+        "httpProxyHint": "An address starting with http:// or https:// without credentials. Used by the server agent for release checks and offsite copies; if left empty, connections are direct.",
+        "noProxy": "Addresses that bypass the proxy",
+        "noProxyHint": "Comma-separated list, for example localhost,.example.ac.uk",
+        "backupLegend": "Local backups",
+        "backupTime": "Time of the nightly backup (UTC)",
+        "backupTimeHint": "In HH:MM format, in Coordinated Universal Time (UTC).",
+        "retentionDays": "Retention period (days)",
+        "retentionHint": "Local backups older than this are removed; between 1 and 3650 days.",
+        "offsiteNote": "The offsite target and its retention period are managed separately.",
+        "offsiteLink": "Backups → Offsite copy",
+        "resourcesLegend": "Resource limits",
+        "resourcesHint": "Memory: a number and a unit (m or g; at least 64m), for example 512m or 2g. CPU: number of cores between 0.25 and 64.",
+        "service": "Service",
+        "memory": "Memory",
+        "cpus": "CPU (cores)",
+        "defaultValue": "Default: {value}",
+        "memoryLabel": "Memory for {service}",
+        "cpusLabel": "CPU for {service}",
+        "customCert": "Fingerprint of the installed certificate (SHA-256)",
+        "customCaRoot": "Institutional root certificate (CA)",
+        "customCertMissing": "No information on the installed certificate was found.",
+        "customCertNote": "The certificate is not replaced or renewed from this form.",
+        "certificatesLink": "Go to the Certificate page",
+        "uploadNote": "To use a certificate of your institution, first upload and validate it on the Certificate page."
+      },
+      "services": {
+        "postgres": "PostgreSQL database",
+        "api": "API server",
+        "web": "Web server",
+        "valkey": "Valkey cache",
+        "s3": "Object storage (S3)",
+        "caddy": "Caddy reverse proxy",
+        "backup": "Backup service"
+      },
+      "problems": {
+        "required": "This field is required.",
+        "invalid": "Enter a valid value.",
+        "too_many": "The number of entries exceeds the permitted limit.",
+        "out_of_range": "The value is outside the permitted range.",
+        "not_allowed": "This value cannot be combined with the other selected settings.",
+        "duplicate": "The same value has been entered more than once.",
+        "caddy_invalid": "The rendered Caddy configuration could not be validated.",
+        "compose_invalid": "The rendered service definitions (docker compose) could not be validated.",
+        "serverMessage": "The server did not accept this value: {message}",
+        "unknown": "The server did not accept this value (code: {code})."
+      },
+      "infra": {
+        "title": "Infrastructure settings",
+        "description": "Changes are validated and previewed first; only the affected services are recreated during the apply. If the health gate is not passed, the previous configuration is restored automatically.",
+        "resetDefaults": "Load the default resource limits",
+        "discard": "Discard changes",
+        "dirty": "There are changes that have not been previewed.",
+        "noChanges": "The values in the form match the active configuration.",
+        "formInvalid": "Some fields in the form need to be corrected.",
+        "validate": "Validate and preview",
+        "validating": "Validating… (Caddy and the service definitions are tested in throw-away containers; this can take up to 30 seconds.)",
+        "loadedVersion": "The form has been filled with the values of version {version}. When previewed and applied, they are recorded as a new version.",
+        "loadedImport": "The form has been filled with the infrastructure values of the imported package. Review the values and preview them.",
+        "agentRequired": "The server agent is required to apply infrastructure settings."
+      },
+      "preview": {
+        "title": "Configuration preview: version {version}",
+        "description": "No file has been changed yet. Examine the file changes, the validation results and the services that will be recreated.",
+        "checksTitle": "Validation",
+        "checks": {
+          "schema": "Settings rules",
+          "caddy": "Caddy configuration (caddy validate)",
+          "compose": "Service definitions (docker compose config)"
+        },
+        "checkOk": "Passed",
+        "checkFailed": "Failed",
+        "dockerUnavailable": "This check could not run because Docker could not be reached.",
+        "problemsTitle": "Problems",
+        "general": "General",
+        "servicesTitle": "Services to be recreated",
+        "servicesNone": "No service will be recreated.",
+        "servicesNote": "These services may not respond for a short time during the apply.",
+        "filesTitle": "File changes",
+        "actions": {
+          "create": "Will be created",
+          "update": "Will change",
+          "delete": "Will be deleted",
+          "unchanged": "Unchanged"
+        },
+        "noFileChanges": "No configuration file will change.",
+        "diffLabel": "Changes in {path}",
+        "diffLegend": "Lines starting with + are added, lines starting with - are removed.",
+        "invalid": "The configuration did not pass validation and cannot be applied. Resolve the problems and preview again.",
+        "applyNote": "During the apply the new configuration passes through a health gate: the services, the API, the web front end and the site address (with its certificate) are checked. If the gate is not passed, the previous configuration is restored automatically. The reason is written to the audit log.",
+        "revertNote": "This apply is recorded as a return to the values of version {version}.",
+        "apply": "Apply"
+      },
+      "run": {
+        "title": "Applying version {version}",
+        "body": "The operation runs on the server; its progress is shown step by step below. Obtaining a certificate can take a few minutes. You may leave this page.",
+        "succeededTitle": "Version {version} has been applied",
+        "succeededBody": "The new configuration is active; the health gate was passed.",
+        "rolledBackTitle": "The change was rolled back",
+        "rolledBackBody": "The change failed at the health gate and the previous configuration was restored automatically.",
+        "restored": "The site continues to run with the configuration of version {version}.",
+        "cause": "Cause: {cause}",
+        "causes": {
+          "health_gate_failed": "the health gate was not passed (services, site address or certificate check)",
+          "recreate_failed": "the services could not be recreated",
+          "interrupted": "the server agent restarted during the operation",
+          "unknown": "not specified"
+        },
+        "failedTitle": "The configuration could not be applied",
+        "probesTitle": "Site probes",
+        "stepsTitle": "Steps",
+        "dismiss": "Close"
+      },
+      "history": {
+        "title": "Version history",
+        "description": "Every apply is recorded as a new version. Returning to a version loads its values into the form; after preview and apply, a new version is created.",
+        "caption": "Configuration versions",
+        "version": "Version",
+        "state": "State",
+        "summary": "Summary",
+        "source": "Source",
+        "createdBy": "Created by",
+        "createdAt": "Date",
+        "reason": "Reason",
+        "revertOf": "Return to version {version}",
+        "ipOn": "IP access on",
+        "active": "Active",
+        "revert": "Return to this version",
+        "empty": "No versions yet.",
+        "viewJob": "View job"
+      },
+      "app": {
+        "title": "Application settings",
+        "description": "These settings take effect as soon as they are saved; no service is restarted. Secret values (SMTP password, MAW API key) are stored cryptographically protected on the server and are never shown again.",
+        "updated": "Last change: {time} · {name}",
+        "sourceLine": "Source: {source}",
+        "save": "Save",
+        "saveTitle": "Save the {section} settings?",
+        "saveDescription": "The change takes effect immediately. The reason is optional; if given, it is added to the audit log. Secret values are never logged.",
+        "saved": "Saved.",
+        "dirty": "There are unsaved changes.",
+        "loadedImport": "This section has been filled with the values of the imported package; they take effect only when saved.",
+        "sectionNames": {
+          "mail": "E-mail",
+          "maw": "MAW",
+          "general": "General"
+        },
+        "required": "This field is required.",
+        "urlInvalid": "Enter a valid address starting with https://.",
+        "portInvalid": "Enter a number between 1 and 65535.",
+        "emailInvalid": "Enter a valid e-mail address.",
+        "fromInvalid": "Enter a valid address, for example noreply@example.ac.uk or RDL Ultra <noreply@example.ac.uk>.",
+        "sessionInvalid": "Enter a whole number between 15 and 1440.",
+        "secretStored": "A value is stored. If left empty it is kept; type a new value to replace it.",
+        "secretNotStored": "No value is stored.",
+        "storedBadge": "Stored",
+        "mail": {
+          "title": "E-mail (SMTP)",
+          "description": "Notifications, verification and password reset messages are sent through this SMTP server.",
+          "host": "SMTP server",
+          "port": "Port",
+          "security": "Connection security",
+          "securities": {
+            "starttls": "STARTTLS (usually 587)",
+            "tls": "Implicit TLS (usually 465)",
+            "none": "Unprotected connection (not recommended)"
+          },
+          "username": "User name (optional)",
+          "password": "Password",
+          "removePassword": "Remove the stored password",
+          "from": "Sender address",
+          "fromHint": "For example RDL Ultra <noreply@example.ac.uk>",
+          "testTo": "Recipient of the test message",
+          "testHint": "The test uses the values in the form (which may not be saved yet); if the password field is empty, the stored password is used.",
+          "test": "Send a test message",
+          "testOk": "The test message was sent ({ms} ms).",
+          "testFailed": "The test message could not be sent: {reason}",
+          "codes": {
+            "ok": "The message was sent.",
+            "smtp_connect_failed": "The SMTP server could not be reached.",
+            "smtp_auth_failed": "Authentication failed (wrong user name or password).",
+            "smtp_tls_failed": "The TLS connection could not be established.",
+            "smtp_rejected": "The SMTP server rejected the message.",
+            "smtp_timeout": "The SMTP server did not respond in time.",
+            "invalid_settings": "The settings are incomplete or invalid."
+          }
+        },
+        "maw": {
+          "title": "MAW connection",
+          "description": "Address and API key of the MAW service that supplies publication and citation data.",
+          "baseUrl": "Service address",
+          "baseUrlHint": "An address starting with https://.",
+          "apiKey": "API key",
+          "removeApiKey": "Remove the stored API key",
+          "test": "Test the connection",
+          "testHint": "The test uses the values in the form; if the API key field is empty, the stored key is used.",
+          "testOk": "Connection succeeded: status {status}, schema version {schema} ({ms} ms).",
+          "testFailed": "The connection failed: {reason}",
+          "codes": {
+            "ok": "The connection succeeded.",
+            "maw_unreachable": "The MAW service could not be reached.",
+            "maw_unauthorized": "MAW did not accept the API key.",
+            "maw_error": "MAW returned an error response.",
+            "maw_schema_unsupported": "The schema version of MAW is not supported by this release.",
+            "invalid_settings": "The settings are incomplete or invalid."
+          }
+        },
+        "general": {
+          "title": "General",
+          "description": "Public site address, session lifetime and two-factor authentication policy.",
+          "publicBaseUrl": "Public site address",
+          "publicBaseUrlHint": "Root address used in links and e-mails, for example https://research.example.ac.uk",
+          "useSiteUrl": "Use the site address ({url})",
+          "sessionIdle": "Session timeout (minutes)",
+          "sessionIdleHint": "Idle sessions end after this period; between 15 and 1440 minutes.",
+          "mfaPolicy": "Two-factor authentication policy",
+          "mfaPolicies": {
+            "privileged": "Required only for accounts with privileged permissions (default)",
+            "all": "Required for all accounts"
+          },
+          "mfaPolicyHint": "Two-factor authentication is always required for privileged permissions and cannot be switched off.",
+          "mfaAllWarning": "With this option every account without two-factor authentication is asked to set it up at its next session."
+        }
+      },
+      "pack": {
+        "title": "Settings package",
+        "description": "Download the infrastructure and application settings as a package to move them to another installation or to archive them. Secret values (SMTP password, MAW API key, offsite credentials) are never written to the package.",
+        "export": "Download the package",
+        "importLabel": "Package file (.rdlpack)",
+        "importHint": "Importing saves nothing: the package is analysed and its values are loaded into the forms. Infrastructure settings go through preview and apply, application settings are saved per section; stored secret values stay unchanged.",
+        "analyzing": "Analysing the package…",
+        "fileInvalid": "The file could not be read or is not a settings package.",
+        "analysisTitle": "Package analysis",
+        "checksumValid": "The checksum has been verified.",
+        "checksumInvalid": "The checksum does not match; the package may have been altered.",
+        "formatUnsupported": "The package format is not supported by this release.",
+        "warningsTitle": "Warnings",
+        "infrastructure": "Infrastructure: {summary}",
+        "application": "Application: {summary}",
+        "noInfrastructure": "The package contains no infrastructure settings.",
+        "secretsExcluded": "Secret values not included in the package: {list}. Enter them separately on the target installation.",
+        "secretNames": {
+          "mailPassword": "SMTP password",
+          "mawApiKey": "MAW API key",
+          "offsiteCredentials": "offsite credentials"
+        },
+        "load": "Load into the forms",
+        "loaded": "The values have been loaded into the forms. Preview and apply the infrastructure settings; save the application settings in each section. Stored secret values are unchanged.",
+        "discard": "Discard"
+      }
+    },
+    "certificates": {
+      "title": "Certificate",
+      "description": "TLS method, live state of the certificates served per address, upload of an institutional certificate and expiry warnings.",
+      "checkNow": "Check now",
+      "checkingTitle": "Checking the certificates…",
+      "checkingBody": "The host agent opens a TLS connection to each address and verifies the certificate and chain it serves.",
+      "checkDone": "Check completed: {time}",
+      "stuckTitle": "The certificate is not being renewed",
+      "stuckBody": "With the automatic (ACME) method, the certificate being served is not renewed although it is close to expiry. Check that the DNS record of the domain points to this server and that ports 80 and 443 are reachable from the internet; the Caddy service log gives details.",
+      "daysLeft": "{days, plural, one {# day left} other {# days left}}",
+      "daysUnknown": "Validity unknown",
+      "expired": "Expired",
+      "cert": {
+        "subject": "Subject",
+        "issuer": "Issuer",
+        "notBefore": "Valid from",
+        "notAfter": "Valid until",
+        "sans": "Names covered (SAN)",
+        "key": "Key",
+        "keyValue": "{type}, {bits} bits",
+        "chainLength": "Certificates in the chain",
+        "selfSigned": "Self-signed",
+        "serial": "Serial number",
+        "fingerprint": "Fingerprint (SHA-256)"
+      },
+      "settings": {
+        "title": "Current configuration",
+        "description": "The TLS method of the active configuration version and the addresses the certificate must cover.",
+        "mode": "TLS method",
+        "domain": "Domain",
+        "noDomain": "Not defined (IP address only)",
+        "additionalDomains": "Additional domains",
+        "ipAccess": "Access by IP address",
+        "acmeCa": "Certificate authority",
+        "caRoot": "Institutional root certificate",
+        "caRootSet": "Defined",
+        "caRootNotSet": "Not defined (public root certificates)",
+        "version": "Configuration version",
+        "lastCheck": "Last check",
+        "neverChecked": "Not checked yet",
+        "shortest": "Shortest remaining validity",
+        "thresholds": "System administrators are notified when the remaining validity of the certificate reaches {list} days; the check runs automatically every day.",
+        "modeNote": "Switching between the automatic certificate (ACME), the local certificate authority and TLS terminated in front is done on the Configuration page; an institutional certificate is uploaded below.",
+        "configLink": "Go to the Configuration page"
+      },
+      "targets": {
+        "title": "State per address",
+        "description": "The certificate served and the chain verification in the TLS connection the host agent opens to each address.",
+        "unavailable": "The live state cannot be shown because the host agent could not be reached.",
+        "none": "There are no addresses to check.",
+        "kinds": {
+          "domain": "Main domain",
+          "additional": "Additional domain",
+          "ip": "IP address"
+        },
+        "reachable": "Connected",
+        "unreachable": "Connection failed",
+        "chain": "Chain",
+        "chainOk": "Verified",
+        "chainFailed": "Not verified",
+        "chainFailedHint": "Visitors' browsers may not trust this certificate. Check that the intermediate certificates are part of the chain or that the institutional root certificate is defined.",
+        "name": "Name match",
+        "nameOk": "Matches",
+        "nameFailed": "Does not match",
+        "nameFailedHint": "The certificate does not cover this address; browsers show a security warning.",
+        "chainDetails": "{count, plural, =0 {Verification detail} one {Chain (# certificate)} other {Chain (# certificates)}}",
+        "issuedBy": "Issuer: {issuer}",
+        "validUntil": "valid until {time}"
+      },
+      "installed": {
+        "title": "Installed institutional certificate",
+        "description": "The certificate stored on the server and used with the institutional method. The private key never leaves the server and is not shown anywhere."
+      },
+      "upload": {
+        "title": "Upload an institutional certificate",
+        "description": "Upload the certificate chain and the private key issued by your institution's certificate authority. The certificate is first validated on the server and then applied as a configuration version.",
+        "flowTitle": "How does it work?",
+        "flowValidate": "The host agent checks the chain, the key match, the validity period and the coverage of the domains; a valid certificate is staged on the server.",
+        "flowPreview": "Before it is applied, the files that will change and the services that will be recreated are previewed.",
+        "flowApply": "It is applied with a written reason; Caddy is restarted with the new certificate and passes the health gate.",
+        "flowRollback": "If the health gate fails, the previous configuration and the previous certificate are restored automatically.",
+        "agentRequired": "Uploading a certificate requires a connected host agent.",
+        "noDomain": "An institutional certificate requires a domain. First define the domain on the Configuration page; the certificate must cover it and any additional domains.",
+        "configLink": "Go to the Configuration page",
+        "certLabel": "Certificate chain (PEM)",
+        "certHint": "The server certificate first, followed by the intermediate certificates. Do not add the root certificate here.",
+        "certFile": "Read from a file",
+        "keyLabel": "Private key (PEM)",
+        "keyHint": "Must be in unencrypted PEM format. The key is sent only to the server, is cleared from this form after validation and is never shown again.",
+        "keyFile": "Read from a file",
+        "caLabel": "Institutional root certificate (CA, optional)",
+        "caHint": "If your certificate was issued by your institution's own certificate authority rather than a publicly trusted one, add the root certificate; the chain is verified against it.",
+        "caFile": "Read from a file",
+        "fileError": "The file could not be read or is too large.",
+        "fieldProblems": {
+          "required": "This field is required.",
+          "no_certificate": "The text does not contain a PEM certificate (-----BEGIN CERTIFICATE-----).",
+          "no_private_key": "The text does not contain a PEM private key (-----BEGIN … PRIVATE KEY-----).",
+          "private_key_in_certificate": "This field contains a private key. Enter the private key only in its own field; the certificate fields must contain certificates only."
+        },
+        "validate": "Validate and stage on the server",
+        "validating": "The certificate is being validated on the server…",
+        "blocksFound": "PEM blocks found: {list}",
+        "preview": "Preview the application",
+        "previewTitle": "Applying the institutional certificate — configuration version {version}",
+        "previewDescription": "The files below will be written and the listed services recreated. Nothing has been changed yet.",
+        "apply": "Apply",
+        "applyNote": "The application runs as a job: the files are written, Caddy is recreated and the health gate is checked. If it fails, the previous configuration and the previous certificate are restored automatically.",
+        "keyDiffNote": "For security reasons, the content of the private key file is not shown in the comparison.",
+        "resultTitle": "Validation result",
+        "okTitle": "The certificate is valid and has been staged on the server",
+        "okBody": "To activate the certificate, preview the application and apply it with a written reason. The private key has been cleared from this form.",
+        "failedTitle": "The certificate cannot be used",
+        "failedBody": "Resolve the problems below and upload the certificate and the private key again. The private key has been cleared from this form.",
+        "problemsTitle": "Problems",
+        "warningsTitle": "Warnings",
+        "certTitle": "Uploaded certificate",
+        "domains": "Addresses that must be covered:"
+      },
+      "problems": {
+        "cert_missing": "The certificate chain is empty or contains no readable certificate.",
+        "cert_invalid": "The certificate could not be parsed; check that it is in PEM format (-----BEGIN CERTIFICATE-----).",
+        "key_missing": "No private key was entered.",
+        "key_invalid": "The private key could not be parsed; check that it is in PEM format.",
+        "key_encrypted": "The private key is protected with a password. Upload an unencrypted copy of the key; the key never leaves the server.",
+        "key_mismatch": "The private key does not match the public key of the certificate.",
+        "key_weak": "The key is not strong enough; RSA keys must have at least 2048 bits.",
+        "key_unsupported": "The key type is not supported (supported: ECDSA, RSA, Ed25519).",
+        "chain_order": "The certificates in the chain are not in the right order: the server certificate must come first, followed by the intermediate certificates.",
+        "cert_expired": "The certificate has expired.",
+        "cert_not_yet_valid": "The validity period of the certificate has not started yet.",
+        "san_mismatch": "The certificate does not cover all the domains of this installation (names covered, SAN).",
+        "not_server_cert": "The certificate was not issued for server authentication (no TLS server usage, or an authority certificate).",
+        "ca_root_invalid": "The root certificate could not be parsed or is not a certificate authority certificate.",
+        "too_large": "The uploaded text exceeds the permitted size."
+      },
+      "warnings": {
+        "chain_untrusted": "The chain could not be verified with the public root certificates nor with the given root certificate. In that case the health gate of the application fails and the previous certificate is restored; add your institution's root certificate as well.",
+        "expires_soon": "The remaining validity of the certificate is shorter than 30 days; you will need to upload a new one soon.",
+        "self_signed": "The certificate is self-signed; visitors see a security warning unless the root certificate has been made known to their browsers."
+      },
+      "unknownFinding": "Unrecognised finding: {code}"
+    },
+    "secrets": {
+      "title": "Secrets",
+      "description": "When and by whom passwords and keys were last rotated, open rotation jobs and requests awaiting approval.",
+      "intro": "The values of secrets are never shown; new values can only be written. Every rotation is recorded in the audit log with a written reason.",
+      "savedTitle": "{secret} saved",
+      "savedBody": "The new value took effect immediately and was recorded in the audit log.",
+      "unavailableTitle": "The panel is briefly not responding",
+      "unavailableBody": "While the database password is rotated, the API restarts once (about one minute). The page keeps retrying automatically.",
+      "configured": "Defined",
+      "notConfigured": "Not defined",
+      "fourEyes": "Four-eyes approval",
+      "lastRotated": "Last rotation",
+      "by": "by {name}",
+      "neverRotated": "Not rotated since installation",
+      "method": "Rotation method",
+      "methods": {
+        "job": "Host agent job",
+        "settings": "Saved in the application settings (effective immediately)"
+      },
+      "keyId": "Key ID",
+      "lastJob": "Last job",
+      "pendingBody": "Requested by {name} on {time}; if not approved by {expires}, it expires.",
+      "openTitle": "Rotation in progress",
+      "openSince": "Requested on {time}",
+      "configLink": "Go to the Configuration page",
+      "blocked": {
+        "pending": "A request for this secret is awaiting approval.",
+        "open": "A job for this secret is queued or running.",
+        "agent": "This rotation requires the host agent, which is not connected."
+      },
+      "kinds": {
+        "smtp": {
+          "title": "SMTP password",
+          "description": "Password of the account on the SMTP server that sends the system's e-mails.",
+          "action": "Rotate password",
+          "dialogTitle": "Rotating the SMTP password"
+        },
+        "maw": {
+          "title": "MAW API key",
+          "description": "Access key of the MAW service from which publication data is retrieved.",
+          "action": "Rotate key",
+          "dialogTitle": "Rotating the MAW API key"
+        },
+        "db": {
+          "title": "Database password",
+          "description": "Password of the account with which the application connects to the PostgreSQL database.",
+          "action": "Rotate password",
+          "dialogTitle": "Rotating the database password"
+        },
+        "agent": {
+          "title": "Host agent key",
+          "description": "Key that signs the requests the panel sends to the host agent.",
+          "action": "Rotate key",
+          "dialogTitle": "Rotating the host agent key"
+        },
+        "kek": {
+          "title": "Key-encryption key (KEK)",
+          "description": "The top-level key that seals the secret values stored in the database (passwords, two-factor authentication secrets, personal data keys).",
+          "action": "Create a rotation request",
+          "dialogTitle": "Rotating the key-encryption key (KEK)"
+        }
+      },
+      "rotate": {
+        "save": "Save the new value",
+        "start": "Start the rotation",
+        "writeOnly": "The new value is sent only to the server; once saved it is not shown anywhere.",
+        "newValueHint": "Enter the value here after changing it at the service provider.",
+        "testTitle": "Test before saving",
+        "testHint": "The test uses the new value; the stored value does not change.",
+        "flowTitle": "What will happen?",
+        "smtp": {
+          "description": "The new SMTP password is saved; the server, port, security, user name and sender address do not change.",
+          "effect": "The new password is used from the first e-mail sent after saving.",
+          "incomplete": "The e-mail settings are incomplete; complete the SMTP settings before rotating the password.",
+          "current": "Server: {host} · user name: {username}",
+          "newValue": "New SMTP password"
+        },
+        "maw": {
+          "description": "The new MAW API key is saved; the service address does not change.",
+          "effect": "The new key is used from the first publication update after saving.",
+          "incomplete": "The MAW settings are incomplete; define the service address before rotating the key.",
+          "current": "Service address: {url}",
+          "newValue": "New MAW API key"
+        },
+        "db": {
+          "description": "The host agent generates a new database password and switches the API to it.",
+          "flowNew": "The new password is generated on the server; it is not shown anywhere.",
+          "flowRestart": "The API and the backup service are restarted once with the new password (about one minute).",
+          "flowRevert": "If the API cannot connect with the new password, the previous password is restored automatically.",
+          "flowOld": "After a successful switch, the previous password is invalidated.",
+          "during": "While the API restarts, the panel may not respond for about one minute; the page reconnects automatically. The public parts of the site may also be briefly affected."
+        },
+        "agent": {
+          "description": "The key that signs the panel's communication with the host agent is rotated.",
+          "flowNew": "The host agent generates a new key and passes it to the API.",
+          "flowOverlap": "During the transition both the old and the new key are accepted; operations are not interrupted.",
+          "flowRetire": "Once the API has switched to the new key, the old key is invalidated."
+        },
+        "kek": {
+          "description": "A new key-encryption key (KEK) is generated and all secret values in the database are re-sealed with it.",
+          "submit": "Create the rotation request",
+          "flowBackup": "A valid backup taken within the last 26 hours must exist; otherwise the job stops before it starts.",
+          "flowReseal": "All secret values are re-sealed with the new key; the site keeps running meanwhile.",
+          "flowErased": "The data of persons whose personal data has been erased stays unreadable; the rotation does not bring it back.",
+          "flowHistory": "The previous key is kept sealed in the KEK history so that earlier backups remain restorable.",
+          "flowLinks": "Links in e-mails signed with the previous key remain valid for another {days} days.",
+          "flowApproval": "If four-eyes approval is on, the request starts once a second administrator approves it within 24 hours.",
+          "confirmHint": "Upper or lower case is accepted; the phrase may be typed in any of the three languages."
+        }
+      },
+      "kek": {
+        "title": "Key-encryption key (KEK) details",
+        "description": "Active and prepared keys, retired keys and the distribution of secret values by purpose.",
+        "currentKid": "Active key",
+        "sealingKid": "Key sealing new values",
+        "nextKid": "Prepared next key",
+        "noNextKid": "None",
+        "macGrace": "Transition period for old signatures",
+        "macGraceValue": "{days, plural, one {# day} other {# days}}",
+        "resealing": "New values are being sealed with the new key; the active key changes once re-sealing is complete.",
+        "valuesTitle": "Sealed values",
+        "valuesNone": "There are no sealed values.",
+        "valuesHint": "Values in the \"With the previous key\" column are readable and are moved to the new key at the next rotation. Erased values belong to persons whose personal data has been erased and cannot be read with any key.",
+        "colPurpose": "Purpose",
+        "colTotal": "Total",
+        "colCurrent": "With the active key",
+        "colOther": "With the previous key",
+        "colShredded": "Erased",
+        "retiredTitle": "Retired keys",
+        "retiredNone": "There are no retired keys.",
+        "retiredAt": "retired: {time}",
+        "retiredHint": "Retired keys are kept sealed solely so that older backups can be restored."
+      },
+      "purposes": {
+        "app-setting-mail": "Application settings: e-mail (SMTP password)",
+        "app-setting-maw": "Application settings: MAW API key",
+        "setup-draft": "Setup wizard drafts",
+        "ops-offsite": "Access details of the offsite copy target",
+        "mfa-secret": "Two-factor authentication secrets",
+        "person-data-key": "Personal data keys",
+        "support-tracking-token": "Support request tracking tokens",
+        "erasure-ledger": "Erasure ledger (GDPR/KVKK)"
+      }
+    },
+    "hardening": {
+      "title": "Hardening",
+      "description": "Regular audit of the installation's security configuration: file permissions, network, containers, certificates, backups, keys and access policies.",
+      "intro": "The hardening audit runs automatically every day, and you can start it here at any time. The audit changes no settings; it only prunes key and password copies beyond their retention period. Each check explains what you need to do; the technical details are in English.",
+      "summaryTitle": "Audit summary",
+      "lastRun": "Latest audit: {time} ({origin})",
+      "neverRun": "No audit has run yet.",
+      "neverRunBody": "Start the first audit; the results appear here within a few seconds.",
+      "countsLabel": "Checks by result",
+      "newFailuresTitle": "{count, plural, one {# new failed check in the latest audit} other {# new failed checks in the latest audit}}",
+      "newBadge": "New",
+      "agentJob": "Host agent job: {id}",
+      "run": "Start the audit",
+      "runHint": "The audit runs in the host agent and usually takes less than a minute.",
+      "runTitle": "Start the hardening audit?",
+      "runDescription": "The security configuration of the installation is audited from end to end.",
+      "runPointReadOnly": "No setting or service is changed.",
+      "runPointPrune": "Key and password copies beyond their retention period are pruned.",
+      "runPointNotify": "New failed checks are notified to the system administrators.",
+      "runningTitle": "The audit is running",
+      "runningBody": "The results on this page are refreshed automatically when the audit finishes.",
+      "finishedTitle": "The audit has finished",
+      "finishedBody": "The current results are shown below.",
+      "hostFactsTitle": "Host facts are not up to date",
+      "hostFactsMissing": "The host facts needed by the SSH, firewall, listening ports and system clock checks have not been collected yet.",
+      "hostFactsStale": "The host facts behind the SSH, firewall, listening ports and system clock checks were collected on {time}.",
+      "hostFactsBody": "The host agent cannot see these facts from inside its container. To refresh them, run this command on the server with administrator rights:",
+      "checksTitle": "Checks",
+      "checksDescription": "Failed checks come first, followed by warnings, skipped and passed checks.",
+      "checksEmpty": "The latest audit has no check results.",
+      "skippedHostFacts": "This check needs the facts collected on the server by sudo ultra audit.",
+      "technical": "Technical detail",
+      "technicalSummary": "Summary",
+      "technicalRemediation": "Remediation",
+      "technicalFacts": "Facts",
+      "technicalSource": "Check code and source",
+      "source": {
+        "agent": "host agent",
+        "api": "application"
+      },
+      "status": {
+        "fail": "Failed",
+        "warn": "Warning",
+        "skip": "Skipped",
+        "pass": "Passed"
+      },
+      "origin": {
+        "user": "started from the panel",
+        "schedule": "daily audit",
+        "cli": "server command line"
+      },
+      "ack": {
+        "action": "Acknowledge the off-server copy",
+        "title": "Confirm that the KEK is kept off the server",
+        "description": "With this acknowledgement you declare that a copy of the key-encryption key (KEK) and its history is kept securely off the server.",
+        "pointFiles": "Files copied:",
+        "pointWhere": "The copy must be kept in a password vault or a sealed envelope, somewhere without access to the server. Without it, losing the server makes every backup unreadable.",
+        "pointRotation": "The acknowledgement is tied to the current KEK; after a KEK rotation it is requested again for the new copy. It is written to the audit log under your name.",
+        "noteLabel": "Note (optional)",
+        "noteHint": "For example where the copy is kept and who is responsible for it; at most 1000 characters.",
+        "noteTooLong": "The note can have at most 1000 characters.",
+        "confirm": "I confirm",
+        "acknowledged": "Acknowledged by {name} on {time}.",
+        "listTitle": "Administrator acknowledgements"
+      },
+      "leftovers": {
+        "title": "Leftovers",
+        "description": "Key copies and password snapshots beyond their retention period as seen by the host agent (file paths only). They are pruned automatically during the audit.",
+        "keyCopies": "Key copies",
+        "secretSnapshots": "Password snapshots",
+        "none": "None.",
+        "pruneTitle": "Latest pruning (technical detail)"
+      },
+      "breakGlass": {
+        "title": "Break-glass actions",
+        "description": "Actions performed outside the panel from the server's command line (break-glass). Each is notified to the system administrators and written to the audit log.",
+        "empty": "No break-glass action is recorded.",
+        "colTime": "Time",
+        "colKind": "Action",
+        "colTarget": "Affected account",
+        "colActor": "Run by",
+        "colJob": "Job id",
+        "colReason": "Reason",
+        "notified": "Notified: {time}",
+        "kind": {
+          "MFA_RESET": "Two-factor authentication reset"
+        }
+      },
+      "history": {
+        "title": "Audit history",
+        "description": "Results of the last 30 audits.",
+        "empty": "No audit is recorded yet.",
+        "colDate": "Date",
+        "colOrigin": "Origin",
+        "colFail": "Failed",
+        "colWarn": "Warning",
+        "colSkip": "Skipped",
+        "colPass": "Passed",
+        "colNewFailures": "New failed checks"
+      },
+      "category": {
+        "access": "Access and permissions",
+        "keys": "Keys",
+        "backup": "Backup",
+        "tls": "TLS and HTTPS",
+        "network": "Network",
+        "containers": "Containers",
+        "images": "Images",
+        "files": "Files",
+        "host": "Host",
+        "agent": "Host agent",
+        "leftovers": "Leftovers"
+      },
+      "check": {
+        "secrets_permissions": {
+          "title": "Permissions of secret files",
+          "fix": "Set the files in the secrets directory to mode 0600 and its directories to 0700, owned by root (e.g. sudo chmod 0600 …, sudo chown root:root …), then run the audit again."
+        },
+        "published_ports": {
+          "title": "Published ports",
+          "fix": "Only the caddy service may publish ports 80 and 443. Remove the ports entries of the other services from the compose definitions or bind them to 127.0.0.1, then apply the configuration again from the panel."
+        },
+        "host_ports": {
+          "title": "Ports listening on the host",
+          "fix": "The host should listen only on ports 80, 443 and SSH. Stop the services behind unexpected listeners (see ss -tlnp) or close them with the firewall. This check relies on the facts collected on the server by sudo ultra audit."
+        },
+        "socket_proxy_policy": {
+          "title": "Docker socket proxy policy",
+          "fix": "The allow-list of the Docker socket proxy differs from the release template. Revert manual changes and apply the configuration again from the panel to restore the template policy."
+        },
+        "container_hardening": {
+          "title": "Container hardening",
+          "fix": "Containers should run with a read-only file system, all Linux capabilities dropped, no-new-privileges set and, where possible, as a non-root user. Revert manual changes to the compose definitions and apply the configuration again."
+        },
+        "image_pins": {
+          "title": "Image pinning and signature",
+          "fix": "All images should be pinned by digest (sha256) and the signed release manifest must have been verified. Move services running on a tag (e.g. :latest) to an official release from the Updates page; do not install a release whose signature cannot be verified."
+        },
+        "tls": {
+          "title": "TLS certificate",
+          "fix": "The certificate expires soon or is invalid. With the automatic (ACME) method check that the domain points to this server and that ports 80/443 are reachable; if the institution's own certificate is used, upload a new one on the Certificate page."
+        },
+        "hsts": {
+          "title": "HSTS header",
+          "fix": "Responses lack the Strict-Transport-Security header or its max-age is short. Apply the configuration again from the panel to return the Caddy configuration to the release template."
+        },
+        "backup_fresh": {
+          "title": "Age of the latest backup",
+          "fix": "The latest successful backup is older than 26 hours (older than 48 hours counts as a failure). Take a backup on the Backups page and find out from the failed jobs in the job centre why the scheduled backup did not run."
+        },
+        "restore_drill": {
+          "title": "Restore drill",
+          "fix": "There has been no successful restore drill in the last 91 days. Start a drill for a backup on the Backups page or switch on the automatic drill schedule."
+        },
+        "kek_history": {
+          "title": "KEK history",
+          "fix": "The key-encryption key (KEK) history file cannot be read, is not sealed with the current KEK, or a staged next KEK from an interrupted rotation is left over. Review the KEK state on the Secrets page; complete the interrupted rotation or seek support."
+        },
+        "kept_volumes": {
+          "title": "Kept data volumes",
+          "fix": "Some data volumes (Docker volumes) kept as a safeguard before a restore or update are older than 7 days. Once you are sure they are no longer needed, remove them on the server with docker volume rm followed by the volume name."
+        },
+        "snapshot_leftovers": {
+          "title": "Copies of keys and passwords",
+          "fix": "Key copies or password snapshots beyond their retention period are present. They are pruned automatically by the next audit; if they persist, review the file permissions and the host agent's logs."
+        },
+        "clock": {
+          "title": "System clock",
+          "fix": "The server clock deviates from the release site (more than 5 seconds is a warning, more than 60 seconds a failure). Enable NTP synchronisation (e.g. sudo timedatectl set-ntp true) and check that chrony or systemd-timesyncd is running."
+        },
+        "disk": {
+          "title": "Free disk space",
+          "fix": "Free disk space is below 20 per cent (below 10 per cent counts as a failure). Review old backups and kept volumes, remove unused images with docker image prune, or enlarge the disk."
+        },
+        "agent_version": {
+          "title": "Host agent version",
+          "fix": "The host agent's version differs from the installed release. Apply the release again from the Updates page or run, on the server, the agent update command printed by the installer."
+        },
+        "host_actions": {
+          "title": "Pending host actions",
+          "fix": "An action that must be performed by hand on the server is pending after the last update. Run the sudo command shown in the technical detail on the server, then run the audit again."
+        },
+        "ssh": {
+          "title": "SSH configuration",
+          "fix": "Root can log in over SSH with a password, or password authentication is enabled. In /etc/ssh/sshd_config set PermitRootLogin no (or prohibit-password) and PasswordAuthentication no, test that key-based login works, then run sudo systemctl reload ssh."
+        },
+        "firewall": {
+          "title": "Firewall",
+          "fix": "No active firewall was found on the server. Enable ufw or nftables rules that allow only SSH, 80 and 443 (e.g. sudo ufw allow OpenSSH; sudo ufw allow 80,443/tcp; sudo ufw enable)."
+        },
+        "admins_without_mfa": {
+          "title": "Operators without two-factor authentication",
+          "fix": "Some accounts holding the system operations permission have not enabled two-factor authentication. Ask these administrators to enrol an authenticator app, or remove their permission."
+        },
+        "mfa_policy": {
+          "title": "Two-factor authentication for privileged permissions",
+          "fix": "Two-factor authentication is not required for privileged permissions. Turn this requirement on in the server configuration (the installation default); leaving it off is acceptable only during temporary troubleshooting."
+        },
+        "setup_token": {
+          "title": "Setup token",
+          "fix": "The initial setup token has not been used or invalidated yet. Complete the setup wizard; if setup is already complete, delete the token file on the server."
+        },
+        "four_eyes": {
+          "title": "Four-eyes approval policy",
+          "fix": "Four-eyes approval is switched off, or there is no second administrator who could approve. Switch on four-eyes approval in the operations policy on the Diagnostics page and grant the system operations permission to at least two administrators."
+        },
+        "offsite_backup": {
+          "title": "Offsite copy",
+          "fix": "Copying backups to a target outside the server (S3 or SFTP) is not configured, or the latest copy is not recent. Complete the offsite copy settings on the Backups page and start a copy."
+        },
+        "kek_offsite": {
+          "title": "Off-server copy of the KEK",
+          "fix": "It has not been confirmed that the key-encryption key (KEK) and its history are kept off the server. Copy secrets/kek.b64 and secrets/kek_history.json into a password vault or a sealed envelope, then acknowledge it on this check. Without this copy, losing the server makes every backup unreadable."
+        },
+        "erasure_ledger": {
+          "title": "Erasure ledger (GDPR/KVKK)",
+          "fix": "The erasure ledger could not be verified (broken chain or invalid signature). Review the erasure ledger section on the Backups page; do not edit its entries by hand, and seek support."
+        },
+        "ledger_copies": {
+          "title": "Old copies of the erasure ledger",
+          "fix": "Erasure ledger copies left from KEK rotations are older than 30 days. Once you are sure the new ledger verifies, delete these copies from the server."
+        }
+      }
+    },
+    "migration": {
+      "title": "Migration",
+      "description": "A passphrase-protected migration package for moving the whole installation to a new server, and the restore on the new server.",
+      "intro": "The migration package lets you rebuild the installation completely on another server with the same or a newer release. Creating a package is subject to the four-eyes principle: a second administrator must approve the request.",
+      "pendingTitle": "A package record is pending on the server",
+      "contentsTitle": "Contents of the package",
+      "contentsDescription": "The package contains everything needed to bring the installation into service on the new server:",
+      "contentsBackup": "A full backup of the database and the files",
+      "contentsConfig": "The installation configuration and application settings",
+      "contentsKeys": "All keys and passwords, including the key-encryption key (KEK) and its history",
+      "contentsCerts": "TLS certificates",
+      "contentsLedger": "The erasure ledger (GDPR/KVKK)",
+      "safetyTitle": "Keep the package safe",
+      "safetyEncrypted": "The package is encrypted with the passphrase you choose; the passphrase is stored neither on the server nor in the browser.",
+      "safetyPassphrase": "Keep the passphrase separately from the package (e.g. in a password vault). If the passphrase is lost, the package cannot be opened.",
+      "safetyDelete": "Delete the package from every place you downloaded it to once the move is complete; anyone holding the package and its passphrase can access all data of the installation.",
+      "exportTitle": "Migration package request",
+      "exportDescription": "Once the request is approved, the host agent first takes a fresh backup and then prepares the package. Depending on the size of the installation this can take a while.",
+      "exportNeedsAgent": "The migration package is prepared by the host agent; as the agent is not connected, no request can be created.",
+      "openTitle": "The migration package is being prepared",
+      "openBody": "A migration package request is open. No new one can be created until it is finished.",
+      "passphrase": "Package passphrase",
+      "passphraseHint": "At least {min} characters. A long phrase of several words is recommended. The passphrase is only sent with this request and is never shown anywhere.",
+      "passphraseRepeat": "Package passphrase (repeat)",
+      "passphraseRequired": "Choose a package passphrase.",
+      "passphraseShort": "The passphrase must have at least {min} characters.",
+      "passphraseLong": "The passphrase cannot exceed 1024 bytes.",
+      "passphraseMismatch": "The two passphrases do not match.",
+      "strengthLabel": "Passphrase strength",
+      "strengthValue": "Passphrase strength: {value}",
+      "strength": {
+        "empty": "not entered",
+        "weak": "weak",
+        "fair": "fair",
+        "good": "good",
+        "strong": "strong"
+      },
+      "confirmHint": "Upper or lower case is fine. The phrase records that you accept that the package will contain all data and keys of the installation.",
+      "confirmRequired": "Type the confirmation phrase.",
+      "submit": "Submit for approval",
+      "submitDirect": "Create the package",
+      "exportsTitle": "Migration packages",
+      "exportsDescription": "Recent package requests. A finished package can be downloaded for {hours} hours; after that it is deleted from the server automatically.",
+      "exportsEmpty": "There is no migration package request yet.",
+      "download": "Download the package",
+      "downloadLabel": "Download the migration package of {time}",
+      "requestedBy": "Requested by",
+      "approvedBy": "Approved by",
+      "approvalExpires": "Approval deadline",
+      "expired": "The {hours}-hour download period of the package has ended and the package has been deleted from the server. Create a new request if needed.",
+      "verifyManually": "The package is too large to be verified in the browser. Compare the SHA-256 digest of the downloaded file with the value above, for example with:",
+      "restoreTitle": "Restoring on the new server",
+      "restoreDescription": "The package is restored on the new server with the installer; restoring is not done from the panel.",
+      "restoreStepCopy": "Copy the package and the installer (install.sh) to the new server over a secure channel (e.g. scp).",
+      "restoreStepRun": "Start the installation from the package on the new server. If the domain changes, give the new domain with --domain:",
+      "restoreStepPassphrase": "The package passphrase is asked for on the terminal. For automation it can also be read from a file or from standard input:",
+      "restoreStepVersion": "The new server can run the same release or a newer release of the same major version; a move to a different major version is refused.",
+      "restoreStepDomain": "If the domain has changed, the TLS certificate for the new address is obtained again during the installation.",
+      "afterTitle": "After the restore",
+      "afterShutdown": "Shut down the old server. Running both installations at the same time lets the data diverge and uses the same keys in two places.",
+      "afterDns": "Point the DNS record of the domain to the IP address of the new server.",
+      "afterDelete": "Delete the package and any temporary copies of the passphrase.",
+      "imported": {
+        "title": "This installation was restored from a migration package",
+        "description": "Source and time of the restore. Make sure the old server has been shut down and the DNS record points to this server.",
+        "fields": {
+          "importedAt": "Restored at",
+          "sourceVersion": "Source release",
+          "backupId": "Backup",
+          "domain": "Domain",
+          "sourceDomain": "Source domain"
+        }
+      }
+    },
+    "import": {
+      "title": "Import (rdl-sis)",
+      "description": "Planned, approved and reported transfer of rdl-sis data into Ultra: plan → approval → import → report.",
+      "introTitle": "How does the import work?",
+      "intro": "The wizard reads the rdl-sis database once into a cryptographically protected snapshot, shows in a plan what will be written to Ultra, and starts the import only after approval.",
+      "introReadOnly": "The source database is used read-only; nothing is changed in rdl-sis.",
+      "introApproval": "The import is subject to four-eyes approval: a second administrator must approve the request.",
+      "introBackup": "An automatic backup of Ultra is taken before the import starts; it can be restored if necessary.",
+      "sessionTitle": "Import session {id}",
+      "stateHint": {
+        "DRAFT": "The source is defined. Test the connection and take the snapshot.",
+        "SNAPSHOT_READY": "The snapshot is ready. Review the preflight check and create the plan.",
+        "PLANNED": "The plan is ready. Review the differences and code mappings, then request approval.",
+        "APPROVAL_PENDING": "The import request is awaiting approval by a second administrator.",
+        "MIGRATING": "The import is running. You can safely leave this page.",
+        "MIGRATED": "The import is complete. Review the report and close the session.",
+        "MIGRATE_FAILED": "The import could not be completed. Review the error; you can resume it from where it stopped.",
+        "ROLLED_BACK": "Ultra was restored to the backup taken before the import.",
+        "other": "The state of the session is being updated."
+      },
+      "createdBy": "Created by",
+      "createdAt": "Created",
+      "updatedAt": "Last change",
+      "wizard": {
+        "source": "Source",
+        "preflight": "Preflight",
+        "plan": "Plan",
+        "approve": "Approval",
+        "migrate": "Import",
+        "report": "Report"
+      },
+      "stepperLabel": "Import steps",
+      "stepDone": "{step} (completed)",
+      "stepCurrent": "{step} (current step)",
+      "jobStarted": "Started: {time}",
+      "jobRequested": "Requested: {time}",
+      "jobFinished": "Finished: {time}",
+      "countsEmpty": "No counts available.",
+      "states": {
+        "DRAFT": "Draft",
+        "SNAPSHOT_READY": "Snapshot ready",
+        "PLANNED": "Planned",
+        "APPROVAL_PENDING": "Awaiting approval",
+        "MIGRATING": "Importing",
+        "MIGRATED": "Imported",
+        "MIGRATE_FAILED": "Import failed",
+        "ROLLED_BACK": "Rolled back",
+        "CLOSED": "Closed"
+      },
+      "severity": {
+        "UNMAPPABLE": "Unmappable",
+        "INCOMPLETE": "Incomplete",
+        "DROPPED": "Not imported",
+        "CONFLICT": "Conflict",
+        "WARNING": "Warning",
+        "INFO": "Information"
+      },
+      "steps": {
+        "connect": "Connecting to the source",
+        "restore": "Loading the dump into a temporary database",
+        "check": "Source check",
+        "snapshot": "Snapshot",
+        "preflight": "Preflight check",
+        "units": "Units",
+        "people": "People and accounts",
+        "publications": "Publications",
+        "records": "CV records",
+        "rejections": "Rejected records",
+        "baseline": "MAW baseline",
+        "redirects": "Redirects of old addresses",
+        "report": "Report",
+        "backup": "Pre-import backup",
+        "maintenance-on": "Switching maintenance mode on",
+        "maintenance-off": "Switching maintenance mode off"
+      },
+      "history": {
+        "title": "Earlier sessions",
+        "description": "Closed import sessions; the details are in the audit log and in the job centre.",
+        "empty": "No session has been closed yet."
+      },
+      "create": {
+        "title": "New import session",
+        "description": "Specify the rdl-sis source and the import options. Once the session is created you can test the connection and take the snapshot.",
+        "needsAgent": "The import runs through the host agent; configure the host agent first.",
+        "sourceTitle": "Source",
+        "optionsTitle": "Options",
+        "submit": "Create session"
+      },
+      "source": {
+        "title": "Source",
+        "description": "The database the rdl-sis data is read from, or the uploaded pg_dump file.",
+        "kindLegend": "Source type",
+        "kind": {
+          "connection": "Database connection",
+          "upload": "pg_dump file"
+        },
+        "kindHint": {
+          "connection": "The host agent connects directly to the rdl-sis database and reads the data once.",
+          "upload": "You upload a dump of the rdl-sis database taken with pg_dump; the agent reads it in an isolated temporary database."
+        },
+        "kindLabel": "Source type",
+        "readOnlyAdvice": "Use a database role with read-only privileges. The tool additionally checks that a write attempt on the source is rejected and reports the result.",
+        "fields": {
+          "host": "Server address",
+          "port": "Port",
+          "database": "Database name",
+          "username": "User name",
+          "password": "Password",
+          "tls": "TLS",
+          "caPem": "Root certificate (CA, PEM)",
+          "file": "pg_dump file"
+        },
+        "passwordHint": "The password is sent only to the server, is never shown again and is deleted when the session is closed.",
+        "passwordStoredHint": "A password is stored. Leave this empty to keep it.",
+        "tls": {
+          "disable": "Off",
+          "prefer": "If available",
+          "require": "Required",
+          "verify-full": "Required, with certificate verification"
+        },
+        "tlsHint": {
+          "disable": "The connection is unprotected. Use only for servers on the same isolated network.",
+          "prefer": "TLS is used if the server supports it; otherwise the connection falls back to an unprotected one.",
+          "require": "TLS is required; the server certificate is not verified.",
+          "verify-full": "TLS is required; the certificate and the server name are verified against the given root certificate."
+        },
+        "caHint": "Optional. If the server certificate is signed by an internal certificate authority, paste its root certificate in PEM format.",
+        "fileHint": "Maximum file size: {max}. Custom-format (pg_dump -Fc) and plain SQL dumps are accepted.",
+        "fileHintNoLimit": "Custom-format (pg_dump -Fc) and plain SQL dumps are accepted.",
+        "fileChosen": "Selected file: {name} ({size})",
+        "uploading": "Uploading the file",
+        "uploadProgress": "Uploading: {percent}%",
+        "errors": {
+          "required": "This field is required.",
+          "host": "Enter a valid server name or IP address.",
+          "port": "Enter a port number between 1 and 65535.",
+          "name": "Enter a name of at most 63 characters without spaces or quote characters.",
+          "caPem": "The root certificate must be in PEM format (it starts with -----BEGIN CERTIFICATE-----).",
+          "fileRequired": "Select a pg_dump file.",
+          "fileEmpty": "The selected file is empty.",
+          "fileTooLarge": "The file exceeds the maximum size ({max})."
+        },
+        "noFileYet": "No file uploaded yet",
+        "size": "Size",
+        "format": "Format",
+        "address": "Address",
+        "caStored": "Stored",
+        "caNone": "None",
+        "passwordStored": "Stored (not shown)",
+        "passwordMissing": "Not stored",
+        "edit": "Change the source",
+        "replaceFile": "Upload another file",
+        "save": "Save the source",
+        "uploadSubmit": "Upload the file",
+        "resnapshotNote": "If you change the source, you must take the snapshot and create the plan again.",
+        "optionsTitle": "Import options",
+        "optionsDescription": "The options are set when the session is created; to change them, close the session and start a new one.",
+        "checksTitle": "Connection test and snapshot",
+        "checksDescription": "The test connects to the source and checks the schema version, read-only access and record counts. The snapshot reads the data once and writes it to a cryptographically protected file; the following steps use only that file.",
+        "test": "Test the connection",
+        "snapshot": "Take a snapshot",
+        "resnapshot": "Take the snapshot again",
+        "busy": "A job is running; its result will appear here when it finishes.",
+        "testJob": "Connection test",
+        "snapshotJob": "Snapshot",
+        "continue": "Continue to the preflight check",
+        "testTitle": "Test the connection",
+        "testDescription": "The host agent connects to the source read-only and checks the schema and privileges. No data is copied.",
+        "snapshotTitle": "Take a snapshot",
+        "snapshotDescription": "The host agent reads the rdl-sis data once and writes it to a cryptographically protected snapshot. Depending on the size of the source database this may take a few minutes."
+      },
+      "options": {
+        "locale": "Institution language",
+        "locales": {
+          "tr": "Turkish",
+          "en": "English",
+          "az": "Azerbaijani"
+        },
+        "localeHint": "Monolingual texts in rdl-sis (e.g. titles) are stored in Ultra in this language.",
+        "passwordsLegend": "User passwords",
+        "passwords": {
+          "keep": "Carry over passwords that were set",
+          "invite": "Make every user an invitee"
+        },
+        "passwordsHint": {
+          "keep": "Users who set their own password sign in to Ultra with the same password; the others remain invited.",
+          "invite": "No password is carried over; every user sets a password in Ultra through an invitation link."
+        },
+        "passwordsNote": "Passwords are not carried over as plain text but as the bcrypt hashes of rdl-sis, and only when the user really set a password; placeholder hashes of unfinished invitations are not carried over. The 'invited' status sends no e-mail by itself: you send the invitations from the Users page after the import.",
+        "migrationDate": "Migration date",
+        "migrationDateHint": "Used for validity dates, such as the closing date of merged units. If left empty, the day of the import is used.",
+        "migrationDateDefault": "Day of the import",
+        "maintenance": "Maintenance mode during the import",
+        "maintenanceHint": "Recommended. The site shows the maintenance page throughout the import and no data can be entered; maintenance mode switches off by itself when the import finishes.",
+        "importSmtp": "Read the rdl-sis e-mail (SMTP) settings",
+        "importSmtpHint": "The SMTP settings are read together with the snapshot; you confirm separately whether they are applied to Ultra."
+      },
+      "check": {
+        "server": "Server",
+        "readOnly": "Read-only session",
+        "writeRejected": "Write attempt rejected",
+        "schema": "Schema version",
+        "schemaStatus": {
+          "supported": "Supported",
+          "older": "Older than supported",
+          "newer": "Newer than supported",
+          "unknown": "Could not be determined",
+          "not_rdlsis": "Not an rdl-sis database"
+        },
+        "schemaVersions": "Highest version: {max} · supported: {supported}",
+        "role": "Database role",
+        "superuser": "superuser",
+        "writePrivileges": "has write privileges",
+        "smtp": "SMTP settings",
+        "smtpFound": "Found: {host}:{port}",
+        "smtpNone": "Not found",
+        "snapshotSize": "Snapshot size",
+        "snapshotAt": "Snapshot time",
+        "fingerprint": "Fingerprint",
+        "sha256": "SHA-256",
+        "notReadOnly": "The source session is not read-only or the write attempt was not rejected. The tool does not write to the source; using a role with read-only privileges is nevertheless recommended.",
+        "warningsTitle": "Warnings",
+        "warnings": {
+          "role_has_write_privileges": "The database role in use has write privileges; a role with read-only privileges is recommended.",
+          "role_superuser": "The database role in use is a superuser; a role with read-only privileges is recommended.",
+          "write_not_rejected": "A test write attempt on the source was not rejected.",
+          "schema_newer": "The source schema is newer than the tool supports; some fields may not be imported.",
+          "schema_older": "The source schema is older than the tool supports; some fields may be missing.",
+          "schema_unknown": "The version of the source schema could not be determined."
+        },
+        "countsTitle": "Record counts in the source tables ({count} tables)",
+        "table": "Table",
+        "rows": "Rows"
+      },
+      "settings": {
+        "title": "Importing settings",
+        "description": "Applies the e-mail (SMTP) settings of rdl-sis and, optionally, the MAW connection to Ultra.",
+        "smtpAppliedAt": "SMTP settings applied",
+        "mawAppliedAt": "MAW settings applied",
+        "smtp": "Apply the SMTP settings from rdl-sis",
+        "smtpHint": "Server found in the snapshot: {host}. The password stays protected on the server and is never sent to the browser.",
+        "smtpMissing": "No SMTP setting was found in the snapshot, or reading it was not selected.",
+        "smtpFrom": "Sender address (optional)",
+        "smtpFromHint": "rdl-sis kept no separate sender address. If left empty, the rdl-sis user name is used when it is an e-mail address, otherwise the current sender address.",
+        "smtpFromInvalid": "Enter a valid e-mail address (e.g. Research Office <rdl@institution.edu>).",
+        "mawLegend": "MAW connection (optional)",
+        "mawHint": "rdl-sis does not store the MAW key; enter the address and API key here to connect Ultra to MAW.",
+        "mawUrl": "MAW address",
+        "mawKey": "MAW API key",
+        "mawKeyHint": "The key is sent only to the server and is never shown again.",
+        "mawInvalid": "For MAW, enter an address starting with https:// together with the API key.",
+        "nothing": "Select a setting to apply.",
+        "applied": "The settings were applied. Test the e-mail settings on the Configuration page before sending anything.",
+        "submit": "Apply the settings"
+      },
+      "preflight": {
+        "title": "Preflight check (Ultra)",
+        "description": "Whether the Ultra database is ready for the import: schema version, catalogue and existing records.",
+        "unavailable": "The preflight information could not be retrieved.",
+        "ok": "Ready for the import",
+        "notOk": "Not ready for the import",
+        "resumable": "An unfinished import can be resumed",
+        "resumableHint": "An earlier import stopped half-way; it can be resumed from where it stopped within the same session.",
+        "notEmptyTitle": "Ultra already contains data",
+        "notEmptyBody": "The import is designed for an empty Ultra installation. Existing records may cause conflicts and duplicate records; verify where this data comes from before you continue.",
+        "flywayVersion": "Database schema version",
+        "catalogue": "Catalogue installed",
+        "publishedForms": "Published forms",
+        "targetTitle": "Records already in Ultra",
+        "target": {
+          "people": "People",
+          "publications": "Publications",
+          "records": "CV records",
+          "units": "Units",
+          "accounts": "User accounts"
+        },
+        "warningsTitle": "Preflight warnings",
+        "warnings": {
+          "target_not_empty": "The Ultra database already contains records.",
+          "catalogue_missing": "The record type catalogue is not installed.",
+          "no_published_forms": "There are no published forms; CV records cannot be imported.",
+          "previous_run_failed": "An earlier import failed.",
+          "flyway_unknown": "The schema version of the Ultra database could not be determined."
+        },
+        "previousRuns": "Earlier runs",
+        "runId": "Run",
+        "command": "Command",
+        "status": "Status",
+        "startedAt": "Started",
+        "finishedAt": "Finished",
+        "continue": "Continue to the plan"
+      },
+      "plan": {
+        "title": "Import plan",
+        "description": "The plan rehearses the whole import without writing to Ultra and reports what will be imported and how, what cannot be imported, and the differences in counts.",
+        "stale": "The plan is out of date because the code mappings or the source changed. Create the plan again before approval.",
+        "run": "Create the plan",
+        "rerun": "Create the plan again",
+        "cannotPlan": "A successful snapshot is required for the plan.",
+        "job": "Plan",
+        "download": "Download the plan report (zip)",
+        "blockingTitle": "Conditions blocking the import",
+        "diffTitle": "Differences in counts",
+        "diffDescription": "Count differences between rdl-sis and Ultra; every difference must be explained by a reason code.",
+        "issuesTitle": "Import findings",
+        "issuesDescription": "Findings by severity and the most frequent codes.",
+        "countsTitle": "Counts by phase",
+        "continue": "Continue to approval",
+        "runTitle": "Create the import plan",
+        "runDescription": "The plan writes nothing to Ultra. Depending on the size of the source it may take a few minutes."
+      },
+      "diff": {
+        "unexplainedLabel": "unexplained differences",
+        "unexplainedZero": "Every difference is explained by a reason code; this condition for the import is met.",
+        "unexplainedSome": "The import cannot be submitted for approval while unexplained differences remain. Review their causes in the plan report.",
+        "summary": "{differing} of {total} metrics differ.",
+        "noDifferences": "The rdl-sis and Ultra counts agree on every metric.",
+        "caption": "Metrics with a difference",
+        "metric": "Metric",
+        "rdl": "rdl-sis",
+        "ultra": "Ultra",
+        "reasons": "Reasons",
+        "unexplained": "Unexplained"
+      },
+      "issues": {
+        "total": "{count} findings in total",
+        "bySeverity": "Findings by severity",
+        "topCodes": "Most frequent codes",
+        "severity": "Severity",
+        "entity": "Entity",
+        "code": "Code",
+        "count": "Count"
+      },
+      "codeMap": {
+        "title": "Code mappings",
+        "description": "Some values in rdl-sis have no counterpart in the Ultra reference lists. Choose a counterpart for each value or leave it unmapped (the value is not imported and is reported as a finding).",
+        "undecided": "{count, plural, one {No decision has been made for # value.} other {No decision has been made for # values.}}",
+        "allDecided": "A decision has been made for every value.",
+        "domain": "List",
+        "value": "rdl-sis value",
+        "occurrences": "Occurrences",
+        "decision": "Ultra counterpart",
+        "decisionFor": "Counterpart of {value} in the {domain} list",
+        "skip": "Leave unmapped",
+        "choose": "Choose",
+        "loadingOptions": "Loading options…",
+        "optionsFailed": "The reference list could not be loaded.",
+        "staleNote": "Saving the mappings makes the plan out of date; you must create the plan again before approval.",
+        "save": "Save the mappings",
+        "reset": "Discard changes"
+      },
+      "blockers": {
+        "no_snapshot": "There is no successful snapshot yet.",
+        "snapshot_failed": "The last snapshot failed.",
+        "plan_missing": "No plan has been created yet.",
+        "plan_stale": "The plan is out of date and must be created again.",
+        "plan_failed": "The last plan failed.",
+        "unexplained_differences": "The plan contains unexplained count differences.",
+        "unresolved_code_gaps": "Some code mappings are still undecided.",
+        "preflight_failed": "The Ultra preflight check found a condition that prevents the import.",
+        "approval_open": "An approval request is already open for this session.",
+        "migrate_running": "The import is already running.",
+        "session_closed": "The session is closed or the migration has been rolled back; a new migration requires a new session."
+      },
+      "approve": {
+        "title": "Import request",
+        "description": "Once the request is approved, the host agent first takes a backup of Ultra and then writes the data of the snapshot to Ultra.",
+        "noBlockers": "Nothing blocks the import.",
+        "blockersTitle": "The import request cannot be created",
+        "lastApproval": "Last approval request",
+        "viewRequest": "View the request",
+        "approvalState": "Status",
+        "requestedBy": "Requested by",
+        "approvedBy": "Approved by",
+        "expiresAt": "Approval deadline",
+        "waitingBody": "The other administrators have been notified. The import starts by itself once the request is approved.",
+        "whatHappensTitle": "What happens after approval?",
+        "fourEyes": "An administrator other than the requester must approve the request within 24 hours (four-eyes approval).",
+        "fourEyesOff": "Four-eyes approval has been switched off by institutional policy: the request is processed with a single approval and recorded in the audit log as 'single approval'.",
+        "backupFirst": "An automatic backup of Ultra is taken immediately before the import; a rollback restores this backup.",
+        "maintenanceOn": "The site stays in maintenance mode during the import; maintenance mode switches off when the import finishes.",
+        "maintenanceOff": "Maintenance mode is not switched on; users can keep using the system during the import.",
+        "passwordsKeep": "Users who set a password can sign in with the same password; the others remain invited.",
+        "passwordsInvite": "Every user is set to invited; invitation e-mails are not sent automatically.",
+        "rollbackNote": "If the import stops half-way, it can be resumed from where it stopped under the same approval.",
+        "mfaNote": "Both the requesting and the approving administrator need a session opened with two-factor authentication.",
+        "confirmHint": "You may type the Turkish (İÇE AKTAR), English (IMPORT) or Azerbaijani (İDXAL ET) phrase followed by the institution's short name; letter case does not matter.",
+        "confirmRequired": "Type the confirmation phrase.",
+        "submit": "Create the import request",
+        "submitDirect": "Start the import",
+        "cannotApprove": "The request cannot be created until the issues above are resolved."
+      },
+      "migrate": {
+        "title": "Import",
+        "description": "The steps and the live log are the same as the record in the job centre; you can safely leave this page.",
+        "notStarted": "The import has not started yet. You can follow it here once the approval request is approved.",
+        "running": "The import is running. Progress is updated every few seconds.",
+        "job": "Import job",
+        "attempts": "Attempts",
+        "maintenance": "Maintenance mode",
+        "backup": "Pre-import backup",
+        "maintenanceStillOn": "Maintenance mode could not be switched off after the import.",
+        "maintenanceLink": "Go to maintenance mode",
+        "failedTitle": "The import could not be completed",
+        "failedBody": "Review the error and the log. Once the problem is resolved, you can resume the import from where it stopped under the same approval, or return to the pre-import backup from the Report step.",
+        "resume": "Resume from where it stopped",
+        "resumeTitle": "Resume the import",
+        "resumeDescription": "The import continues from the last completed phase. The pre-import backup is reused; no new approval is needed.",
+        "doneTitle": "The import is complete",
+        "doneBody": "Review the results, the findings and the state of the accounts in the Report step.",
+        "toReport": "Go to the report"
+      },
+      "report": {
+        "title": "Import report",
+        "description": "Imported records, findings, redirects and the state of the accounts.",
+        "notMigrated": "No import has been carried out in this session yet.",
+        "migrated": "Import complete",
+        "notComplete": "Import not complete",
+        "rolledBack": "Rolled back",
+        "download": "Download the final report (zip)",
+        "accountsTitle": "User accounts",
+        "accountsDescription": "State of the imported accounts. Invitations are not sent automatically.",
+        "accountsActive": "Active",
+        "accountsPasswordsKept": "Password carried over",
+        "accountsInvited": "Invited",
+        "accountsDisabled": "Disabled",
+        "invitedNote": "Invited users cannot sign in until they receive an invitation e-mail. After testing the e-mail settings, send the invitations from the Users page.",
+        "openUsers": "Go to the Users page",
+        "openMail": "Go to the e-mail settings",
+        "redirectsTitle": "Redirects",
+        "redirectsDescription": "The old rdl-sis addresses are redirected to their counterparts in Ultra.",
+        "redirectsCount": "{count, plural, one {# redirect was created.} other {# redirects were created.}}",
+        "redirectsTo": "redirected to:",
+        "redirectsOpen": "View the redirects",
+        "baselineTitle": "MAW baseline",
+        "baselineDescription": "The baseline prepared so that MAW synchronisation does not treat the first fetch for imported people as a full fetch.",
+        "baselineSeeded": "People with a baseline",
+        "baselinePeople": "Imported people",
+        "diffTitle": "Differences in counts",
+        "countsTitle": "Findings and counts",
+        "issuesTitle": "List of findings",
+        "issuesDescription": "Every finding recorded during the import; a link is given when the record was created in Ultra.",
+        "allSeverities": "All",
+        "filter": "Filter",
+        "issuesEmpty": "No findings match the selected criteria.",
+        "colDetail": "Detail",
+        "colRecord": "Ultra record",
+        "openRecord": "Open the record",
+        "pagination": "Pages of findings",
+        "pageInfo": "Page {page} of {pages} · {total} findings in total",
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "rollback": {
+        "title": "Rollback",
+        "description": "Restores Ultra to the backup taken immediately before the import. This is a restore request and is subject to four-eyes approval.",
+        "backup": "Pre-import backup",
+        "point": "Restore point (end of the backup)",
+        "requestTitle": "Restore request",
+        "viewJob": "View the job",
+        "expires": "Approval deadline: {time}",
+        "done": "Ultra was restored to its state before the import.",
+        "unavailable": "There is no pre-import backup that can be restored for this session.",
+        "consequencesTitle": "Before the rollback",
+        "consequenceData": "All imported data and every change made in Ultra after the import will be lost.",
+        "consequenceAfter": "The site stays in maintenance mode during the restore; maintenance mode switches off by itself when it finishes.",
+        "submit": "Create the restore request"
+      },
+      "close": {
+        "button": "Close the session",
+        "title": "Close the import session",
+        "description": "Once the session is closed, a new import session can be started.",
+        "confirm": "Close the session",
+        "consequenceCleanup": "The snapshot and the working files on the server are deleted.",
+        "consequenceSecrets": "The source database password and the snapshot key are deleted.",
+        "consequenceKeep": "Data imported into Ultra and the reports are kept; the audit log does not change.",
+        "consequenceNoData": "If no data has been imported into Ultra yet, no record changes."
+      }
     }
   }
 }

@@ -1,17 +1,19 @@
 # RDL Ultra — signed releases (K29, O5)
 
-Releases are built only in CI, signed with cosign, and described by one **signed release manifest**. `install.sh` (and
-later the agent's update flow) starts nothing until the manifest signature, every image signature and every digest
-are verified. There is no source code, git or token on a server.
+Releases are built only in CI, signed with cosign, and described by one **signed release manifest**. `install.sh` and
+the host agent's update flow (`update.check` / `update.run`, O5) start nothing until the manifest signature and every
+digest are verified (install.sh additionally checks every image signature). There is no source code, git or token on a server.
 
 ```
 tag vX.Y.Z ──► CI gate (ci.yml: api, web, agent, shellcheck + installer tests, actionlint)
-           ──► build api/web/agent/backup × amd64/arm64, push by digest, SBOM + SLSA provenance   (build-image.sh)
+           ──► build api/web/agent/backup/migrate × amd64/arm64, push by digest, SBOM + SLSA provenance   (build-image.sh)
            ──► multi-arch index per image, tags X.Y.Z and X.Y                                     (merge-image.sh)
            ──► cosign signature on every index digest (release key; optional keyless 2nd)        (sign-image.sh)
            ──► install.sh with the public key embedded                                            (embed-pubkey.sh)
            ──► release.json (rdlultra.release/v1) + release.json.sigstore.json   (make-manifest.sh, sign-manifest.sh)
            ──► verify exactly like install.sh                                                     (verify-release.sh)
+           ──► verify exactly like the host agent: the agent image just built reports the release
+               version and accepts the signed manifest   (`ultra-agent release verify`, release.yml)
            ──► offline bundle per arch, verified with docker load + image ids                     (make-offline-bundle.sh)
            ──► GitHub Release: manifest + signature, install.sh(.sha256), cosign.pub, bundles, SBOM/provenance,
                release-site tarball, SHA256SUMS + SHA256SUMS.sigstore.json
@@ -50,13 +52,13 @@ every job has its own minimal `permissions:` (the workflow default is none), sig
   "releasedAt": "2026-12-04T10:00:00Z",
   "source": {"repository": "owner/repo", "commit": "<sha>", "tag": "v1.4.0", "workflowRun": "<url>"},
   "platforms": ["linux/amd64", "linux/arm64"],
-  "images": {                                    // api, web, agent, backup — cosign-verified by install.sh
+  "images": {                                    // api, web, agent, backup, migrate — cosign-verified by install.sh
     "api": {
       "ref": "ghcr.io/owner/rdlultra-api",       // install.sh --registry M rewrites to M/<last path segment>
       "digest": "sha256:…",                      // multi-arch index digest = what is signed and pulled
       "tag": "ghcr.io/owner/rdlultra-api:1.4.0", // name inside the offline bundle
       "platforms": {"amd64": {"manifestDigest": "sha256:…", "configDigest": "sha256:…"}, "arm64": {…}}
-    }, "web": {…}, "agent": {…}, "backup": {…}
+    }, "web": {…}, "agent": {…}, "backup": {…}, "migrate": {…}
   },
   "thirdParty": {                                // postgres, valkey, seaweedfs, caddy, socketProxy — pinned by digest
     "postgres": {"ref": "postgres", "sourceTag": "17-alpine", "digest": "sha256:…",
@@ -80,6 +82,35 @@ Offline image ids: after `docker load`, install.sh accepts an image only if its 
 `platforms.<arch>.configDigest` (classic image store) or `platforms.<arch>.manifestDigest` / `digest` (containerd image
 store) — all content addresses from the signed manifest. The offline bundle must therefore be built on a containerd
 image store (`make-offline-bundle.sh` refuses otherwise) so `docker save` keeps the registry's original manifests.
+
+## Updates by the host agent (O5)
+
+An installed system updates itself from the same artefacts (agent-protocol.md §5.4):
+
+- **What the agent reads.** `ULTRA_RELEASES_URL/channels/<channel>.json` (+ `.sigstore.json`) once a day (the API's
+  scheduler asks; the panel can ask now) and `releases/<version>.json` for a chosen version; or an offline bundle
+  (`make-offline-bundle.sh` output) copied to `/opt/rdlultra/updates/`. No other file of the site is used.
+- **What it verifies.** The manifest signature with `/opt/rdlultra/config/cosign.pub` (written by install.sh from the
+  key embedded in it); a `hashedrekord` transparency-log entry of the same signature when the manifest says
+  `transparencyLog: true`; `publicKeySha256` against the installed key; the schema. Images are then pulled **by the
+  signed digest** and the pulled image must carry it (`digest_mismatch` otherwise); offline images are `docker load`ed
+  and their ids compared with the signed per-platform digests, exactly like install.sh. The agent does not run
+  `cosign verify` on images: the signed manifest pins every digest, which is the same guarantee with no extra binary
+  in the agent image (K32).
+- **What it needs from CI.** `version`, `channel`, `minFromVersion` (N-1 window and eligibility), `platforms`,
+  `images.*` and `thirdParty.*` (`ref`, `digest`, per-platform `manifestDigest`/`configDigest`, `tag` for offline
+  bundles), `changelog` and `migrationNotes` in tr/en/az (shown in the panel in the reader's language),
+  `signing`. The **agent image must be built with `VERSION=<release version>`** (`build-image.sh` does): `update.run`
+  rehearses the new agent and refuses it when `ultra-agent version` differs from the manifest. The agent image also
+  carries the release's deployment templates (`/usr/share/rdlultra/templates`, exported with
+  `ultra-agent templates export`), which the update installs into `/opt/rdlultra/config/`.
+- **Release CI check.** After signing, release.yml runs the agent image it just built with
+  `ultra-agent release verify release.json release.json.sigstore.json cosign.pub` (network none) and compares
+  `ultra-agent version` with the release version, so a manifest the agent would refuse cannot be published.
+- **Migration notes.** `CHANGELOG/<version>.migration.{tr,en,az}.md` (all three or none) are shown before an update
+  as a warning; use them for anything an administrator must know (long migrations, changed behaviour).
+- **Break-glass.** `infra/upgrade/upgrade.sh` (installed as `/opt/rdlultra/config/upgrade/upgrade.sh`) stays the
+  manual path when the panel or the agent cannot be used (K33).
 
 ## Keys
 
@@ -160,7 +191,7 @@ only the new key.
 
 ## Registry
 
-Default `ghcr.io/<owner>/rdlultra-{api,web,agent,backup}` (`RELEASE_IMAGE_PREFIX` changes it; another registry
+Default `ghcr.io/<owner>/rdlultra-{api,web,agent,backup,migrate}` (`RELEASE_IMAGE_PREFIX` changes it; another registry
 needs `REGISTRY_USERNAME`/`REGISTRY_PASSWORD`). GHCR packages are created private on first push: make them public,
 or give institutions pull credentials (`docker login` on the server before install.sh).
 
@@ -213,8 +244,8 @@ infra/release/local-dry-run.sh --bundle          # Git Bash on Windows works too
 ```
 
 Builds only `agent` and `backup` (amd64 + arm64 via QEMU), pushes them to a throw-away `registry:2` on
-`127.0.0.1:15123`, signs with a throw-away key without transparency log, writes and signs a manifest (api, web and
-third-party entries are registry-side copies of those two images), runs `verify-release.sh` plus negative checks
+`127.0.0.1:15123`, signs with a throw-away key without transparency log, writes and signs a manifest (api, web, migrate
+and third-party entries are registry-side copies of those two images), runs `verify-release.sh` plus negative checks
 (tampered manifest, wrong key, unsigned image, installer/key mismatch, tlog required but absent), runs install.sh's
 own `resolve_release` against the manifest and — with `--bundle` — builds an amd64 bundle (without the cosign binary),
 `docker load`s it and runs install.sh's offline `pull_images` check. Everything is removed afterwards (`--keep` to

@@ -95,6 +95,10 @@ class InstitutionSettings extends BaseEntity {
         }
     }
 
+    void setPublicBaseUrl(String url) {
+        this.publicBaseUrl = url;
+    }
+
     void setLogoObjectKey(String key) {
         this.logoObjectKey = key;
     }

@@ -114,19 +114,27 @@ services:
       DB_USER: rdlultra
       REDIS_HOST: valkey
       REDIS_PORT: 6379
-      # Seeds only (§3: SMTP/MAW move to the database, edited in the panel)
-      SMTP_HOST: ${SMTP_HOST:-localhost}
+      # First-boot seeds only (kurulum-yonetimi §3): read once when the application settings do not exist yet, then
+      # the database wins (Sistem → Yapılandırma / setup wizard). Empty = not configured (mail stays queued).
+      SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-}
       MAIL_FROM: ${MAIL_FROM:-RDL Ultra <no-reply@localhost>}
+      MAW_BASE_URL: ${MAW_BASE_URL:-}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL}
       COOKIE_SECURE: "true"
       BACKUP_DIR_MOUNT: /backups
       # Host agent (docs/spec/agent-protocol.md); the HMAC key is the config-tree file ULTRA_AGENT_HMAC_KEY
       ULTRA_AGENT_URL: http://ultra-agent:7701
       ULTRA_AGENT_KEY_FILE: /run/secrets/ultra/ULTRA_AGENT_HMAC_KEY
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-35}
+      # KVKK erasure ledger (O4): outside the database and outside the backup set, so that erasures made after a
+      # backup are applied again after restoring it
+      APP_ERASURE_LEDGER_DIR: /var/lib/rdlultra/erasure-ledger
     volumes:
       - ${ULTRA_HOME:-/opt/rdlultra}/backups:/backups:ro
       - ${ULTRA_HOME:-/opt/rdlultra}/secrets/runtime/api:/run/secrets/ultra:ro
+      - erasureledger:/var/lib/rdlultra/erasure-ledger
     networks: [frontend, backend, ops]
 
   web:
@@ -159,9 +167,10 @@ services:
     depends_on: [web, api]
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS (domain or https://<ip>)}
-      TLS_ARG: ${TLS_ARG:?set TLS_ARG (ACME e-mail or internal)}
-      # certificate for clients without SNI (always the case for https://<ip>): the domain or the server IP
+      # Only read by a pre-O3 static Caddyfile: since O3 the agent renders config/caddy/Caddyfile from the settings
+      # (agent-protocol §5.5) and keeps these keys of ultra.env in step for a rollback to such a release.
+      SITE_ADDRESS: ${SITE_ADDRESS:-}
+      TLS_ARG: ${TLS_ARG:-}
       DEFAULT_SNI: ${DEFAULT_SNI:-}
     volumes:
       # directory mount: the agent replaces files inside atomically (maintenance flag, rendered Caddyfile in O3)
@@ -233,15 +242,37 @@ services:
       ULTRA_S3_VOLUME: ${ULTRA_PROJECT:-rdlultra}_s3data
       ULTRA_BACKUP_IMAGE: ${BACKUP_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/backup:${ULTRA_VERSION:?set ULTRA_VERSION}}
       ULTRA_BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-35}
+      # O9: rdl-sis migration tool, run only in one-off import job containers (Sistem → İçe aktarma)
+      ULTRA_MIGRATE_IMAGE: ${MIGRATE_IMAGE:-${REGISTRY:-ghcr.io/rdlultra}/migrate:${ULTRA_VERSION:?set ULTRA_VERSION}}
       ULTRA_VERSION: ${ULTRA_VERSION:?set ULTRA_VERSION}
       ULTRA_CHANNEL: ${ULTRA_CHANNEL:-stable}
       ULTRA_DOMAIN: ${DOMAIN:-}
       ULTRA_LOCK_STALE_AFTER: ${ULTRA_LOCK_STALE_AFTER:-120m}
+      # backup.restore deadline for WAL replay; network of offsite-copy job containers (needs internet egress)
+      ULTRA_RESTORE_TIMEOUT: ${ULTRA_RESTORE_TIMEOUT:-60m}
+      ULTRA_EGRESS_NETWORK: ${ULTRA_EGRESS_NETWORK:-bridge}
+      # updates (O5): signed release manifests from the release site (fetched by a one-off container on the egress
+      # network) or offline bundles in ${ULTRA_HOME}/updates; verified with config/cosign.pub (K29)
+      ULTRA_RELEASES_URL: ${ULTRA_RELEASES_URL:-https://get.rdlultra.net}
+      ULTRA_RELEASES_ALLOW_HTTP: ${ULTRA_RELEASES_ALLOW_HTTP:-false}
+      ULTRA_REHEARSAL_NETWORK: ${ULTRA_PROJECT:-rdlultra}_rehearsal
+      ULTRA_FRONTEND_NETWORK: ${ULTRA_PROJECT:-rdlultra}_frontend
+      ULTRA_PROXY_NETWORK: ${ULTRA_PROJECT:-rdlultra}_dockerproxy
+      ULTRA_HANDOVER_TIMEOUT: ${ULTRA_HANDOVER_TIMEOUT:-180s}
+      # config.apply (O3): site probe through Caddy, certificate issuance included
+      ULTRA_CONFIG_SITE_TIMEOUT: ${ULTRA_CONFIG_SITE_TIMEOUT:-180s}
+      # fleet heartbeat (O8, K28): sent daily by a one-off container on the egress network (outbound proxy of the
+      # settings) only when the settings say so (Sistem → Filo bildirimi); the endpoint is the vendor's fleet board
+      ULTRA_HEARTBEAT_URL: ${ULTRA_HEARTBEAT_URL:-https://fleet.rdlultra.net/v1/heartbeat}
+      ULTRA_HEARTBEAT_ALLOW_HTTP: ${ULTRA_HEARTBEAT_ALLOW_HTTP:-false}
+      ULTRA_HEARTBEAT_INTERVAL: ${ULTRA_HEARTBEAT_INTERVAL:-24h}
     volumes:
       # same path inside and outside: one-off job containers get host paths from the agent
       - ${ULTRA_HOME:-/opt/rdlultra}:${ULTRA_HOME:-/opt/rdlultra}
       - caddydata:/caddy-data:ro
-    networks: [ops, dockerproxy]
+    # rehearsal: listed only so that compose creates the network; the update's throw-away migration rehearsal
+    # (database copy + new API) runs there, without any route to the live database
+    networks: [ops, dockerproxy, rehearsal]
 
 networks:
   frontend: *managed
@@ -254,6 +285,9 @@ networks:
   dockerproxy:
     internal: true
     labels: { net.rdlultra.managed: "true" }
+  rehearsal:
+    internal: true
+    labels: { net.rdlultra.managed: "true" }
 
 volumes:
   pgdata: *managed
@@ -261,3 +295,4 @@ volumes:
   s3data: *managed
   caddydata: *managed
   caddyconfig: *managed
+  erasureledger: *managed

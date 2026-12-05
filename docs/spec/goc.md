@@ -12,6 +12,8 @@
 | `plan` | Tüm göçü hedefte tek transaction'da çalıştırır, sonunda **geri alır** | `migrate` ile aynı kod ve aynı DB kısıtları; hiçbir şey kalıcı değildir. Rapor yazılır. |
 | `migrate` | Göç | İdempotent (checksum), devam ettirilebilir (500 yazmada bir commit), Ultra'da sonradan düzenlenmiş satırı ezmez. |
 | `report` | Fark açıklama raporunu mevcut hedef durumundan yeniden üretir | Her fark gerekçelere bölünür; `UNEXPLAINED` satırı araç hatasıdır. |
+| `check-source` (O9, panel) | Kaynak bağlantı testi: salt-okunurluk, yazma reddi (SQLSTATE 25006), rol yetkileri, rdl-sis şema sürümü (V1–V20), sayımlar, isteğe bağlı SMTP ayarları | Hiçbir şey yazmaz; parola yalnız stdin'den gelir, sonuç `result.json`'dadır. |
+| `snapshot` (O9, panel) | rdl-sis'i tek REPEATABLE READ okumada şifreli anlık görüntüye (`snapshot.bin`) yazar; bağlantıdan ya da yüklenen pg_dump'tan (`--from-dump`) | Plan ve göç yalnız bu dosyayı okur; plan(snapshot) = plan(canlı) testle kanıtlı. |
 
 Kaynak bağlantısı: JDBC `readOnly` + `readOnlyMode=always` + `SET default_transaction_read_only = on`; kullanılmadan önce `transaction_read_only = on` doğrulanır (test: yazma denemesi PostgreSQL'de reddedilir). Tek bir REPEATABLE READ snapshot'ında okunur.
 
@@ -92,7 +94,7 @@ Davet e-postası araç tarafından **gönderilmez**; `INVITED` kullanıcılar i�
 
 | Kaynak | Ultra | Kural |
 |---|---|---|
-| `staff_title` (İng.), yoksa `title` | `affiliation.staff_position` | Professor/Prof. Dr.→`core:professor`, Associate/Doç. Dr.→`core:associate_professor`, Assistant/Dr. Öğr. Üyesi→`tr:assistant_professor`, Lecturer/Öğr. Gör.→`core:lecturer`, Okutman/Instructor→`core:lecturer` (WARNING `APPROXIMATE_STAFF_POSITION`), Arş. Gör.→`core:research_assistant`, **Uzman/Specialist → kod yok** (UNMAPPABLE; `--mapping` ile `inst:` kodu verilebilir) |
+| `staff_title` (İng.), yoksa `title` | `affiliation.staff_position` | Professor/Prof. Dr.→`core:professor`, Associate/Doç. Dr.→`core:associate_professor`, Assistant/Dr. Öğr. Üyesi→`tr:assistant_professor`, Lecturer/Öğr. Gör.→`core:lecturer`, Okutman/Instructor→`core:lecturer` (WARNING `APPROXIMATE_STAFF_POSITION`), Arş. Gör.→`core:research_assistant`, **Uzman/Specialist → crosswalk'ta kod yok** (UNMAPPABLE `STAFF_POSITION_NO_ULTRA_CODE`; kod eşleme açığı olarak raporlanır — panelde §9 kod eşlemesiyle V13 `tr:specialist` ya da bir `inst:` kodu seçilir, CLI'de `--mapping`/`--code-map`) |
 | `users.unit_id`, yoksa profil `faculty/department/division` | `affiliation.unit_id` | Ad eşleşmesi yalnız tek ve belirsizliksizse (üst birim zinciriyle daraltılır); WARNING `UNIT_MATCHED_BY_NAME`. Eşleşmeyen → UNMAPPABLE `UNIT_UNRESOLVED` (PLAN: admin onayına). |
 | — | `affiliation.start_date` | **rdl-sis başlangıç tarihi tutmuyordu**: profil `created_at` (kayıt tarihi) kullanılır, INFO `AFFILIATION_START_IS_RECORD_DATE` (şema talebi Ş2). |
 | `title` = Prof. Dr. / Doç. Dr. | `academic_title_award` | **Yazılamaz:** `conferred_on NOT NULL`, rdl-sis tarih tutmadı → UNMAPPABLE `TITLE_CONFERRED_DATE_UNKNOWN` (şema talebi Ş1). |
@@ -251,7 +253,7 @@ Araç bunlar olmadan çalışır; talepler kabul edilirse ilgili UNMAPPABLE sat�
 | Ş5 | Dil yeterliği tablosu | **Tablo var** (V13 `language_skill`); araç henüz yazmıyor: `languages` kategorisi göç edemiyor. |
 | Ş6 | `rejected_match.title_key` (veya OpenAlex id) | Yalnız başlıkla tutulan retler uygulanamıyor. |
 | Ş7 | `degree.institution_name` NULL olabilsin | Unvandan bilinen doktora, kurumu yoksa yazılamıyor. |
-| Ş8 | `affiliation.staff_position` NULL olabilsin veya `tr:specialist` (Uzman) / `tr:instructor` (Okutman) kodları | Uzman kadrolu kişilerin birim üyeliği göç edemiyor; okutman öğretim görevlisine yaklaştırılıyor. |
+| Ş8 | `affiliation.staff_position` NULL olabilsin veya `tr:specialist` (Uzman) / `tr:instructor` (Okutman) kodları | **`tr:specialist` V13'te var**, ama crosswalk Uzman'ı hâlâ koda bağlamıyor: panelde (§9) kod eşleme açığı olarak çıkar ve yöneticinin kararıyla (`tr:specialist`) birim üyeliği yazılır. Okutman öğretim görevlisine yaklaştırılıyor. |
 | Ş9 | `publication_identifier` için kurala bağlı ikinci DOI desteği veya açık "diğer DOI" alanı | Bir grupta iki farklı DOI olduğunda biri raporlanıp bırakılıyor. |
 
 ## 8. Bilinen boşluklar ve açık sorular
@@ -266,3 +268,25 @@ Araç bunlar olmadan çalışır; talepler kabul edilirse ilgili UNMAPPABLE sat�
 - **A3:** `pending_users` kişileri MAW'a `rdl:<yeni uuid>` ile kaydedilecek; rdl-sis'te MAW kaydı olmadığı doğrulandı (kod), ama canlı MAW'da elle açılmış kayıt varsa çakışabilir — ilk senkron öncesi `GET /ext/researchers?external_ref=` ile kontrol önerilir.
 - **A4:** `okutman → core:lecturer` yaklaştırması kurumca onaylanmalı (Ş8).
 - Göç sonrası Ultra'da: analitik projeksiyonların tam yeniden hesabı, arama indeksinin yenilenmesi, `INVITED` kullanıcılara toplu davet.
+
+## 9. Panelden göç (O9 · Sistem → İçe aktarma)
+
+Araç, kurulu bir RDL Ultra'da sunucuya bağlanmadan panelden çalıştırılır ([kurulum-yonetimi.md](kurulum-yonetimi.md) §11 O9, [agent-protocol.md](agent-protocol.md) `import.*`). Yetki `platform.ops.manage` (MFA doğrulanmış oturum); her adım denetim kaydına `ops.import.*` olarak yazılır. Aynı anda yalnız bir açık oturum olabilir.
+
+**Akış:** kaynak → test → anlık görüntü → plan (+ kod eşleme) → dört göz onayı → göç → rapor → (gerekirse) geri alma → oturumu kapatma.
+
+| Adım | Ne olur | Güvence |
+|---|---|---|
+| Kaynak | PostgreSQL bağlantısı (sunucu, port, veritabanı, kullanıcı, parola, TLS `disable/prefer/require/verify-full` + isteğe bağlı CA) **ya da** yüklenen pg_dump (custom/tar/plain; parçalı akış, SHA-256 tamamlanırken doğrulanır). Seçenekler: dil, parola politikası (`keep` = G2, `invite`), bakım modu, SMTP içe aktarımı. | Parola ve oturum anahtarı (32 bayt, oturuma özgü) KEK ile `ops-import-source` amacıyla mühürlenip `ops_import_session.secret_sealed`'a yazılır (O6 KEK yeniden mühürleme listesinde). ops_job parametrelerine, denetim kaydına, yanıtlara ve günlüklere girmez; ajana yalnız imzalı gönderimin `secrets` alanında gider. |
+| Test | `import.source` (mode `test`): `check-source`. Salt-okunurluk, yazma denemesinin reddi, süper kullanıcı/yazma yetkisi uyarıları, şema sürümü (`supported` / `older` / `newer` / `not_rdlsis`), SMTP ayarlarının varlığı. | Kaynak kapsayıcısı yalnız dışa çıkış ağına (yüklemede ağsız) bağlanır, Ultra veritabanını görmez. SMTP parolası oturum anahtarıyla mühürlü döner (`passwordSealed`) ve yanıtlardan çıkarılır. |
+| Anlık görüntü | `import.source` (mode `snapshot`): kaynağı bir kez okur, `/opt/rdlultra/import/<oturum>/snapshot.bin`'e yazar (1 MiB parçalı AES-256-GCM, sıkıştırılmış JSON, tipli değerler). | Başarılı anlık görüntüden sonra zamanlayıcı rdl-sis parolasını siler (`ops.import.source_password_wiped`). Bundan sonraki adımlar kaynağa hiç bağlanmaz. |
+| Ayarlar | rdl-sis SMTP ayarları ve (rdl-sis MAW'ı yalnız ortam değişkeninde tuttuğu için) yöneticinin yazdığı MAW adresi/anahtarı uygulama ayarlarına `import` kaynağıyla yazılır. | Sürümlü, gizli değer içermeyen denetim kaydı. |
+| Plan | `import.plan`: anlık görüntüden tam göç, tek transaction, sonunda geri alınır (G8). Varlık başına sayımlar, önem derecesine göre sorunlar, kod eşleme açıkları, fark raporu. | Göç kapsayıcısı yalnız iç ağa bağlanır ve yalnız anlık görüntüyü okur. |
+| Kod eşleme | Crosswalk'ta ya da etiketlerde karşılığı olmayan seçim değerleri (`REF_VALUE_UNMATCHED:<liste>`, `STAFF_POSITION_NO_ULTRA_CODE`) panelde etkin `ref_item` kodlarından birine bağlanır ya da bilinçli olarak atlanır. Kararlar `ops_import_code_map`'te tutulur, her araç çalışmasına `codeMap` olarak gider; göçte `migrate_rdlsis.code_map`'e (`decided`) yazılır. | Karar değişince plan bayatlar; onay için yeniden plan gerekir. Açık onay varken kod eşleme değiştirilemez (409). |
+| Onay | `POST /admin/ops/approvals {type: import.migrate, params: {session}}`: MFA, yazılı onay (`İÇE AKTAR` / `IMPORT` / `İDXAL ET` + kurum kısa adı), ikinci bir yöneticinin onayı (K30). Engeller: anlık görüntü/plan yok veya başarısız, plan bayat, ön denetim engeli, `UNEXPLAINED > 0`, kararsız kod açığı, açık onay, süren göç, kapalı oturum. | Onaylanan şey oturumun anlık görüntüsü + seçenekleri + kod eşlemesidir; ops_job yalnız `{session}` kaydeder, ajan parametreleri gönderim anında oturumdan üretilir. |
+| Göç | `import.migrate` (ajan adımları): göç öncesi yedek (O4 `backup.run` ile aynı yol) → bakım modu açık → araç fazları (`preflight`, `units`, `people`, `publications`, `records`, `rejections`, `baseline`, `redirects`, `report`) → bakım modu kapalı. | Ajan yeniden başlarsa iş `interrupted` olur; zamanlayıcı aynı onayla `resumeOf` devamını gönderir (en çok 3 kez); elle devam da var (MFA). Araç idempotent olduğu için (§4) devam güvenlidir; Ultra'da düzenlenmiş satırlar ezilmez. |
+| Rapor | Sayımlar, sorun listesi (Ultra kaydına bağlantılarla: kişi, birim, yayın, kayıt + sahibi), fark raporu (CSV indirme), eski URL yönlendirmeleri (`LEGACY_RDLSIS`), MAW taban çizgisi, hesaplar (davetli / etkin / devre dışı / parolası taşınan; G2). | `issues.csv` kişisel veri içerir; yalnız `platform.ops.manage`. |
+| Geri alma | "Bu göçü geri al": göç öncesi yedekle `backup.restore` (dört göz, O4), hedef zaman = yedeğin bitişi (`targetTime`; verilmezse WAL sonuna kadar oynatılır ve göç geri gelir). Geri yüklemeden sonra oturum `ROLLED_BACK` olur. | Geri alınan oturum yeniden göç edemez; yeni oturum gerekir. |
+| Kapatma | Oturum kapanınca mühürlü sırlar silinir (oturum anahtarı gidince anlık görüntü okunamaz) ve `import.cleanup` oturum dizinini temizler. | Kaynak parolası çalıştırma sonrasında günlükte, denetim kaydında ve veritabanında bulunmaz (test: `OpsImportTest`, lab). |
+
+**Durumlar** (iş kayıtlarından türetilir): `DRAFT` → `SNAPSHOT_READY` → `PLANNED` → `APPROVAL_PENDING` → `MIGRATING` → `MIGRATED` / `MIGRATE_FAILED` → (`ROLLED_BACK`) → `CLOSED`.

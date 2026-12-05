@@ -32,6 +32,11 @@ import java.util.regex.Pattern;
  * <p>Not configured ({@code app.ops.agent.base-url} or {@code app.ops.agent.hmac-key} empty or invalid): every call
  * throws {@link AgentException#notConfigured()} and {@link #configured()} is false — the panel shows
  * {@code agentConfigured:false} instead of failing (dev installations have no agent).
+ *
+ * <p>Key rotation (O6, agent-protocol §2): with {@code app.ops.agent.key-dir} (production: the config tree
+ * {@code /run/secrets/ultra}) the key files {@code ULTRA_AGENT_HMAC_KEY} and {@code ULTRA_AGENT_HMAC_KEY_NEXT} are
+ * re-read when they change. The next key, when present, signs; a {@code 401 auth_unknown_key} answer (the agent has
+ * not loaded it yet) is retried once with the current key. No restart is needed.
  */
 @Component
 class AgentClient {
@@ -40,17 +45,34 @@ class AgentClient {
     /** Path segments the API ever puts into a URL (job ids, service names, backup ids). */
     static final Pattern SAFE_SEGMENT = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$");
 
+    static final String KEY_FILE = "ULTRA_AGENT_HMAC_KEY";
+    static final String NEXT_KEY_FILE = "ULTRA_AGENT_HMAC_KEY_NEXT";
+    private static final long KEY_RELOAD_NANOS = Duration.ofSeconds(2).toNanos();
+
+    /** Signing keys: current (always), next (during an agent key rotation); problem when unusable. */
+    private record Keys(byte[] current, byte[] next, String problem, String stamp) {
+    }
+
     private final String baseUrl;
-    private final byte[] key;
-    private final String configProblem;
+    private final String fallbackKey;
+    private final java.nio.file.Path keyDir;
+    private volatile Keys keys;
+    private volatile long keysCheckedAt;
     private final Clock clock;
     private final Duration requestTimeout;
     private final int getRetries;
     private final HttpClient http;
     private final SecureRandom random = new SecureRandom();
 
+    /** Tests: a fixed key, no key files. */
+    static AgentClient of(String baseUrl, String hmacKey, Duration connectTimeout, Duration requestTimeout, int getRetries,
+                          Clock clock) {
+        return new AgentClient(baseUrl, hmacKey, "", connectTimeout, requestTimeout, getRetries, clock);
+    }
+
     AgentClient(@Value("${app.ops.agent.base-url:}") String baseUrl,
                 @Value("${app.ops.agent.hmac-key:}") String hmacKey,
+                @Value("${app.ops.agent.key-dir:}") String keyDir,
                 @Value("${app.ops.agent.connect-timeout:PT3S}") Duration connectTimeout,
                 @Value("${app.ops.agent.request-timeout:PT20S}") Duration requestTimeout,
                 @Value("${app.ops.agent.get-retries:2}") int getRetries,
@@ -58,28 +80,99 @@ class AgentClient {
         this.clock = clock;
         this.requestTimeout = requestTimeout;
         this.getRetries = Math.max(0, getRetries);
-        String base = normalise(baseUrl);
-        byte[] k = null;
-        String problem = null;
-        if (base.isEmpty()) {
-            problem = "base_url_missing";
-        } else if (hmacKey == null || hmacKey.isBlank()) {
-            problem = "key_missing";
-        } else {
-            try {
-                k = AgentSigner.decodeKey(hmacKey);
-            } catch (IllegalArgumentException e) {
-                problem = "key_invalid";
-                log.warn("Host agent key unusable: {}", e.getMessage()); // message never contains key material
-            }
-        }
-        this.baseUrl = base;
-        this.key = k;
-        this.configProblem = problem;
+        this.baseUrl = normalise(baseUrl);
+        this.fallbackKey = hmacKey == null ? "" : hmacKey;
+        this.keyDir = keyDir == null || keyDir.isBlank() ? null : java.nio.file.Path.of(keyDir);
+        this.keys = loadKeys();
         this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(connectTimeout)
                 .followRedirects(HttpClient.Redirect.NEVER).build();
-        if (problem == null) {
-            log.info("Host agent configured at {} (key id {})", base, AgentSigner.keyId(k));
+        Keys k = keys;
+        if (configurationProblem() == null) {
+            log.info("Host agent configured at {} (key id {}{})", baseUrl, AgentSigner.keyId(k.current()),
+                    k.next() == null ? "" : ", signing with next key " + AgentSigner.keyId(k.next()));
+        }
+    }
+
+    /** Current keys, re-read from the key directory when the files changed (at most every 2 s). */
+    private Keys keys() {
+        if (keyDir == null) {
+            return keys;
+        }
+        long now = System.nanoTime();
+        if (now - keysCheckedAt < KEY_RELOAD_NANOS) {
+            return keys;
+        }
+        synchronized (this) {
+            if (System.nanoTime() - keysCheckedAt >= KEY_RELOAD_NANOS) {
+                keysCheckedAt = System.nanoTime();
+                if (!keyStamp().equals(keys.stamp())) {
+                    Keys fresh = loadKeys();
+                    if (fresh.problem() == null) {
+                        Keys old = keys;
+                        if (old.current() == null || !java.util.Arrays.equals(old.current(), fresh.current())
+                                || !java.util.Arrays.equals(old.next(), fresh.next())) {
+                            log.info("Host agent key files changed: key id {}{}", AgentSigner.keyId(fresh.current()),
+                                    fresh.next() == null ? "" : ", signing with next key " + AgentSigner.keyId(fresh.next()));
+                        }
+                        keys = fresh;
+                    } else if (keys.problem() != null) {
+                        keys = fresh;
+                    } else {
+                        log.warn("Host agent key files unusable ({}); keeping the previous key", fresh.problem());
+                    }
+                }
+            }
+            return keys;
+        }
+    }
+
+    private String keyStamp() {
+        StringBuilder sb = new StringBuilder();
+        for (String f : java.util.List.of(KEY_FILE, NEXT_KEY_FILE)) {
+            try {
+                java.nio.file.attribute.BasicFileAttributes a = java.nio.file.Files.readAttributes(keyDir.resolve(f),
+                        java.nio.file.attribute.BasicFileAttributes.class);
+                sb.append(a.lastModifiedTime().toMillis()).append(':').append(a.size()).append(':').append(a.fileKey()).append(';');
+            } catch (IOException e) {
+                sb.append("-;");
+            }
+        }
+        return sb.toString();
+    }
+
+    private Keys loadKeys() {
+        String stamp = keyDir == null ? "" : keyStamp();
+        String cur = keyDir == null ? null : readKeyFile(KEY_FILE);
+        if (cur == null) {
+            cur = fallbackKey;
+        }
+        if (cur == null || cur.isBlank()) {
+            return new Keys(null, null, "key_missing", stamp);
+        }
+        byte[] current;
+        try {
+            current = AgentSigner.decodeKey(cur);
+        } catch (IllegalArgumentException e) {
+            log.warn("Host agent key unusable: {}", e.getMessage()); // message never contains key material
+            return new Keys(null, null, "key_invalid", stamp);
+        }
+        byte[] next = null;
+        String n = keyDir == null ? null : readKeyFile(NEXT_KEY_FILE);
+        if (n != null && !n.isBlank()) {
+            try {
+                next = AgentSigner.decodeKey(n);
+            } catch (IllegalArgumentException e) {
+                log.warn("Next host agent key unusable ({}); signing with the current key", e.getMessage());
+            }
+        }
+        return new Keys(current, next, null, stamp);
+    }
+
+    private String readKeyFile(String name) {
+        try {
+            return java.nio.file.Files.readString(keyDir.resolve(name), StandardCharsets.UTF_8).strip();
+        } catch (IOException e) {
+            return null;
         }
     }
 
@@ -96,12 +189,12 @@ class AgentClient {
     }
 
     boolean configured() {
-        return configProblem == null;
+        return configurationProblem() == null;
     }
 
     /** {@code base_url_missing}, {@code key_missing}, {@code key_invalid} or null. */
     String configurationProblem() {
-        return configProblem;
+        return baseUrl.isEmpty() ? "base_url_missing" : keys().problem();
     }
 
     // ------------------------------------------------------------------ calls
@@ -124,6 +217,30 @@ class AgentClient {
         HttpResponse<byte[]> r = execute("POST", path, Map.of(), bytes, idempotencyKey, "application/json", requestTimeout, 0,
                 HttpResponse.BodyHandlers.ofByteArray());
         return new Posted(r.statusCode(), json(r));
+    }
+
+    /**
+     * Signed POST of a synchronous query (config.render: throw-away validation containers run inside the call), with
+     * its own timeout and no Idempotency-Key; never retried.
+     */
+    JsonNode postQuery(String path, Object body, Duration timeout) {
+        byte[] bytes = Json.MAPPER.writeValueAsBytes(body);
+        HttpResponse<byte[]> r = execute("POST", path, Map.of(), bytes, null, "application/json", timeout, 0,
+                HttpResponse.BodyHandlers.ofByteArray());
+        return json(r);
+    }
+
+    /**
+     * Signed call with a raw body (import upload chunks: {@code PUT application/octet-stream}; {@code DELETE} without
+     * body); never retried, answers JSON.
+     */
+    JsonNode send(String method, String path, Map<String, String> query, byte[] body, String contentType, Duration timeout) {
+        HttpResponse<byte[]> r = executeWithHeaders(method, path, query, body, null, "application/json", timeout, 0,
+                HttpResponse.BodyHandlers.ofByteArray(), contentType == null ? Map.of() : Map.of("Content-Type", contentType));
+        if (r.statusCode() / 100 != 2) {
+            throw problem(r.statusCode(), r.body());
+        }
+        return json(r);
     }
 
     record Posted(int status, JsonNode body) {
@@ -176,6 +293,8 @@ class AgentClient {
         String rawQuery = encodeQuery(query);
         URI uri = URI.create(baseUrl + path + (rawQuery.isEmpty() ? "" : "?" + rawQuery));
         boolean skewRetried = false;
+        boolean keyRetried = false;
+        Keys ks = keys();
         int attempt = 0;
         while (true) {
             HttpRequest.Builder b = HttpRequest.newBuilder(uri);
@@ -185,14 +304,19 @@ class AgentClient {
             byte[] payload = body == null ? new byte[0] : body;
             long ts = clock.instant().getEpochSecond();
             String nonce = AgentSigner.newNonce(random);
-            AgentSigner.headers(key, method, uri.getRawPath(), uri.getRawQuery(), payload, ts, nonce).forEach(b::header);
+            byte[] signing = ks.next() != null && !keyRetried ? ks.next() : ks.current();
+            AgentSigner.headers(signing, method, uri.getRawPath(), uri.getRawQuery(), payload, ts, nonce).forEach(b::header);
             b.header("Accept", accept);
-            extraHeaders.forEach(b::header);
+            extraHeaders.forEach((k, v) -> {
+                if (!"Content-Type".equals(k)) {
+                    b.header(k, v);
+                }
+            });
             if (idempotencyKey != null) {
                 b.header("Idempotency-Key", idempotencyKey);
             }
             if (body != null) {
-                b.header("Content-Type", "application/json");
+                b.header("Content-Type", extraHeaders.getOrDefault("Content-Type", "application/json"));
                 b.method(method, HttpRequest.BodyPublishers.ofByteArray(payload));
             } else {
                 b.method(method, HttpRequest.BodyPublishers.noBody());
@@ -215,6 +339,11 @@ class AgentClient {
                 Thread.currentThread().interrupt();
                 throw AgentException.unreachable("Interrupted");
             }
+            if (r.statusCode() == 401 && !keyRetried && ks.next() != null && hasCode(r, "auth_unknown_key")) {
+                keyRetried = true; // the agent has not loaded the next key yet: sign with the current one
+                log.info("Host agent does not know the next key yet on {} {}; re-signing with the current key", method, path);
+                continue;
+            }
             if (r.statusCode() == 401 && !skewRetried && isClockSkew(r)) {
                 skewRetried = true; // rejected before anything ran (agent restart / skew): re-sign once
                 log.info("Host agent answered auth_clock_skew on {} {}; re-signing once", method, path);
@@ -228,8 +357,12 @@ class AgentClient {
     }
 
     private static boolean isClockSkew(HttpResponse<?> r) {
+        return hasCode(r, "auth_clock_skew");
+    }
+
+    private static boolean hasCode(HttpResponse<?> r, String code) {
         if (r.body() instanceof byte[] b) {
-            return new String(b, StandardCharsets.UTF_8).contains("\"auth_clock_skew\"");
+            return new String(b, StandardCharsets.UTF_8).contains("\"" + code + "\"");
         }
         if (r.body() instanceof InputStream) {
             return false; // streams: not retried (the caller re-opens with a fresh signature)

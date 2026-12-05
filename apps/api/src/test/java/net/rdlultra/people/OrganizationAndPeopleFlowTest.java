@@ -102,7 +102,7 @@ class OrganizationAndPeopleFlowTest {
         String secretaryPerson = person("Mehmet", "Kaya", math);
         String secretaryUser = invite(secretaryPerson, "mehmet.kaya@example.edu");
         admin.post("/api/v1/admin/access/assignments", Map.of("userId", secretaryUser, "roleCode", "FAKULTE_SEKRETERI",
-                "scopeUnitId", sci, "validFrom", LocalDate.now().toString(), "reason", "test")).andExpect(status().isCreated());
+                "scopeUnitId", sci, "validFrom", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "reason", "test")).andExpect(status().isCreated());
         TestClient secretary = activate("mehmet.kaya@example.edu");
         // people.manage is privileged: without MFA every path is denied (single policy point)
         secretary.get("/api/v1/admin/people/" + ayse).andExpect(status().isForbidden());
@@ -115,10 +115,10 @@ class OrganizationAndPeopleFlowTest {
 
         // appointment → derived role (K20): Ayşe becomes head of Mathematics
         admin.post("/api/v1/admin/people/" + ayse + "/appointments", Map.of("positionCode", "core:dean",
-                        "unitId", math, "startDate", LocalDate.now().toString()))
+                        "unitId", math, "startDate", LocalDate.now(java.time.ZoneOffset.UTC).toString()))
                 .andExpect(jsonPath("$.code").value("appointment_unit_type_mismatch"));
         admin.post("/api/v1/admin/people/" + ayse + "/appointments", Map.of("positionCode", "core:head_of_department",
-                "unitId", math, "startDate", LocalDate.now().toString())).andExpect(status().isOk());
+                "unitId", math, "startDate", LocalDate.now(java.time.ZoneOffset.UTC).toString())).andExpect(status().isOk());
         String ayseUser = invite(ayse, "ayse.yilmaz@example.edu");
         TestClient head = activate("ayse.yilmaz@example.edu");
         String me = head.get("/api/v1/auth/me").andReturn().getResponse().getContentAsString();
@@ -128,7 +128,7 @@ class OrganizationAndPeopleFlowTest {
         // merge Statistics into Mathematics: memberships move (asynchronous event consumer)
         String carol = person("Selin", "Demir", stats);
         admin.post("/api/v1/org/units/" + stats + "/merge", Map.of("targetId", math,
-                "effectiveDate", LocalDate.now().toString(), "note", "Yeniden yapılanma")).andExpect(status().isOk());
+                "effectiveDate", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "note", "Yeniden yapılanma")).andExpect(status().isOk());
         boolean moved = false;
         for (int i = 0; i < 50 && !moved; i++) {
             Integer n = jdbc.queryForObject("select count(*) from affiliation where person_id = ? and unit_id = ? and end_date is null",
@@ -154,7 +154,7 @@ class OrganizationAndPeopleFlowTest {
         return (String) json(admin.post("/api/v1/admin/people", Map.of(
                 "person", Map.of("givenName", given, "familyName", family, "publicProfile", true),
                 "unitId", unitId, "staffPosition", "core:associate_professor",
-                "startDate", LocalDate.now().minusYears(2).toString())).andExpect(status().isCreated())).get("id");
+                "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(2).toString())).andExpect(status().isCreated())).get("id");
     }
 
     private String invite(String personId, String email) throws Exception {

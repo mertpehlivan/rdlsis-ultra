@@ -5,6 +5,8 @@ import net.rdlultra.access.Permission;
 import net.rdlultra.audit.AuditEntry;
 import net.rdlultra.audit.AuditLog;
 import net.rdlultra.ops.OpsEvents;
+import net.rdlultra.platform.InstitutionInfo;
+import net.rdlultra.shared.crypto.MasterKey;
 import net.rdlultra.shared.domain.DomainException;
 import net.rdlultra.shared.domain.Ids;
 import net.rdlultra.shared.json.Json;
@@ -52,11 +54,20 @@ class OpsService {
     private final Clock clock;
     private final boolean mfaRequired;
     private final int actionsPerMinute;
+    private final BackupStore backups;
+    private final MasterKey masterKey;
+    private final InstitutionInfo institution;
+    private final ImportJobs imports;
 
     OpsService(AgentClient agent, OpsStore store, BackupFilesView files, AuditLog audit, AccessService access,
                ApplicationEventPublisher events, TransactionTemplate tx, RateLimiter rateLimiter, Clock clock,
                @Value("${app.security.require-mfa-for-privileged:true}") boolean mfaRequired,
-               @Value("${app.ops.actions-per-minute:30}") int actionsPerMinute) {
+               @Value("${app.ops.actions-per-minute:30}") int actionsPerMinute, BackupStore backups, MasterKey masterKey,
+               InstitutionInfo institution, ImportJobs imports) {
+        this.imports = imports;
+        this.backups = backups;
+        this.masterKey = masterKey;
+        this.institution = institution;
         this.agent = agent;
         this.store = store;
         this.files = files;
@@ -125,7 +136,7 @@ class OpsService {
             if (o.fourEyesWhen() != null) {
                 r.put("fourEyesWhen", o.fourEyesWhen());
             }
-            r.put("implemented", "O1".equals(o.phase()));
+            r.put("implemented", IMPLEMENTED_PHASES.contains(o.phase()));
             r.put("phase", o.phase());
             return r;
         }).toList());
@@ -188,39 +199,6 @@ class OpsService {
             }
         }
         m.put("agent", list);
-        return m;
-    }
-
-    Map<String, Object> heartbeatPreview() {
-        Map<String, Object> m = base();
-        OpsStore.Policy p = store.policy();
-        m.put("enabled", p.heartbeatEnabled());
-        JsonNode preview = null;
-        if (agent.configured()) {
-            try {
-                preview = agent.get("/v1/heartbeat/preview", Map.of());
-            } catch (AgentException e) {
-                m.put("agentError", e.apiCode());
-            }
-        }
-        if (preview == null) {
-            m.put("agentEnabled", null);
-            m.put("endpoint", null);
-            m.put("payload", null);
-            m.put("schemaValid", null);
-            m.put("violations", List.of());
-            return m;
-        }
-        JsonNode payload = preview.get("payload");
-        List<String> violations = HeartbeatSchema.violations(payload);
-        if (!violations.isEmpty()) {
-            log.warn("Heartbeat preview violates {}: {}", HeartbeatSchema.SCHEMA, violations);
-        }
-        m.put("agentEnabled", preview.path("enabled").asBoolean(true));
-        m.put("endpoint", HeartbeatSchema.text(preview.get("endpoint")));
-        m.put("payload", payload);
-        m.put("schemaValid", violations.isEmpty());
-        m.put("violations", violations);
         return m;
     }
 
@@ -387,9 +365,15 @@ class OpsService {
         return submitNew("backup.run", Map.of(), OpsRules.reason(reason, true), "ops.backup.run");
     }
 
-    Map<String, Object> verifyBackup(String backupId, String reason) {
+    /** {@code drill}: restore rehearsal of the logical dump into a throw-away database (O4). */
+    Map<String, Object> verifyBackup(String backupId, String reason, boolean drill) {
         String id = OpsRules.backupId(backupId);
-        return submitNew("backup.verify", Map.of("backup", id), OpsRules.reason(reason, false), "ops.backup.verify");
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("backup", id);
+        if (drill) {
+            params.put("drill", true);
+        }
+        return submitNew("backup.verify", params, OpsRules.reason(reason, false), drill ? "ops.backup.drill" : "ops.backup.verify");
     }
 
     Map<String, Object> diagBundle(String reason, Integer logLines) {
@@ -416,8 +400,80 @@ class OpsService {
         return m;
     }
 
+    /**
+     * A system job of the API's scheduler (quarterly drill, nightly offsite copy): no requesting user, origin
+     * "schedule", sent to the agent as {@code system:schedule}; failures are notified to every operator.
+     */
+    UUID submitSystem(String type, Map<String, Object> params, String reason, String auditAction) {
+        return submitScheduled(type, params, reason, auditAction, null);
+    }
+
+    /**
+     * A system job started by the API's scheduler on behalf of the administrator who scheduled it (an update in the
+     * maintenance window, O5): origin "schedule", requested_by = that administrator (null for automatic jobs).
+     */
+    UUID submitScheduled(String type, Map<String, Object> params, String reason, String auditAction, UUID requestedBy) {
+        return submitAs(type, params, reason, auditAction, requestedBy, "schedule", false);
+    }
+
+    /**
+     * A job without a signed-in requester: {@code origin} schedule (API scheduler) or setup (setup wizard, before any
+     * account exists; sent as {@code system:setup}). {@code rethrow}: agent problems of the submission are thrown
+     * (the job stays recorded as SUBMIT_FAILED).
+     */
+    UUID submitAs(String type, Map<String, Object> params, String reason, String auditAction, UUID requestedBy,
+                  String origin, boolean rethrow) {
+        requireAgent();
+        UUID id = Ids.newId();
+        Instant now = clock.instant();
+        tx.executeWithoutResult(s -> {
+            store.insert(new OpsStore.NewJob(id, type, params, reason, requestedBy, now, "SUBMITTING", false, null, null, null,
+                    origin));
+            Map<String, Object> details = new LinkedHashMap<>(params);
+            details.put("operation", type);
+            details.put("origin", origin);
+            audit.record(AuditEntry.of(auditAction, "OpsJob", id).withChanges(details).withReason(reason));
+        });
+        submit(id, rethrow);
+        return id;
+    }
+
+    /**
+     * Continuation of an approved four-eyes job (import.migrate resumed after an agent restart, O9): recorded with the
+     * approval of the job it continues (same approver and mode), audited, and submitted at once. {@code requestedBy}
+     * null = the API's scheduler (origin "schedule").
+     */
+    UUID submitContinuation(String type, Map<String, Object> params, String reason, String auditAction, UUID requestedBy,
+                            UUID continues) {
+        requireAgent();
+        Map<String, Object> prev = store.requireRow(continues);
+        if (prev.get("approval_mode") == null) {
+            throw new DomainException.Conflict("not_approved", "Only an approved job can be continued");
+        }
+        UUID id = Ids.newId();
+        Instant now = clock.instant();
+        String origin = requestedBy == null ? "schedule" : "user";
+        tx.executeWithoutResult(s -> {
+            store.insert(new OpsStore.NewJob(id, type, params, reason, requestedBy == null ? (UUID) prev.get("requested_by") : requestedBy,
+                    now, "SUBMITTING", true, (String) prev.get("approval_mode"), (UUID) prev.get("approved_by"), null, origin));
+            Map<String, Object> details = new LinkedHashMap<>(params);
+            details.put("operation", type);
+            details.put("continues", continues.toString());
+            details.put("approvalMode", prev.get("approval_mode"));
+            details.put("origin", origin);
+            audit.record(AuditEntry.of(auditAction, "OpsJob", id).withChanges(details).withReason(reason));
+        });
+        submit(id, false);
+        return id;
+    }
+
+    /** Recorded job by id with the live agent job refreshed when it is not terminal (setup wizard progress). */
+    Map<String, Object> jobView(UUID id) {
+        return job(id);
+    }
+
     /** Records the request (who, why), then submits it with Idempotency-Key = ops job id; agent problems are rethrown. */
-    private Map<String, Object> submitNew(String type, Map<String, Object> params, String reason, String auditAction) {
+    Map<String, Object> submitNew(String type, Map<String, Object> params, String reason, String auditAction) {
         requireAgent(); // nothing is recorded for an installation without an agent
         UltraPrincipal me = actor();
         UUID id = Ids.newId();
@@ -441,8 +497,42 @@ class OpsService {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("type", type);
         body.put("params", params);
-        body.put("requestedBy", actorRef((UUID) row.get("requested_by")));
+        body.put("requestedBy", row.get("requested_by") == null ? "system:" + row.get("origin")
+                : actorRef((UUID) row.get("requested_by")));
         body.put("reason", row.get("reason") == null ? "" : row.get("reason"));
+        if ("backup.offsite".equals(type)) {
+            // credentials only here: unsealed for the signed submission, never stored with the job or logged
+            BackupStore.Settings st = backups.settings();
+            if (st.offsiteSecret() != null) {
+                body.put("secrets", Json.read(masterKey.openString(st.offsiteSecret(), OFFSITE_SECRET_PURPOSE), Map.class));
+            }
+        }
+        if ("migration.export".equals(type)) {
+            // the package passphrase: sealed with the request, unsealed only for the signed submission, then erased
+            byte[] sealed = store.secret(id);
+            store.clearSecret(id);
+            if (sealed != null) {
+                body.put("secrets", Map.of("passphrase", masterKey.openString(sealed, JOB_SECRET_PURPOSE)));
+            }
+        }
+        if (ImportJobs.handles(type)) {
+            // rdl-sis import (O9): parameters and secrets come from the import session, never from ops_job
+            try {
+                ImportJobs.Submission sub = imports.submission(type, params);
+                body.put("params", sub.params());
+                if (sub.secrets() != null) {
+                    body.put("secrets", sub.secrets());
+                }
+            } catch (RuntimeException e) {
+                log.warn("ops: import job {} could not be prepared: {}", id, e.toString());
+                tx.executeWithoutResult(s -> store.markSubmitFailed(id, "import_session_unavailable",
+                        "The import session of this job is no longer available", null, clock.instant()));
+                if (rethrow) {
+                    throw new DomainException.Conflict("import_session_unavailable", "The import session is no longer available");
+                }
+                return;
+            }
+        }
         if (row.get("approval_mode") != null) {
             body.put("approvedBy", actorRef((UUID) row.get("approved_by")));
             body.put("approvalMode", row.get("approval_mode"));
@@ -486,11 +576,24 @@ class OpsService {
      * is notified. Policy off (single-admin institution, K30): submitted at once with approvalMode "single", audited as
      * a single approval. Operations the agent does not implement yet end as SUBMIT_FAILED / not_implemented.
      */
-    Map<String, Object> requestApproval(String type, Map<String, Object> params, String reason) {
+    Map<String, Object> requestApproval(String type, Map<String, Object> params, String reason, String confirmation) {
+        return requestApproval(type, params, reason, confirmation, null);
+    }
+
+    /**
+     * As above with a secret that belongs to the request (migration.export: the package passphrase), sealed with the
+     * KEK in the same transaction (purpose {@value #JOB_SECRET_PURPOSE}) and erased when the job is submitted or the
+     * request is closed. Never audited, logged or returned.
+     */
+    Map<String, Object> requestApproval(String type, Map<String, Object> params, String reason, String confirmation,
+                                        String secret) {
         UltraPrincipal me = actor();
         String t = type == null ? "" : type.strip();
         Map<String, Object> p = OpsRules.fourEyesParams(t, params);
         String r = OpsRules.reason(reason, true);
+        if ("backup.restore".equals(t)) {
+            checkRestoreRequest(me, p, confirmation);
+        }
         UUID id = Ids.newId();
         Instant now = clock.instant();
         boolean fourEyes = store.policy().fourEyes();
@@ -498,6 +601,9 @@ class OpsService {
             if (fourEyes) {
                 store.insert(new OpsStore.NewJob(id, t, p, r, me.userId(), now, "PENDING_APPROVAL", true, null, null,
                         OpsRules.expiresAt(now)));
+                if (secret != null) {
+                    store.setSecret(id, masterKey.sealString(secret, JOB_SECRET_PURPOSE));
+                }
                 Map<String, Object> d = new LinkedHashMap<>(p);
                 d.put("operation", t);
                 d.put("expiresAt", OpsRules.expiresAt(now).toString());
@@ -505,6 +611,9 @@ class OpsService {
                 events.publishEvent(new OpsEvents.ApprovalRequested(id, t, me.userId()));
             } else {
                 store.insert(new OpsStore.NewJob(id, t, p, r, me.userId(), now, "SUBMITTING", true, "single", me.userId(), null));
+                if (secret != null) {
+                    store.setSecret(id, masterKey.sealString(secret, JOB_SECRET_PURPOSE));
+                }
                 Map<String, Object> d = new LinkedHashMap<>(p);
                 d.put("operation", t);
                 d.put("approvalMode", "single");
@@ -578,6 +687,47 @@ class OpsService {
         return store.requireView(id);
     }
 
+    /**
+     * backup.restore (O4): MFA-verified session, the typed confirmation "GERİ YÜKLE &lt;institution short name&gt;"
+     * (or the panel locale's word: RESTORE, BƏRPA ET), a backup the agent lists as valid, and a target time inside
+     * [end of that backup, newest archived WAL].
+     */
+    private void checkRestoreRequest(UltraPrincipal me, Map<String, Object> p, String confirmation) {
+        if (mfaRequired && !me.mfaVerified()) {
+            throw new DomainException.Forbidden("mfa_required", "A restore needs an MFA-verified session");
+        }
+        String shortName = institution.current().map(InstitutionInfo.Institution::shortName).orElse(null);
+        if (!OpsRules.restoreConfirmed(confirmation, shortName)) {
+            throw new DomainException.Invalid("confirmation_mismatch",
+                    "Type the confirmation exactly: GERİ YÜKLE" + (shortName == null || shortName.isBlank() ? "" : " " + shortName.strip()));
+        }
+        requireAgent();
+        JsonNode list = agent.get("/v1/backups", Map.of());
+        String id = p.get("backup").toString();
+        if ("latest".equals(id)) {
+            id = text(list, "latest");
+        }
+        JsonNode backup = null;
+        for (JsonNode b : list.path("backups")) {
+            if (id != null && id.equals(text(b, "id"))) {
+                backup = b;
+            }
+        }
+        if (backup == null || !"valid".equals(text(backup, "status"))) {
+            throw new DomainException.Invalid("backup_not_restorable",
+                    "Only a backup the agent has verified as valid can be restored (verify it first)");
+        }
+        if (p.get("targetTime") != null) {
+            Instant target = Instant.parse(p.get("targetTime").toString());
+            Instant from = time(backup, "completedAt");
+            Instant to = time(list.path("wal"), "newest");
+            if ((from != null && target.isBefore(from)) || to == null || target.isAfter(to.plusSeconds(5))) {
+                throw new DomainException.Invalid("target_out_of_range", "The target time must lie between the end of backup "
+                        + id + " (" + from + ") and the newest archived WAL (" + to + ")");
+            }
+        }
+    }
+
     private void expire(UUID id) {
         tx.executeWithoutResult(s -> {
             if (store.close(id, "EXPIRED", null, "approval window elapsed", clock.instant())) {
@@ -609,8 +759,13 @@ class OpsService {
     Map<String, Object> updatePolicy(Boolean fourEyes, Boolean heartbeatEnabled, String reason) {
         UltraPrincipal me = actor();
         OpsStore.Policy cur = store.policy();
+        if (heartbeatEnabled != null && heartbeatEnabled != cur.heartbeatEnabled()) {
+            // O8: the heartbeat decision is a versioned infrastructure setting (PUT heartbeat, config.apply)
+            throw new DomainException.Invalid("heartbeat_setting_moved",
+                    "The heartbeat is switched in Sistem → Filo bildirimi (PUT /api/v1/admin/ops/heartbeat)");
+        }
         boolean fe = fourEyes == null ? cur.fourEyes() : fourEyes;
-        boolean hb = heartbeatEnabled == null ? cur.heartbeatEnabled() : heartbeatEnabled;
+        boolean hb = cur.heartbeatEnabled();
         if (fe == cur.fourEyes() && hb == cur.heartbeatEnabled()) {
             return policy();
         }
@@ -672,6 +827,55 @@ class OpsService {
         return null;
     }
 
+    /** Jobs that can replace the database that recorded them (restore; update rollback to the pre-update data). */
+    static final List<String> DATA_REPLACING = List.of("backup.restore", "update.rollback", "update.run");
+
+    /**
+     * A restore, or an update rollback that puts the pre-update data back, replaces the database that recorded the
+     * job: such jobs the agent knows (by Idempotency-Key = ops job id) but this database does not are re-recorded
+     * with origin "adopted" and mirrored, so the outcome and the four-eyes trail stay visible (and audited).
+     */
+    void adoptRestores() {
+        for (String type : DATA_REPLACING) {
+            adopt(type);
+        }
+    }
+
+    private void adopt(String type) {
+        JsonNode list = agent.get("/v1/jobs", Map.of("type", type, "limit", "20")).path("jobs");
+        for (JsonNode j : list) {
+            if (!type.equals(text(j, "type"))) {
+                continue;
+            }
+            UUID id;
+            try {
+                id = UUID.fromString(String.valueOf(text(j, "idempotencyKey")));
+            } catch (IllegalArgumentException e) {
+                continue; // break-glass CLI job: no API record by design
+            }
+            if (store.exists(id)) {
+                continue;
+            }
+            Instant now = clock.instant();
+            Instant requested = time(j, "createdAt");
+            boolean inserted = Boolean.TRUE.equals(tx.execute(s -> {
+                boolean ok = store.insertAdopted(id, type, j.path("params").toString(), text(j, "reason"),
+                        OpsStore.userOf(text(j, "requestedBy")), OpsStore.userOf(text(j, "approvedBy")), text(j, "approvalMode"),
+                        requested == null ? now : requested, text(j, "id"), text(j, "state"), now);
+                if (ok) {
+                    audit.record(AuditEntry.of("ops." + type + ".adopted", "OpsJob", id).withChanges(mapOf(
+                            "agentJobId", text(j, "id"), "state", text(j, "state"), "requestedBy", text(j, "requestedBy"),
+                            "approvedBy", text(j, "approvedBy"))));
+                }
+                return ok;
+            }));
+            if (inserted) {
+                log.info("ops: adopted {} job {} after the database was replaced", type, text(j, "id"));
+                apply(id, j);
+            }
+        }
+    }
+
     /** Scheduled: mirror every open job. */
     void syncOpen() {
         for (Map<String, Object> r : store.open()) {
@@ -721,6 +925,12 @@ class OpsService {
 
     // ================================================================== helpers
 
+    static final String OFFSITE_SECRET_PURPOSE = "ops-offsite";
+    /** Purpose of ops_job.secret_sealed (migration.export passphrase until it is submitted). */
+    static final String JOB_SECRET_PURPOSE = "ops-job-secret";
+    /** Phases whose operations the agent implements (static catalogue fallback). */
+    static final java.util.Set<String> IMPLEMENTED_PHASES = java.util.Set.of("O1", "O3", "O4", "O5", "O6", "O7", "O9");
+
     private Map<String, Object> base() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("agentConfigured", agent.configured());
@@ -763,7 +973,7 @@ class OpsService {
         return n == null ? null : HeartbeatSchema.text(n.get(field));
     }
 
-    private static Instant time(JsonNode n, String field) {
+    static Instant time(JsonNode n, String field) {
         String s = text(n, field);
         if (s == null) {
             return null;

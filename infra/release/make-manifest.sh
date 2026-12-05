@@ -2,7 +2,7 @@
 # Produce the release manifest (schema rdlultra.release/v1) that install.sh and the agent consume.
 #
 #   infra/release/make-manifest.sh --version 1.4.0 --channel stable \
-#       --image api=ghcr.io/acme/rdlultra-api@sha256:… --image web=… --image agent=… --image backup=… \
+#       --image api=ghcr.io/acme/rdlultra-api@sha256:… --image web=… --image agent=… --image backup=… --image migrate=… \
 #       --third-party third-party.json [--min-from 1.3.0] [--changelog-dir CHANGELOG] [--arches amd64,arm64] \
 #       [--public-key cosign.pub] [--tlog true|false] [--installer install.sh] \
 #       [--source-repository owner/repo] [--source-commit SHA] [--source-tag v1.4.0] [--run-url URL] \

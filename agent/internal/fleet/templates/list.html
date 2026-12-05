@@ -1,0 +1,47 @@
+{{template "head" .}}
+<h1>Installations</h1>
+<p class="muted">Latest release: <strong>{{if .Latest}}{{.Latest}}{{else}}–{{end}}</strong> · stale after {{.StaleAfter}} without a heartbeat.</p>
+<nav class="filters" aria-label="Problem filters">
+  {{range .Filters}}<a href="/{{if .Key}}?problem={{.Key}}{{end}}"{{if .Active}} aria-current="page" class="active"{{end}}>{{.Label}} <span class="count">{{.Count}}</span></a>{{end}}
+</nav>
+{{$labels := .ProblemLabels}}
+<div class="scroll">
+<table>
+  <thead>
+    <tr>
+      <th>Installation</th><th>Version</th><th>Agent</th><th>Components</th><th>TLS</th><th>Cert (d)</th>
+      <th>Backup (h)</th><th>Drill (d)</th><th>Offsite</th><th>Disk %</th><th>Hardening p/w/f</th><th>Settings</th>
+      <th>Update</th><th>Import</th><th>Last seen</th><th>Problems</th>
+    </tr>
+  </thead>
+  <tbody>
+  {{range .Rows}}
+    <tr>
+      <td><a href="/i/{{.ID}}">{{if .Label}}{{.Label}}{{else}}<code>{{short .ID}}</code>{{end}}</a>{{if .Label}}<br><code class="muted">{{short .ID}}</code>{{end}}</td>
+      {{if .P}}
+      <td>{{.P.Release.Version}}</td>
+      <td>{{.P.Release.AgentVersion}}</td>
+      <td>{{if .NotHealthy}}<span class="warn">{{.NotHealthy}} of 7 not healthy</span>{{else}}7/7 ok{{end}}</td>
+      <td>{{.P.TLS.Mode}}</td>
+      <td>{{int .P.TLS.CertDaysLeft}}</td>
+      <td>{{int .P.Backup.LastSuccessAgeHours}}</td>
+      <td>{{int .P.Backup.LastDrillAgeDays}}</td>
+      <td>{{yesno .P.Backup.OffsiteConfigured}}</td>
+      <td>{{int .P.Disk.UsedPercent}}</td>
+      <td>{{with .P.Hardening}}{{.Pass}}/{{.Warn}}/{{.Fail}}{{else}}–{{end}}</td>
+      <td>{{.P.Settings.Version}}</td>
+      <td>{{if .P.Release.UpdatePending}}pending{{else}}–{{end}}</td>
+      <td>{{if .P.Import.SessionOpen}}open{{else}}–{{end}}</td>
+      {{else}}
+      <td colspan="13" class="muted">no payload</td>
+      {{end}}
+      <td>{{time .LastSeen}}</td>
+      <td>{{range .Problems}}<span class="badge b-{{.}}">{{index $labels .}}</span> {{end}}</td>
+    </tr>
+  {{else}}
+    <tr><td colspan="16" class="muted">No installation matches.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{template "foot" .}}

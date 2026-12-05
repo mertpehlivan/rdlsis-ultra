@@ -1,0 +1,142 @@
+{
+ "schema": "rdlultra.release/v1",
+ "version": "0.3.0",
+ "channel": "stable",
+ "minFromVersion": "0.2.0",
+ "releasedAt": "2026-12-04T00:00:00Z",
+ "source": {
+  "lab": "o5 (migrate image added in O9)"
+ },
+ "platforms": [
+  "linux/amd64"
+ ],
+ "images": {
+  "api": {
+   "ref": "localhost:5000/rdlultra/api",
+   "digest": "sha256:e94f0565a5481946966e5729bb8926e04e603ae31c9e5d08cd08cadb8af8898c",
+   "tag": "localhost:5000/rdlultra/api:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:e94f0565a5481946966e5729bb8926e04e603ae31c9e5d08cd08cadb8af8898c",
+     "configDigest": "sha256:2a8dd4212b7fe143021ae3444b0d597792073d2572dafa0ededd29eb10b3b40e"
+    }
+   }
+  },
+  "web": {
+   "ref": "localhost:5000/rdlultra/web",
+   "digest": "sha256:2583451c2758b8fadc0e04091904a49bc42003810da1d2bcfc63682fb251a0d3",
+   "tag": "localhost:5000/rdlultra/web:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:2583451c2758b8fadc0e04091904a49bc42003810da1d2bcfc63682fb251a0d3",
+     "configDigest": "sha256:46f1c5d81b9ddaedc30cdea2aab74ee561416954042015eb798eb7485be06e3f"
+    }
+   }
+  },
+  "agent": {
+   "ref": "localhost:5000/rdlultra/agent",
+   "digest": "sha256:91dd281743a6a147eefd70072537d68f33f1ffe91036bc2efc6da6fa5c535168",
+   "tag": "localhost:5000/rdlultra/agent:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:91dd281743a6a147eefd70072537d68f33f1ffe91036bc2efc6da6fa5c535168",
+     "configDigest": "sha256:96e01932fe4b5e7948c7bad89b08210ca2b1fdd386a671d6fe019ec27c8319ff"
+    }
+   }
+  },
+  "backup": {
+   "ref": "localhost:5000/rdlultra/backup",
+   "digest": "sha256:723b0fcde3c23b71a77b20e2a78a385f593190689ef7915b83371c1091e2a53e",
+   "tag": "localhost:5000/rdlultra/backup:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:723b0fcde3c23b71a77b20e2a78a385f593190689ef7915b83371c1091e2a53e",
+     "configDigest": "sha256:3e890c4d555022fc2a61083fe4584d40fe9473b9afc72881830fbef94c666295"
+    }
+   }
+  },
+  "migrate": {
+   "ref": "localhost:5000/rdlultra/migrate",
+   "digest": "sha256:cc41078c58e736c3fc0c662cb34384ebab8d554954ca4bba2aef3e4b5a009b88",
+   "tag": "localhost:5000/rdlultra/migrate:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:cc41078c58e736c3fc0c662cb34384ebab8d554954ca4bba2aef3e4b5a009b88",
+     "configDigest": "sha256:03145f9926d5fc32fb4d1da6e125feacc93efba24329188a2934d02df3bc502a"
+    }
+   }
+  }
+ },
+ "thirdParty": {
+  "valkey": {
+   "ref": "localhost:5000/thirdparty/valkey/valkey",
+   "digest": "sha256:a774ced256a3aef68ea370dd8210ecb983d54c8c5532953fa40205c0fc0f6f9e",
+   "tag": "localhost:5000/thirdparty/valkey/valkey:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:a774ced256a3aef68ea370dd8210ecb983d54c8c5532953fa40205c0fc0f6f9e",
+     "configDigest": "sha256:650ff8153447d257696648bc63a77522cf6e760145be45ce65a408a918229915"
+    }
+   }
+  },
+  "postgres": {
+   "ref": "localhost:5000/thirdparty/postgres",
+   "digest": "sha256:03e8e52a4fa65b5c0a7479a1c5fabc5414624d53c4bf44688f23b37d0713d68c",
+   "tag": "localhost:5000/thirdparty/postgres:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:03e8e52a4fa65b5c0a7479a1c5fabc5414624d53c4bf44688f23b37d0713d68c",
+     "configDigest": "sha256:ab20e934b27ba3ff927c1b4c9ff8cf6c32f315f743efe68dd3441182a87fb085"
+    }
+   }
+  },
+  "seaweedfs": {
+   "ref": "localhost:5000/thirdparty/chrislusf/seaweedfs",
+   "digest": "sha256:150839e58c163e9019754174d3912f0859cd21262bd141545a56d41587f69ad2",
+   "tag": "localhost:5000/thirdparty/chrislusf/seaweedfs:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:150839e58c163e9019754174d3912f0859cd21262bd141545a56d41587f69ad2",
+     "configDigest": "sha256:90adeba6879a39c9e19abde58a22d3b88400e3080284cccc346f88dd1d5f63e9"
+    }
+   }
+  },
+  "socketProxy": {
+   "ref": "localhost:5000/thirdparty/tecnativa/docker-socket-proxy",
+   "digest": "sha256:36df8e45f6b28d07a908cacb1ca62e7a00aab4b6b02180ae250124f7cfedc98d",
+   "tag": "localhost:5000/thirdparty/tecnativa/docker-socket-proxy:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:36df8e45f6b28d07a908cacb1ca62e7a00aab4b6b02180ae250124f7cfedc98d",
+     "configDigest": "sha256:a14e639cf2a202e87bb83f21ff041885098f295dbbbb18e2f3a8f078f90dfdcc"
+    }
+   }
+  },
+  "caddy": {
+   "ref": "localhost:5000/thirdparty/caddy",
+   "digest": "sha256:bdbdcdf5a9bc109ce2f73fdf82835f99c9e1ce4ae9a9de0820897816dea58e8b",
+   "tag": "localhost:5000/thirdparty/caddy:lab",
+   "platforms": {
+    "amd64": {
+     "manifestDigest": "sha256:bdbdcdf5a9bc109ce2f73fdf82835f99c9e1ce4ae9a9de0820897816dea58e8b",
+     "configDigest": "sha256:857143cd0ed55376842e88df6b4a68f9b3babd8f56ee9e070bf08b23e91fd6bc"
+    }
+   }
+  }
+ },
+ "changelog": {
+  "tr": "Yayın listelerinde iyileştirmeler; yalnızca laboratuvara özgü bir veritabanı göçü (o5_lab_marker).",
+  "en": "Improvements to publication lists; a laboratory-only database migration (o5_lab_marker).",
+  "az": "Nəşr siyahılarında təkmilləşdirmələr; yalnız laboratoriyaya aid verilənlər bazası miqrasiyası (o5_lab_marker)."
+ },
+ "migrationNotes": {
+  "tr": "Bu sürüm veritabanı şemasını değiştirir; güncelleme öncesinde yedek alınır ve göç bir kopya üzerinde sınanır.",
+  "en": "This release changes the database schema; a backup is taken and the migration is rehearsed on a copy before the update.",
+  "az": "Bu versiya verilənlər bazası sxemini dəyişir; yeniləmədən əvvəl ehtiyat nüsxə alınır və miqrasiya nüsxə üzərində sınaqdan keçirilir."
+ },
+ "signing": {
+  "cosignVersion": "v3.1.4",
+  "transparencyLog": false,
+  "publicKeySha256": "c63a788c16972eecc650305bf4713437a561d20ab867f138299fdbd63105ef54"
+ }
+}

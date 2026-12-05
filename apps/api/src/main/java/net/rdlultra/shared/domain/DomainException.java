@@ -73,8 +73,20 @@ public class DomainException extends RuntimeException {
     }
 
     public static class Invalid extends DomainException {
+        /** Optional field errors ({@code [{field, message}]}), rendered as the problem member {@code errors}. */
+        private final transient java.util.List<java.util.Map<String, String>> errors;
+
         public Invalid(String code, String message) {
+            this(code, message, null);
+        }
+
+        public Invalid(String code, String message, java.util.List<java.util.Map<String, String>> errors) {
             super(code, message);
+            this.errors = errors;
+        }
+
+        public java.util.List<java.util.Map<String, String>> errors() {
+            return errors;
         }
     }
 }

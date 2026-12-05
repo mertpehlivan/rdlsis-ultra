@@ -82,13 +82,14 @@ class ReportService {
     private final TransactionTemplate tx;
     private final Clock clock;
     private final Duration syncBudget;
-    private final String publicBaseUrl;
+    /** Public base URL: database setting (AppSettings), read at use — environment value only as a first-boot seed. */
+    private final net.rdlultra.platform.AppSettings appSettings;
     private final ExecutorService executor = new DelegatingSecurityContextExecutorService(Executors.newVirtualThreadPerTaskExecutor());
 
     ReportService(QueryEngine engine, Labeler labeler, JdbcTemplate jdbc, InstitutionInfo institution, UserDirectory users,
                   Mailer mailer, AuditLog audit, ApplicationEventPublisher events, TransactionTemplate tx, Clock clock,
                   @Value("${app.reports.sync-budget:PT25S}") Duration syncBudget,
-                  @Value("${app.public-base-url}") String publicBaseUrl) {
+                  net.rdlultra.platform.AppSettings appSettings) {
         this.engine = engine;
         this.labeler = labeler;
         this.jdbc = jdbc;
@@ -100,7 +101,7 @@ class ReportService {
         this.tx = tx;
         this.clock = clock;
         this.syncBudget = syncBudget;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        this.appSettings = appSettings;
     }
 
     // ------------------------------------------------------------------ catalogue
@@ -687,7 +688,7 @@ class ReportService {
                 boolean queued = mailer.sendNonEssential(Mailer.CATEGORY_STATISTICS, "report.ready", loc, u.email(), Map.of(
                         "name", u.displayName(), "report", def.title().resolve(loc), "period", periodLabel(params, loc),
                         "expires", ((Timestamp) job.get("expires_at")).toInstant().atZone(ZoneOffset.UTC).toLocalDate().toString(),
-                        "link", publicBaseUrl + "/" + loc + "/panel/reports?job=" + o.jobId()));
+                        "link", appSettings.publicBaseUrl() + "/" + loc + "/panel/reports?job=" + o.jobId()));
                 sent += queued ? 1 : 0;
             } catch (DomainException e) {
                 log.info("Scheduled report {} for {} skipped: {}", code, userId, e.getCode());

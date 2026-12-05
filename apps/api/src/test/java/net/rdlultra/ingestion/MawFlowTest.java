@@ -148,7 +148,7 @@ class MawFlowTest {
                 "unit", Map.of("name", Map.of("tr", "Rektörlük", "en", "Rectorate"), "sortOrder", 0)))).get("id");
         String person = (String) json(admin.post("/api/v1/admin/people", Map.of(
                 "person", Map.of("givenName", "Ayşe", "familyName", "Kara"), "unitId", unit,
-                "staffPosition", "core:professor", "startDate", LocalDate.now().minusYears(3).toString()))).get("id");
+                "staffPosition", "core:professor", "startDate", LocalDate.now(java.time.ZoneOffset.UTC).minusYears(3).toString()))).get("id");
 
         // no MAW-supported identifier → clear error, no MAW call
         admin.post("/api/v1/people/" + person + "/harvest", Map.of())

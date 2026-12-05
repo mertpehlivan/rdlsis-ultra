@@ -42,19 +42,20 @@ var markerFiles = map[string]bool{manifestName: true, hmacName: true, failedMark
 
 // VerifyReport is the outcome of a manifest verification.
 type VerifyReport struct {
-	Backup                string    `json:"backup"`
-	Status                string    `json:"status"` // valid | invalid
-	VerifiedAt            time.Time `json:"verifiedAt"`
-	Files                 int       `json:"files"`
-	SizeBytes             int64     `json:"sizeBytes"`
-	Encryption            string    `json:"encryption"`
-	ManifestAuthenticated bool      `json:"manifestAuthenticated"`
-	TOCEntries            int       `json:"tocEntries"`
-	HasSchemaHistory      bool      `json:"hasSchemaHistory"`
-	DumpFile              string    `json:"dumpFile"`
-	Problems              []string  `json:"problems"`
-	Warnings              []string  `json:"warnings"`
-	JobID                 string    `json:"jobId,omitempty"`
+	Backup                string       `json:"backup"`
+	Status                string       `json:"status"` // valid | invalid
+	VerifiedAt            time.Time    `json:"verifiedAt"`
+	Files                 int          `json:"files"`
+	SizeBytes             int64        `json:"sizeBytes"`
+	Encryption            string       `json:"encryption"`
+	ManifestAuthenticated bool         `json:"manifestAuthenticated"`
+	TOCEntries            int          `json:"tocEntries"`
+	HasSchemaHistory      bool         `json:"hasSchemaHistory"`
+	DumpFile              string       `json:"dumpFile"`
+	Problems              []string     `json:"problems"`
+	Warnings              []string     `json:"warnings"`
+	JobID                 string       `json:"jobId,omitempty"`
+	Drill                 *DrillReport `json:"drill,omitempty"`
 }
 
 var manifestLineRe = regexp.MustCompile(`^([0-9a-f]{64}) [ *](.+)$`)
@@ -263,6 +264,7 @@ func (s *Service) loadVerify(id string) *VerifyReport {
 type BackupEntry struct {
 	ID                    string     `json:"id"`
 	CreatedAt             time.Time  `json:"createdAt"`
+	CompletedAt           *time.Time `json:"completedAt"`
 	SizeBytes             int64      `json:"sizeBytes"`
 	Encryption            string     `json:"encryption"`
 	Manifest              string     `json:"manifest"`
@@ -326,6 +328,7 @@ func (s *Service) backupEntry(dir string) BackupEntry {
 	mst, merr := os.Stat(filepath.Join(dir, manifestName))
 	if merr == nil {
 		e.Manifest = "present"
+		e.CompletedAt = s.completedAt(dir)
 	}
 	_, herr := os.Stat(filepath.Join(dir, hmacName))
 	switch {
@@ -419,7 +422,7 @@ func (s *Service) markFailed(id, why string) {
 func (s *Service) runBackup(ctx context.Context, jc *jobs.JobContext) (any, error) {
 	start := s.Now()
 	if err := jc.Step("preflight", func(ctx context.Context) error {
-		if s.Cfg.BackupImage == "" {
+		if s.BackupImage() == "" {
 			return &jobs.CodedError{Code: "not_configured", Err: errors.New("ULTRA_BACKUP_IMAGE is not set")}
 		}
 		pg, err := s.ServiceContainer(ctx, "postgres")
@@ -449,11 +452,21 @@ func (s *Service) runBackup(ctx context.Context, jc *jobs.JobContext) (any, erro
 	}); err != nil {
 		return nil, err
 	}
+	id, rep, err := s.takeBackup(ctx, jc)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"backup": id, "sizeBytes": rep.SizeBytes, "status": rep.Status, "durationSeconds": int(s.Now().Sub(start).Seconds())}, nil
+}
+
+// takeBackup runs backup.sh in a one-off container (step "backup") and verifies the result (steps manifest,
+// archive, record); a partial or unverifiable backup is marked FAILED. Shared by backup.run and update.run (O5).
+func (s *Service) takeBackup(ctx context.Context, jc *jobs.JobContext) (string, *VerifyReport, error) {
 	before := s.backupDirs()
 	var id string
 	runErr := jc.Step("backup", func(ctx context.Context) error {
 		spec := docker.CreateSpec{
-			Image:      s.Cfg.BackupImage,
+			Image:      s.BackupImage(),
 			Entrypoint: []string{"/bin/sh", "/scripts/backup.sh"},
 			// uid 0 without capabilities (CapDrop ALL): can read the root-owned object store; writes to the
 			// backup directories through group 70 (base/ and wal/ are 0770 postgres:postgres)
@@ -463,7 +476,7 @@ func (s *Service) runBackup(ctx context.Context, jc *jobs.JobContext) (any, erro
 				"PGPASSWORD_FILE=/run/secrets/ultra/PGPASSWORD",
 				"BACKUP_AGE_RECIPIENTS_FILE=/run/secrets/ultra/backup_recipients.txt",
 				"BACKUP_HMAC_KEY_FILE=/run/secrets/ultra/backup_hmac.key",
-				"BACKUP_RETENTION_DAYS=" + s.Cfg.RetentionDays,
+				"BACKUP_RETENTION_DAYS=" + s.RetentionDays(),
 			},
 			Mounts: []docker.Mount{
 				mountOf(s.Cfg.BackupsMount, "/backup", false),
@@ -495,14 +508,14 @@ func (s *Service) runBackup(ctx context.Context, jc *jobs.JobContext) (any, erro
 			s.markFailed(id, "backup job "+jc.ID()+" failed: "+runErr.Error())
 			jc.Logf("error", "partial backup %s marked FAILED", id)
 		}
-		return nil, runErr
+		return "", nil, runErr
 	}
 	rep, err := s.verify(ctx, jc, id)
 	if err != nil {
 		s.markFailed(id, "verification failed: "+err.Error())
-		return nil, err
+		return "", nil, err
 	}
-	return map[string]any{"backup": id, "sizeBytes": rep.SizeBytes, "status": rep.Status, "durationSeconds": int(s.Now().Sub(start).Seconds())}, nil
+	return id, rep, nil
 }
 
 // recoverBackup runs after an agent restart interrupted backup.run: every backup directory created during the
@@ -544,9 +557,6 @@ func validateVerify(raw json.RawMessage) (json.RawMessage, error) {
 	if p.Backup != "latest" && !ValidBackupID(p.Backup) {
 		return nil, errors.New("backup must be \"latest\" or a timestamp id like 20261105T023000Z")
 	}
-	if p.Drill {
-		return nil, errors.New("drill (restore rehearsal) becomes available in phase O4")
-	}
 	return json.Marshal(p)
 }
 
@@ -572,7 +582,21 @@ func (s *Service) runVerify(ctx context.Context, jc *jobs.JobContext) (any, erro
 		return nil, err
 	}
 	res := map[string]any{"backup": id, "status": rep.Status, "files": rep.Files, "tocEntries": rep.TOCEntries, "problems": rep.Problems, "warnings": rep.Warnings}
-	return res, err
+	if err != nil || !p.Drill {
+		return res, err
+	}
+	var dr *DrillReport
+	drillErr := jc.Step("drill", func(ctx context.Context) error {
+		var e error
+		dr, e = s.runDrill(ctx, jc, id, rep)
+		return e
+	})
+	if dr != nil {
+		rep.Drill = dr
+		_ = s.saveVerify(rep)
+		res["drill"] = dr
+	}
+	return res, drillErr
 }
 
 // verify runs the manifest step and the archive step and records the result.
@@ -634,7 +658,7 @@ func (s *Service) verify(ctx context.Context, jc *jobs.JobContext, id string) (*
 
 // pgRestoreList reads the dump's table of contents in a throw-away container (no network, read-only mounts).
 func (s *Service) pgRestoreList(ctx context.Context, jc *jobs.JobContext, id string, rep *VerifyReport) (int, bool, error) {
-	if s.Cfg.BackupImage == "" {
+	if s.BackupImage() == "" {
 		return 0, false, errors.New("ULTRA_BACKUP_IMAGE is not set")
 	}
 	dump := "/backup/base/" + id + "/" + rep.DumpFile
@@ -652,7 +676,7 @@ func (s *Service) pgRestoreList(ctx context.Context, jc *jobs.JobContext, id str
 	}
 	script := `set -eo pipefail; ` + dec + ` | pg_restore -f /dev/null; set +o pipefail; ` + dec + ` | pg_restore --list`
 	spec := docker.CreateSpec{
-		Image:      s.Cfg.BackupImage,
+		Image:      s.BackupImage(),
 		Entrypoint: []string{"/bin/sh", "-c", script, "verify"},
 		Cmd:        []string{dump},
 		User:       "70:70",

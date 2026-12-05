@@ -3,7 +3,7 @@
  * contact form, bulk e-mail, e-mail and notification preferences, notifications and backup status.
  * Read models built with Rows.camel deliver timestamps as ISO text or epoch millis (SqlInstant).
  */
-import type { AgentBackups } from "./system-types";
+import type { AgentBackups, DrillSummary, ErasureLedger, OffsiteSummary } from "./system-types";
 import type { Instant, LocalDate, LocalizedText, SqlInstant, Uuid } from "./types";
 
 /* ---------- CV: contact (Ş4), employment history (Ş3), language skills (Ş5) ---------- */
@@ -347,6 +347,11 @@ export const NOTIFICATION_TYPES = [
   "OPS_JOB_DONE",
   "OPS_JOB_FAILED",
   "OPS_APPROVAL_REQUESTED",
+  "OPS_UPDATE_AVAILABLE",
+  "OPS_CERT_EXPIRING",
+  "OPS_CERT_RENEWAL_STUCK",
+  "OPS_HARDENING_FAILED",
+  "OPS_BREAK_GLASS",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -434,4 +439,12 @@ export interface BackupStatus {
   agentError?: string | null;
   /** The host agent's authoritative list (GET /v1/backups verbatim). */
   agent?: AgentBackups | null;
+  /** O4 (optional for older APIs): offsite target summary and copy state per backup. */
+  offsite?: OffsiteSummary | null;
+  /** O4: automatic restore drill schedule and the last result. */
+  drills?: DrillSummary | null;
+  /** O4: KVKK erasure ledger outside the database. */
+  erasureLedger?: ErasureLedger | null;
+  /** Backup retention in days (BACKUP_RETENTION_DAYS), if the API reports it; bounds how long erased data stays in backups. */
+  retentionDays?: number | null;
 }

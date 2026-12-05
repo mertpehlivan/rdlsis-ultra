@@ -103,9 +103,9 @@ function RecordsTab() {
         <Link
           href={`/panel/admin/system/jobs/${j.id}`}
           className="font-medium text-accent underline-offset-4 hover:underline"
-          aria-label={t("openLabel", { operation: op(j.type) })}
+          aria-label={t("openLabel", { operation: op(j.type, j.params) })}
         >
-          {op(j.type)}
+          {op(j.type, j.params)}
         </Link>
       ),
     },
@@ -191,7 +191,7 @@ function AgentTab() {
       header: t("colOperation"),
       cell: (j) => (
         <div className="flex flex-col">
-          <span className="font-medium">{op(j.type)}</span>
+          <span className="font-medium">{op(j.type, j.params)}</span>
           <span className="font-mono text-xs text-muted break-all">{j.id}</span>
         </div>
       ),

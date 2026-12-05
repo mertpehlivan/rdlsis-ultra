@@ -18,6 +18,7 @@ import {
 import { saveDownloadedFile } from "@/lib/download";
 import { useInstant } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
+import { JobResult } from "./job-results";
 import {
   ActionDialog,
   AgentNotConnected,
@@ -187,7 +188,7 @@ export function SystemJobDetail({ id }: { id: string }) {
         />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-serif text-xl font-semibold">{op(j.type)}</h2>
+        <h2 className="font-serif text-xl font-semibold">{op(j.type, j.params)}</h2>
         <JobStateBadge state={j.state} />
       </div>
       {!terminal && j.state !== "PENDING_APPROVAL" ? (
@@ -204,6 +205,7 @@ export function SystemJobDetail({ id }: { id: string }) {
             error={j.errorCode}
             detail={j.errorDetail}
             phase={j.phase ?? phaseOf(j.type)}
+            operation={j.type}
             variant={j.state === "ROLLED_BACK" ? "warning" : "danger"}
           />
         </section>
@@ -345,7 +347,7 @@ function Summary({ j }: { j: OpsJobDetail }) {
         {j.result && Object.keys(j.result).length > 0 ? (
           <div>
             <p className="mb-1 font-medium">{t("result")}</p>
-            <KeyValues value={j.result} />
+            <JobResult type={j.type} result={j.result} />
           </div>
         ) : null}
       </CardContent>
@@ -353,7 +355,7 @@ function Summary({ j }: { j: OpsJobDetail }) {
   );
 }
 
-function Steps({ j }: { j: OpsJobDetail }) {
+export function Steps({ j }: { j: OpsJobDetail }) {
   const t = useTranslations("system.job");
   const step = useStepLabel();
   const instant = useInstant();
@@ -378,7 +380,7 @@ function Steps({ j }: { j: OpsJobDetail }) {
                 className="flex flex-col gap-1 border-s-2 border-border ps-3"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">{step(s.name)}</span>
+                  <span className="font-medium">{step(s.name, j.type)}</span>
                   <StepStatusBadge status={s.status} />
                 </div>
                 <p className="text-xs text-muted">
@@ -418,7 +420,8 @@ function Artifact({ j }: { j: OpsJobDetail }) {
           <dt className="text-muted">{td("sha256")}</dt>
           <dd className="font-mono text-xs break-all">{a.sha256 ?? "–"}</dd>
         </dl>
-        {j.state === "SUCCEEDED" ? (
+        {/* Failed updates carry the automatic diagnostic bundle too. */}
+        {TERMINAL_JOB_STATES.includes(j.state) ? (
           <div>
             <Button
               size="sm"
@@ -452,7 +455,7 @@ function Artifact({ j }: { j: OpsJobDetail }) {
   );
 }
 
-function JobLog({ j, onChange }: { j: OpsJobDetail; onChange: () => void }) {
+export function JobLog({ j, onChange }: { j: OpsJobDetail; onChange: () => void }) {
   const t = useTranslations("system.job");
   const format = useFormatter();
   const ta = useTranslations("system.agent");
@@ -527,7 +530,7 @@ function JobLog({ j, onChange }: { j: OpsJobDetail; onChange: () => void }) {
                     </span>
                     {l.step ? (
                       <span className="shrink-0 text-muted select-none">
-                        {step(l.step)}
+                        {step(l.step, j.type)}
                       </span>
                     ) : null}
                     <span>{l.msg ?? ""}</span>

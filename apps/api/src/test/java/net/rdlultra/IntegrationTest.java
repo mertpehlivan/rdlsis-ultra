@@ -31,7 +31,9 @@ import java.lang.annotation.Target;
         "app.publicsite.searches-per-minute=100000",
         // T1 (catalogue at setup) is exercised by SetupCatalogueTest in its own context; the shared context keeps the
         // explicit catalogue installs of CatalogInstallTest and friends deterministic
-        "app.setup.install-catalog=false"
+        "app.setup.install-catalog=false",
+        // a fresh KVKK erasure ledger per context (the KEK is ephemeral in tests)
+        "app.erasure-ledger.dir=${java.io.tmpdir}/rdlultra-erasure-ledger-test/${random.uuid}"
 })
 public @interface IntegrationTest {
 }

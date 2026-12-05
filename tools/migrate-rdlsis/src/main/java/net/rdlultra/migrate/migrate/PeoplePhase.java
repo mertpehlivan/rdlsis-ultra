@@ -467,13 +467,28 @@ final class PeoplePhase {
     }
 
     private String staffPosition(String oldId, String entity, String staffTitle, String title) {
+        List<String> undecided = new ArrayList<>();
+        boolean leftUnmapped = false;
         for (String raw : new String[]{staffTitle, title}) {
             if (Text.blank(raw)) {
                 continue;
             }
+            CodeMap.Decision d = ctx.codeMap.decision("staff_position", List.of(raw.strip()));
+            if (d != null && d.code() != null && ctx.ref.exists("staff_position", d.code())) {
+                ctx.codeMap.used(d);
+                return d.code();
+            }
             Mapping.Lookup l = ctx.mapping.person("staffPositions", raw);
             if (l.present() && l.code() == null) {
-                continue; // e.g. "Dr." says nothing about the position; try the next source
+                // e.g. "Dr." says nothing about the position; try the next source (a gap only if nothing resolves)
+                if (d != null && d.skip()) {
+                    ctx.codeMap.used(d);
+                    leftUnmapped = true;
+                    ctx.codeMap.gap("staff_position", raw, "STAFF_POSITION_NO_ULTRA_CODE", true);
+                } else {
+                    undecided.add(raw);
+                }
+                continue;
             }
             if (l.code() != null) {
                 if (!ctx.ref.exists("staff_position", l.code())) {
@@ -489,6 +504,17 @@ final class PeoplePhase {
             if (byLabel != null) {
                 return byLabel;
             }
+            if (d != null && d.skip()) {
+                ctx.codeMap.used(d);
+                leftUnmapped = true;
+                ctx.codeMap.gap("staff_position", raw, "STAFF_POSITION_NO_ULTRA_CODE", true);
+            } else {
+                undecided.add(raw);
+            }
+        }
+        // one decision per person is enough: a value left unmapped on purpose settles the other one too
+        for (String raw : undecided) {
+            ctx.codeMap.gap("staff_position", raw, "STAFF_POSITION_NO_ULTRA_CODE", leftUnmapped);
         }
         if (!Text.blank(staffTitle) || !Text.blank(title)) {
             ctx.issues.unmappable(entity, oldId, "staff_title/title", "STAFF_POSITION_NO_ULTRA_CODE",

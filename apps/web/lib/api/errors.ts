@@ -160,6 +160,12 @@ export const PROBLEM_CODES = [
   "invalid_person_status",
   "unknown_notification_type",
   "invalid_digest_setting",
+  // configuration and setup wizard (O3)
+  "config_apply_running",
+  "invalid_settings",
+  "pack_kind_invalid",
+  "ror_unreachable",
+  "first_backup_started",
   "validation_failed",
   "malformed_request",
   "not_found",

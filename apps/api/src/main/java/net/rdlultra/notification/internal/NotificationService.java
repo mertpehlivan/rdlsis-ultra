@@ -47,15 +47,16 @@ class NotificationService {
     private final UserDirectory users;
     private final Mailer mailer;
     private final Clock clock;
-    private final String publicBaseUrl;
+    /** Public base URL: database setting (AppSettings), read at use — environment value only as a first-boot seed. */
+    private final net.rdlultra.platform.AppSettings appSettings;
 
     NotificationService(JdbcTemplate jdbc, UserDirectory users, Mailer mailer, Clock clock,
-                        @Value("${app.public-base-url}") String publicBaseUrl) {
+                        net.rdlultra.platform.AppSettings appSettings) {
         this.jdbc = jdbc;
         this.users = users;
         this.mailer = mailer;
         this.clock = clock;
-        this.publicBaseUrl = publicBaseUrl.replaceAll("/+$", "");
+        this.appSettings = appSettings;
     }
 
     // ------------------------------------------------------------ preferences
@@ -175,9 +176,9 @@ class NotificationService {
 
     String absolute(String locale, String link) {
         if (link == null) {
-            return publicBaseUrl + "/" + locale + "/panel/notifications";
+            return appSettings.publicBaseUrl() + "/" + locale + "/panel/notifications";
         }
-        return link.startsWith("http") ? link : publicBaseUrl + "/" + locale + link;
+        return link.startsWith("http") ? link : appSettings.publicBaseUrl() + "/" + locale + link;
     }
 
     // ------------------------------------------------------------ reading

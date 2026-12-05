@@ -17,7 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { opsApi } from "@/lib/api/endpoints";
 import { OPS_JOB_STATES, type OpsJob } from "@/lib/api/system-types";
 import { useInstant } from "@/lib/use-format";
-import { ActionDialog, ErrorExplanation, JobStateBadge, OPS_KEY, useDuration, useNow, useOperationLabel, useOperationPhase } from "./shared";
+import { ActionDialog, ErrorExplanation, JobStateBadge, OPS_KEY, useDuration, useNow, useOperationLabel, useOperationPhase, useSecretLabel } from "./shared";
 
 const SIZE = 20;
 const NOTE_MAX = 1000;
@@ -128,6 +128,7 @@ function RequestCard({ r, mine, onChanged }: { r: OpsJob; mine: boolean; onChang
   const tc = useTranslations("system.common");
   const tj = useTranslations("system.job");
   const op = useOperationLabel();
+  const secretLabel = useSecretLabel();
   const instant = useInstant();
   const duration = useDuration();
   const now = useNow(30_000);
@@ -149,7 +150,7 @@ function RequestCard({ r, mine, onChanged }: { r: OpsJob; mine: boolean; onChang
     <Card>
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2 text-lg">
-          {op(r.type)}
+          {op(r.type, r.params)}
           <JobStateBadge state={r.state} />
         </CardTitle>
         <p className="text-sm text-muted">{t("requested", { name: r.requestedByName ?? "–", time: instant(r.requestedAt) })}</p>
@@ -158,8 +159,10 @@ function RequestCard({ r, mine, onChanged }: { r: OpsJob; mine: boolean; onChang
         <ul className="flex flex-col gap-0.5">
           {typeof params.backup === "string" ? <li className="font-mono text-xs">{t("paramBackup", { backup: params.backup })}</li> : null}
           {typeof params.targetTime === "string" ? <li>{t("paramTarget", { time: instant(params.targetTime) })}</li> : null}
-          {typeof params.secret === "string" ? <li>{t("paramSecret", { secret: params.secret })}</li> : null}
+          {typeof params.secret === "string" ? <li>{t("paramSecret", { secret: secretLabel(params.secret) })}</li> : null}
+          {typeof params.toVersion === "string" ? <li>{t("paramToVersion", { version: params.toVersion })}</li> : null}
         </ul>
+        {r.type === "migration.export" ? <Callout variant="warning">{t("migrationExportNote")}</Callout> : null}
         {r.reason ? (
           <div>
             <p className="font-medium">{t("reason")}</p>
@@ -257,7 +260,7 @@ function DecisionDialog({
         if (!o) onClose();
       }}
       title={approve ? t("approveTitle") : t("rejectTitle")}
-      description={approve ? t("approveDescription", { operation: op(r.type) }) : t("rejectDescription")}
+      description={approve ? t("approveDescription", { operation: op(r.type, r.params) }) : t("rejectDescription")}
       reason="none"
       destructive={approve}
       confirmLabel={approve ? t("approve") : t("reject")}

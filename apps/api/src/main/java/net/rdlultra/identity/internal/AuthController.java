@@ -51,12 +51,14 @@ class AuthController {
     private final SecurityContextRepository contextRepository;
     private final AuditLog audit;
     private final Clock clock;
+    private final net.rdlultra.platform.AppSettings settings;
     @org.springframework.beans.factory.annotation.Value("${app.security.require-mfa-for-privileged:true}")
     private boolean mfaRequired;
 
     AuthController(UserAccountRepository users, UserService userService, PasswordEncoder encoder,
                    LoginThrottle throttle, TotpService totp, MasterKey masterKey, AccessService access,
-                   SecurityContextRepository contextRepository, AuditLog audit, Clock clock) {
+                   SecurityContextRepository contextRepository, AuditLog audit, Clock clock,
+                   net.rdlultra.platform.AppSettings settings) {
         this.users = users;
         this.userService = userService;
         this.encoder = encoder;
@@ -68,6 +70,7 @@ class AuthController {
         this.contextRepository = contextRepository;
         this.audit = audit;
         this.clock = clock;
+        this.settings = settings;
     }
 
     record LoginRequest(@NotBlank @Email String email, @NotBlank String password) {
@@ -101,10 +104,16 @@ class AuthController {
     record GrantView(String permission, UUID scopeUnitId) {
     }
 
+    /**
+     * @param mfaSetupRequired the account must set up MFA (privileged permissions, or every account under MFA policy
+     *                         {@code all})
+     * @param mfaTokenRequired setting up MFA needs an enrolment token (privileged accounts only, M5)
+     */
     record Me(boolean authenticated, UUID id, String email, String displayName, String locale, UUID personId,
-              boolean mfaEnabled, boolean mfaVerified, boolean mfaSetupRequired, List<GrantView> grants) {
+              boolean mfaEnabled, boolean mfaVerified, boolean mfaSetupRequired, boolean mfaTokenRequired,
+              List<GrantView> grants) {
         static Me anonymous() {
-            return new Me(false, null, null, null, null, null, false, false, false, List.of());
+            return new Me(false, null, null, null, null, null, false, false, false, false, List.of());
         }
     }
 
@@ -188,9 +197,10 @@ class AuthController {
                     .map((Grant g) -> new GrantView(g.permission().code(), g.scopeUnitId()))
                     .sorted((a, b) -> a.permission().compareTo(b.permission()))
                     .toList();
-            boolean setupRequired = mfaRequired && !u.isMfaEnabled() && access.requiresMfa(p.userId());
+            boolean privileged = mfaRequired && access.requiresMfa(p.userId());
+            boolean setupRequired = !u.isMfaEnabled() && (privileged || settings.general().mfaForAll());
             return new Me(true, u.getId(), u.getEmail(), u.getDisplayName(), u.getLocale(), u.getPersonId(),
-                    u.isMfaEnabled(), p.mfaVerified(), setupRequired, grants);
+                    u.isMfaEnabled(), p.mfaVerified(), setupRequired, !u.isMfaEnabled() && privileged, grants);
         }).orElse(Me.anonymous());
     }
 
@@ -315,6 +325,8 @@ class AuthController {
     private void establish(UserAccount u, boolean mfaVerified, HttpServletRequest req, HttpServletResponse res) {
         req.getSession(true);
         req.changeSessionId();
+        // session idle lifetime: application setting (Sistem → Yapılandırma), applied from the next sign-in on
+        req.getSession().setMaxInactiveInterval(settings.general().sessionIdleMinutes() * 60);
         req.getSession().setAttribute(AUTHENTICATED_AT, Instant.now(clock).toEpochMilli());
         UltraPrincipal principal = new UltraPrincipal(u.getId(), u.getEmail(), u.getDisplayName(), u.getLocale(),
                 u.getPersonId(), mfaVerified);

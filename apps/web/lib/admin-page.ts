@@ -29,7 +29,15 @@ type TitledNamespace =
   | "system.diagnostics"
   | "system.jobs"
   | "system.job"
-  | "system.approvals";
+  | "system.approvals"
+  | "system.updates"
+  | "system.config"
+  | "system.certificates"
+  | "system.secrets"
+  | "system.hardening"
+  | "system.fleet"
+  | "system.migration"
+  | "system.import";
 
 /** Common prologue of admin pages: locale, session + MFA guard, permission check. */
 export async function adminPage(params: Promise<{ locale: AppLocale }>, permission: KnownPermission) {

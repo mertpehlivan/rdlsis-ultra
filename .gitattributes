@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.woff2 binary
+# signed bytes: never normalised
+agent/internal/release/testdata/** -text

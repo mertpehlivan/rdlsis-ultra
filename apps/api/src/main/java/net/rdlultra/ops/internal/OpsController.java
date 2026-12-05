@@ -44,11 +44,36 @@ class OpsController {
     private final OpsService ops;
     private final AgentStreams streams;
     private final AgentClient agent;
+    private final BackupOpsService backupOps;
+    private final UpdateOpsService updateOps;
+    private final CertOpsService certOps;
+    private final SecretOpsService secretOps;
+    private final HardeningService hardening;
+    private final MigrationOpsService migrationOps;
+    private final ImportService importOps;
+    private final HeartbeatOpsService heartbeatOps;
 
-    OpsController(OpsService service, AgentStreams streams, AgentClient agent) {
+    OpsController(OpsService service, AgentStreams streams, AgentClient agent, BackupOpsService backupOps,
+                  UpdateOpsService updateOps, CertOpsService certOps, SecretOpsService secretOps,
+                  HardeningService hardening, MigrationOpsService migrationOps, ImportService importOps,
+                  HeartbeatOpsService heartbeatOps) {
+        this.importOps = importOps;
+        this.heartbeatOps = heartbeatOps;
+        this.hardening = hardening;
+        this.migrationOps = migrationOps;
+        this.certOps = certOps;
+        this.secretOps = secretOps;
         this.ops = service;
         this.streams = streams;
         this.agent = agent;
+        this.backupOps = backupOps;
+        this.updateOps = updateOps;
+    }
+
+    record VerifyInput(String reason, Boolean drill) {
+    }
+
+    record DrillScheduleInput(Boolean enabled, Integer intervalDays, String reason) {
     }
 
     record ReasonInput(String reason) {
@@ -60,7 +85,15 @@ class OpsController {
     record DiagInput(String reason, Integer logLines) {
     }
 
-    record ApprovalInput(String type, Map<String, Object> params, String reason) {
+    /** {@code passphrase}: only for migration.export (sealed with the request, never echoed or logged). */
+    record ApprovalInput(String type, Map<String, Object> params, String reason, String confirmation, String passphrase) {
+        @Override
+        public String toString() {
+            return "ApprovalInput[type=" + type + ", params=" + params + ", passphrase=" + (passphrase == null ? "null" : "[REDACTED]") + "]";
+        }
+    }
+
+    record AcknowledgeInput(String check, String note) {
     }
 
     record DecisionInput(String decision, String note) {
@@ -73,7 +106,9 @@ class OpsController {
 
     @GetMapping("/status")
     Map<String, Object> status() {
-        return ops.status();
+        Map<String, Object> m = ops.status();
+        m.put("update", updateOps.summary());
+        return m;
     }
 
     @GetMapping("/capabilities")
@@ -132,7 +167,9 @@ class OpsController {
 
     @GetMapping("/backups")
     Map<String, Object> backups() {
-        return ops.backups();
+        Map<String, Object> m = ops.backups();
+        m.putAll(backupOps.extras());
+        return m;
     }
 
     @PostMapping("/backups")
@@ -140,9 +177,112 @@ class OpsController {
         return accepted(ops.runBackup(in == null ? null : in.reason()));
     }
 
+    /** {@code drill: true}: restore rehearsal into a throw-away database (RTO, schema version, counts). */
     @PostMapping("/backups/{id}/verify")
-    ResponseEntity<Map<String, Object>> verify(@PathVariable String id, @RequestBody(required = false) ReasonInput in) {
-        return accepted(ops.verifyBackup(id, in == null ? null : in.reason()));
+    ResponseEntity<Map<String, Object>> verify(@PathVariable String id, @RequestBody(required = false) VerifyInput in) {
+        return accepted(ops.verifyBackup(id, in == null ? null : in.reason(), in != null && Boolean.TRUE.equals(in.drill())));
+    }
+
+    @GetMapping("/backups/drills")
+    Map<String, Object> drills() {
+        return backupOps.drills();
+    }
+
+    @PutMapping("/backups/drills/schedule")
+    Map<String, Object> drillSchedule(@RequestBody DrillScheduleInput in) {
+        return backupOps.updateDrillSchedule(in.enabled(), in.intervalDays(), in.reason());
+    }
+
+    /** Offsite target without any credential (only which ones are stored). */
+    @GetMapping("/backups/offsite")
+    Map<String, Object> offsite() {
+        return backupOps.offsite();
+    }
+
+    @PutMapping("/backups/offsite")
+    Map<String, Object> updateOffsite(@RequestBody BackupOpsService.OffsiteInput in) {
+        return backupOps.updateOffsite(in);
+    }
+
+    @PostMapping("/backups/offsite/test")
+    ResponseEntity<Map<String, Object>> testOffsite(@RequestBody(required = false) ReasonInput in) {
+        return accepted(backupOps.testOffsite(in == null ? null : in.reason()));
+    }
+
+    @PostMapping("/backups/{id}/offsite")
+    ResponseEntity<Map<String, Object>> copyOffsite(@PathVariable String id, @RequestBody(required = false) ReasonInput in) {
+        return accepted(backupOps.copyOffsite(id, in == null ? null : in.reason()));
+    }
+
+    /** One-time, 15-minute link to the still-encrypted backup (GET /api/v1/ops-download/{token}). */
+    @PostMapping("/backups/{id}/download-link")
+    ResponseEntity<Map<String, Object>> downloadLink(@PathVariable String id, @RequestBody(required = false) ReasonInput in) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(backupOps.downloadLink(id, in == null ? null : in.reason()));
+    }
+
+    // ------------------------------------------------------------------ updates (O5)
+
+    /** Agent view (verified releases, changelog, pre-checks, rollback offer), settings, next window, schedule, history. */
+    @GetMapping("/updates")
+    Map<String, Object> updates() {
+        return updateOps.overview();
+    }
+
+    /** The agent fetches and verifies the channel's signed manifest now. */
+    @PostMapping("/updates/check")
+    Map<String, Object> checkUpdates() {
+        return updateOps.checkNow();
+    }
+
+    @PostMapping("/updates/run")
+    ResponseEntity<Map<String, Object>> runUpdate(@RequestBody UpdateOpsService.RunInput in) {
+        return accepted(updateOps.runNow(in));
+    }
+
+    @PostMapping("/updates/schedule")
+    ResponseEntity<Map<String, Object>> scheduleUpdate(@RequestBody UpdateOpsService.RunInput in) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(updateOps.schedule(in));
+    }
+
+    @PostMapping("/updates/schedule/{id}/cancel")
+    Map<String, Object> cancelScheduledUpdate(@PathVariable UUID id, @RequestBody(required = false) ReasonInput in) {
+        return updateOps.cancelSchedule(id, in == null ? null : in.reason());
+    }
+
+    @PutMapping("/updates/settings")
+    Map<String, Object> updateSettings(@RequestBody UpdateOpsService.SettingsInput in) {
+        return updateOps.updateSettings(in);
+    }
+
+    // ------------------------------------------------------------------ certificates and secrets (O6)
+
+    /** Served certificates (last check; probed now when there is none), settings summary, thresholds. */
+    @GetMapping("/certs")
+    Map<String, Object> certs() {
+        return certOps.certs();
+    }
+
+    /** Probe now and evaluate the expiry notifications (audited). */
+    @PostMapping("/certs/check")
+    Map<String, Object> checkCerts() {
+        return certOps.checkNow();
+    }
+
+    /** Validates and stages a certificate + private key on the host (TLS mode custom); never returns the key. */
+    @PostMapping("/certs/upload")
+    Map<String, Object> uploadCert(@RequestBody CertOpsService.UploadInput in) {
+        return certOps.upload(in);
+    }
+
+    @GetMapping("/secrets")
+    Map<String, Object> secrets() {
+        return secretOps.secrets();
+    }
+
+    /** Database password or agent key rotation (secret.rotate job); the KEK goes through POST approvals. */
+    @PostMapping("/secrets/{kind}/rotate")
+    ResponseEntity<Map<String, Object>> rotateSecret(@PathVariable String kind, @RequestBody(required = false) ReasonInput in) {
+        return accepted(secretOps.rotate(kind, in == null ? null : in.reason()));
     }
 
     // ------------------------------------------------------------------ diagnostics
@@ -153,9 +293,18 @@ class OpsController {
         return accepted(ops.diagBundle(in == null ? null : in.reason(), in == null ? null : in.logLines()));
     }
 
-    @GetMapping("/heartbeat/preview")
+    /** O8 fleet heartbeat (K28): setting, exact payload, last attempt; {@code heartbeat/preview} is the O1 alias. */
+    @GetMapping({"/heartbeat", "/heartbeat/preview"})
     Map<String, Object> heartbeat() {
-        return ops.heartbeatPreview();
+        return heartbeatOps.view();
+    }
+
+    record HeartbeatInput(Boolean enabled, String reason) {
+    }
+
+    @PutMapping("/heartbeat")
+    Map<String, Object> setHeartbeat(@RequestBody HeartbeatInput in) {
+        return heartbeatOps.set(in.enabled(), in.reason());
     }
 
     @GetMapping("/policy")
@@ -207,18 +356,59 @@ class OpsController {
     @GetMapping("/jobs/{id}/artifact")
     void artifact(@PathVariable UUID id, HttpServletResponse res) throws IOException {
         String agentId = AgentClient.segment(ops.agentJobId(id));
-        HttpResponse<InputStream> up = agent.open("/v1/jobs/" + agentId + "/artifact", Map.of(), "application/zip", null);
+        HttpResponse<InputStream> up = agent.open("/v1/jobs/" + agentId + "/artifact", Map.of(), "*/*", null);
         ops.auditArtifactDownload(id, agentId);
+        String name = artifactName(up.headers().firstValue("Content-Disposition").orElse(null), agentId);
         try (InputStream in = up.body(); OutputStream out = res.getOutputStream()) {
             res.setStatus(200);
-            res.setContentType("application/zip");
-            res.setHeader("Content-Disposition", "attachment; filename=\"rdlultra-" + agentId + ".zip\"");
+            res.setContentType(name.endsWith(".ultra") ? "application/octet-stream" : "application/zip");
+            res.setHeader("Content-Disposition", "attachment; filename=\"" + name + "\"");
             res.setHeader("Cache-Control", "no-store");
             up.headers().firstValue("X-Ultra-Artifact-Sha256")
                     .filter(s -> s.matches("^[0-9a-f]{64}$")).ifPresent(s -> res.setHeader("X-Artifact-Sha256", s));
             up.headers().firstValueAsLong("Content-Length").ifPresent(res::setContentLengthLong);
             in.transferTo(out);
         }
+    }
+
+    static final java.util.regex.Pattern ARTIFACT_NAME = java.util.regex.Pattern.compile("filename=\"?([A-Za-z0-9._-]{1,120}\\.(zip|ultra))\"?");
+
+    /** The agent's artifact name (diagnostic bundle .zip, migration package .ultra), else rdlultra-&lt;job&gt;.zip. */
+    static String artifactName(String disposition, String agentId) {
+        if (disposition != null) {
+            java.util.regex.Matcher m = ARTIFACT_NAME.matcher(disposition);
+            if (m.find() && !m.group(1).startsWith(".")) {
+                return m.group(1);
+            }
+        }
+        return "rdlultra-" + agentId + ".zip";
+    }
+
+    // ------------------------------------------------------------------ hardening (O7)
+
+    @GetMapping("/hardening")
+    Map<String, Object> hardening() {
+        Map<String, Object> m = hardening.overview();
+        m.put("breakGlass", hardening.breakGlass());
+        return m;
+    }
+
+    @PostMapping("/hardening/run")
+    ResponseEntity<Map<String, Object>> runHardening(@RequestBody(required = false) ReasonInput in) {
+        return accepted(hardening.run(in == null ? null : in.reason()));
+    }
+
+    @PostMapping("/hardening/acknowledge")
+    Map<String, Object> acknowledge(@RequestBody AcknowledgeInput in) {
+        return hardening.acknowledge(in.check(), in.note());
+    }
+
+    // ------------------------------------------------------------------ migration package (O7)
+
+    /** Package state; the export itself is POST approvals {type: migration.export, passphrase, …}. */
+    @GetMapping("/migration")
+    Map<String, Object> migration() {
+        return migrationOps.overview();
     }
 
     /** The agent's own job list (includes break-glass CLI jobs, which have no API record). */
@@ -236,9 +426,21 @@ class OpsController {
         return ops.approvals(state, Math.max(page, 0), Math.clamp(size, 1, 100));
     }
 
+    /**
+     * update.rollback is checked against the agent's rollback offer first (MFA, "GERİ AL" confirmation); secret.rotate
+     * (KEK) needs MFA and the "ANAHTARI YENİLE" confirmation.
+     */
     @PostMapping("/approvals")
     ResponseEntity<Map<String, Object>> requestApproval(@RequestBody ApprovalInput in) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(ops.requestApproval(in.type(), in.params(), in.reason()));
+        String type = in.type() == null ? "" : in.type().strip();
+        Map<String, Object> body = switch (type) {
+            case "update.rollback" -> updateOps.requestRollback(in.params(), in.reason(), in.confirmation());
+            case "secret.rotate" -> secretOps.requestKek(in.params(), in.reason(), in.confirmation());
+            case "migration.export" -> migrationOps.requestExport(in.params(), in.passphrase(), in.reason(), in.confirmation());
+            case "import.migrate" -> importOps.requestMigrate(in.params(), in.reason(), in.confirmation());
+            default -> ops.requestApproval(in.type(), in.params(), in.reason(), in.confirmation());
+        };
+        return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
     @PostMapping("/approvals/{id}/decision")

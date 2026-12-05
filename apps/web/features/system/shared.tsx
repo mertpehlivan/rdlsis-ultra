@@ -26,7 +26,7 @@ import { Link } from "@/i18n/navigation";
 import { opsApi } from "@/lib/api/endpoints";
 import { isApiError } from "@/lib/api/errors";
 import type { OpsBase, OpsJob } from "@/lib/api/system-types";
-import { OPS_OPERATIONS } from "@/lib/api/system-types";
+import { OPS_OPERATIONS, SECRET_KINDS, SECRET_PURPOSES } from "@/lib/api/system-types";
 import { useProblemMessage } from "@/lib/use-messages";
 import { cn } from "@/lib/utils";
 
@@ -40,23 +40,127 @@ export const RPO_SECONDS = 15 * 60;
 
 const OPERATION_KEYS = new Set<string>(OPS_OPERATIONS);
 
-/** "backup.run" → "Yedek alma"; unknown operations keep their code. */
-export function useOperationLabel(): (type: string | null | undefined) => string {
-  const t = useTranslations("system.operations");
+/** "smtp" → "SMTP parolası"; unknown secrets keep their code. */
+export function useSecretLabel(): (kind: string | null | undefined) => string {
+  const t = useTranslations("system.secrets.kinds");
   return useCallback(
-    (type) => {
-      if (!type) return "";
-      return OPERATION_KEYS.has(type) ? t(type.replaceAll(".", "_") as Parameters<typeof t>[0]) : type;
+    (kind) => {
+      if (!kind) return "";
+      return (SECRET_KINDS as readonly string[]).includes(kind) ? t(`${kind as "smtp"}.title`) : kind;
     },
     [t],
   );
 }
 
-const STEP_NAMES = ["preflight", "backup", "manifest", "archive", "record", "restart", "health", "switch", "collect", "package"];
+/** Purpose of a sealed value ("person-data-key" → "Kişisel veri anahtarları"); unknown purposes keep their code. */
+export function useSecretPurposeLabel(): (purpose: string) => string {
+  const t = useTranslations("system.secrets.purposes");
+  return useCallback(
+    (purpose) => ((SECRET_PURPOSES as readonly string[]).includes(purpose) ? t(purpose as (typeof SECRET_PURPOSES)[number]) : purpose),
+    [t],
+  );
+}
 
-export function useStepLabel(): (name: string) => string {
+/**
+ * "backup.run" → "Yedek alma"; unknown operations keep their code. With the job parameters, a secret rotation
+ * names its secret ("Anahtar yenileme: veritabanı parolası").
+ */
+export function useOperationLabel(): (type: string | null | undefined, params?: Record<string, unknown> | null) => string {
+  const t = useTranslations("system.operations");
+  const secret = useSecretLabel();
+  return useCallback(
+    (type, params) => {
+      if (!type) return "";
+      const label = OPERATION_KEYS.has(type) ? t(type.replaceAll(".", "_") as Parameters<typeof t>[0]) : type;
+      if (type === "secret.rotate" && typeof params?.secret === "string" && params.secret !== "") {
+        return t("withSecret", { operation: label, secret: secret(params.secret) });
+      }
+      return label;
+    },
+    [t, secret],
+  );
+}
+
+const STEP_NAMES = [
+  "preflight",
+  "backup",
+  "manifest",
+  "archive",
+  "record",
+  "restart",
+  "health",
+  "switch",
+  "collect",
+  "package",
+  // backup.restore (O4)
+  "maintenance",
+  "stop",
+  "keep",
+  "restore",
+  "recover",
+  "finalize",
+  "start",
+  "rollback",
+  // backup.verify with drill, backup.offsite (O4)
+  "drill",
+  "verify",
+  "copy",
+  "check",
+  "retention",
+  "test",
+  // update.run, update.rollback (O5)
+  "checks",
+  "images",
+  "rehearsal",
+  "snapshot",
+  "swap",
+  "maintenance-off",
+  "agent",
+  // config.apply (O3)
+  "render",
+  "validate",
+  "write",
+  "recreate",
+  // hardening.audit, admin.reset_mfa (O7)
+  "prune",
+  "store",
+  "database",
+  "lookup",
+];
+
+/** Phases of the rdl-sis migration tool (`@@phase` markers) and the agent's own import steps (O9). */
+export const IMPORT_STEP_NAMES = [
+  "connect",
+  "restore",
+  "check",
+  "snapshot",
+  "preflight",
+  "units",
+  "people",
+  "publications",
+  "records",
+  "rejections",
+  "baseline",
+  "redirects",
+  "report",
+  "backup",
+  "maintenance-on",
+  "maintenance-off",
+] as const;
+
+/** Step label; with the job type, import jobs use their own phase names ("check" = source check, not offsite). */
+export function useStepLabel(): (name: string, type?: string | null) => string {
   const t = useTranslations("system.steps");
-  return useCallback((name) => (STEP_NAMES.includes(name) ? t(name as Parameters<typeof t>[0]) : name), [t]);
+  const ti = useTranslations("system.import.steps");
+  return useCallback(
+    (name, type) => {
+      if (type?.startsWith("import.") && (IMPORT_STEP_NAMES as readonly string[]).includes(name)) {
+        return ti(name as (typeof IMPORT_STEP_NAMES)[number]);
+      }
+      return STEP_NAMES.includes(name) ? t(name as Parameters<typeof t>[0]) : name;
+    },
+    [t, ti],
+  );
 }
 
 /** Human duration ("3 sa 12 dk") from seconds. */
@@ -284,7 +388,73 @@ export const EXPLAINED_CODES = [
   "backup_invalid",
   "invalid_backup",
   "unknown_operation",
+  // backups (O4)
+  "restore_failed",
+  "rollback_failed",
+  "target_out_of_range",
+  "drill_failed",
+  "offsite_failed",
+  "offsite_not_configured",
+  "secrets_missing",
+  "confirmation_mismatch",
+  "backup_not_restorable",
+  "download_link_invalid",
+  // updates (O5)
+  "agent_rehearsal_failed",
+  "digest_mismatch",
+  "health_gate_failed",
+  "image_load_failed",
+  "image_missing",
+  "image_pull_failed",
+  "not_eligible",
+  "precheck_failed",
+  "prechecks_failed",
+  "rehearsal_failed",
+  "release_unknown",
+  "rollback_unavailable",
+  "rollback_not_available",
+  "signature_invalid",
+  "window_closed",
+  "unreachable",
+  "update_not_available",
+  "update_not_eligible",
+  "update_in_progress",
+  "update_scheduled",
+  "schedule_not_pending",
+  "invalid_version",
+  "invalid_channel",
+  "invalid_window",
+  "invalid_time_zone",
+  // configuration (O3)
+  "config_conflict",
+  "config_invalid",
+  "recreate_failed",
+  "config_apply_running",
+  "invalid_settings",
+  // certificates and secrets (O6)
+  "secret_rotation_running",
+  "rotation_failed",
+  "api_not_switched",
+  "reseal_failed",
+  "reseal_timeout",
+  // hardening and migration package (O7)
+  "hardening_not_run",
+  "not_acknowledgeable",
+  "passphrase_too_short",
+  "passphrase_too_long",
+  "migration_export_open",
+  // rdl-sis import (O9)
+  "import_failed",
+  "preflight_blocking",
+  "import_session_open",
+  "import_invalid_state",
+  "import_restored_since",
+  "upload_too_large",
+  "checksum_mismatch",
 ] as const;
+
+/** Codes whose explanation differs for a secret rotation (system.errors.secret_rotate.<code>). */
+const SECRET_ROTATE_CODES = ["precheck_failed", "rolled_back", "rollback_failed", "interrupted"];
 
 export interface Explanation {
   code: string;
@@ -295,7 +465,10 @@ export interface Explanation {
 }
 
 /** Problem code (or ApiError) → what happened / what the system did / what you need to do. */
-export function useExplain(): (source: unknown, extra?: { phase?: string | null; allowed?: string[] | null }) => Explanation {
+export function useExplain(): (
+  source: unknown,
+  extra?: { phase?: string | null; allowed?: string[] | null; operation?: string | null },
+) => Explanation {
   const t = useTranslations("system.errors");
   const tc = useTranslations("system.common");
   const problem = useProblemMessage();
@@ -312,6 +485,16 @@ export function useExplain(): (source: unknown, extra?: { phase?: string | null;
       if ((EXPLAINED_CODES as readonly string[]).includes(code)) {
         type K = Parameters<typeof t>[0];
         const values = { phase: phase ?? tc("unknown"), allowed: (allowed ?? ["api", "web", "valkey", "caddy"]).join(", ") };
+        if (extra?.operation === "secret.rotate" && SECRET_ROTATE_CODES.includes(code)) {
+          const base = `secret_rotate.${code}`;
+          return {
+            code,
+            title: t(`${base}.title` as K),
+            what: t(`${base}.what` as K),
+            did: t(`${base}.did` as K),
+            todo: t(`${base}.todo` as K),
+          };
+        }
         return {
           code,
           title: t(`${code}.title` as K),
@@ -338,16 +521,18 @@ export interface ErrorExplanationProps {
   /** Redacted English detail (job errorDetail), shown under "Details". */
   detail?: string | null;
   phase?: string | null;
+  /** Operation of the job (some codes are explained per operation, e.g. secret.rotate). */
+  operation?: string | null;
   variant?: "danger" | "warning" | "info";
   className?: string;
   /** Extra content inside the callout (e.g. the lock holder). */
   children?: ReactNode;
 }
 
-export function ErrorExplanation({ error, detail, phase, variant = "danger", className, children }: ErrorExplanationProps) {
+export function ErrorExplanation({ error, detail, phase, operation, variant = "danger", className, children }: ErrorExplanationProps) {
   const t = useTranslations("system.common");
   const explain = useExplain();
-  const e = explain(error, { phase });
+  const e = explain(error, { phase, operation });
   return (
     <Callout variant={variant} title={e.title} className={className}>
       <dl className="mt-1 flex flex-col gap-2 text-fg">
@@ -487,7 +672,7 @@ export interface ActionDialogProps {
   onConfirm: (reason: string | null) => Promise<void>;
   /** Extra rendering for an error (e.g. lock holder with "break stale lock"). */
   renderError?: (error: unknown) => ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 /** Dialog for system actions: written reason (5–1000), consequences, three-part errors. */
@@ -574,7 +759,7 @@ export function JobStartedNotice({ job, onDismiss }: { job: OpsJob; onDismiss?: 
   return (
     <Callout
       variant="success"
-      title={t("jobStartedTitle", { operation: op(job.type) })}
+      title={t("jobStartedTitle", { operation: op(job.type, job.params) })}
       action={
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm" variant="secondary">

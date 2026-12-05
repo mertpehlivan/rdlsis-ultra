@@ -160,12 +160,12 @@ class SecurityReviewFlowTest {
         account(other, otherEmail);
         admin.post("/api/v1/admin/access/assignments", Map.of("userId", userId(mgrEmail).toString(),
                 "roleCode", "SEC_SCOPED_" + n.toUpperCase(), "scopeUnitId", faculty,
-                "validFrom", LocalDate.now().toString(), "reason", "test")).andExpect(status().isCreated());
+                "validFrom", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "reason", "test")).andExpect(status().isCreated());
         mgrC.enableMfa();
 
         // more rights than the grantor holds on the scope → refused; institution-wide scope → refused
         Map<String, Object> grant = new HashMap<>(Map.of("userId", userId(otherEmail).toString(), "roleCode", "SISTEM_YONETICISI",
-                "scopeUnitId", dept, "validFrom", LocalDate.now().toString(), "reason", "escalation"));
+                "scopeUnitId", dept, "validFrom", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "reason", "escalation"));
         mgrC.post("/api/v1/admin/access/assignments", grant).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("role_grant_exceeds_own_rights"));
         grant.put("roleCode", "SEC_PEOPLE_" + n.toUpperCase());
@@ -189,7 +189,7 @@ class SecurityReviewFlowTest {
         String b = person("Berk", "İki" + n);
         Map<String, Object> bDetail = json(admin.get("/api/v1/admin/people/" + b));
         String bAffiliation = (String) ((List<Map<String, Object>>) bDetail.get("affiliations")).getFirst().get("id");
-        admin.post("/api/v1/admin/people/" + a + "/affiliations/" + bAffiliation + "/end", Map.of("lastDay", LocalDate.now().toString()))
+        admin.post("/api/v1/admin/people/" + a + "/affiliations/" + bAffiliation + "/end", Map.of("lastDay", LocalDate.now(java.time.ZoneOffset.UTC).toString()))
                 .andExpect(status().isNotFound());
         assertThat(jdbc.queryForObject("select end_date from affiliation where id = ?", LocalDate.class, UUID.fromString(bAffiliation)))
                 .isNull();
@@ -239,7 +239,7 @@ class SecurityReviewFlowTest {
         String email = "priv." + n + "@example.edu";
         TestClient c = account(p, email);
         admin.post("/api/v1/admin/access/assignments", Map.of("userId", userId(email).toString(), "roleCode", "SISTEM_YONETICISI",
-                "validFrom", LocalDate.now().toString(), "reason", "test")).andExpect(status().isCreated());
+                "validFrom", LocalDate.now(java.time.ZoneOffset.UTC).toString(), "reason", "test")).andExpect(status().isCreated());
         // a stolen password alone cannot bind an authenticator to a privileged account
         c.post("/api/v1/auth/mfa/setup", Map.of("password", "Akademik-Parola-99")).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("mfa_enrolment_token_required"));

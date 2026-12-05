@@ -30,14 +30,14 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 need docker jq
-[[ " ${OUR_IMAGES[*]} " == *" $NAME "* ]] || die "--name must be one of: ${OUR_IMAGES[*]}"
+[[ " ${OUR_IMAGES[*]} ${VENDOR_IMAGES[*]} " == *" $NAME "* ]] || die "--name must be one of: ${OUR_IMAGES[*]} ${VENDOR_IMAGES[*]}"
 [[ "$PLATFORM" =~ ^linux/(amd64|arm64)$ ]] || die "--platform must be linux/amd64 or linux/arm64"
 [[ -n "$REPO" && "$REPO" != *@* ]] || die "--repo REGISTRY/PATH is required (no tag/digest)"
 is_semver "$VERSION" || die "--version must be X.Y.Z"
 DOCKERFILE=$REPO_ROOT/infra/docker/$NAME.Dockerfile
 [[ -f "$DOCKERFILE" ]] || die "missing $DOCKERFILE"
-# the agent embeds its version; every other image ignores an unused build arg
-[[ "$NAME" != agent ]] || BUILD_ARGS+=(--build-arg "VERSION=$VERSION")
+# the agent and the fleet board embed their version; every other image ignores an unused build arg
+[[ "$NAME" != agent && "$NAME" != fleet ]] || BUILD_ARGS+=(--build-arg "VERSION=$VERSION")
 
 META=$(mktemp)
 trap 'rm -f "$META"' EXIT

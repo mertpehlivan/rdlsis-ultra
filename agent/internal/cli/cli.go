@@ -24,28 +24,48 @@ import (
 
 	"rdlultra.net/agent/internal/auth"
 	"rdlultra.net/agent/internal/config"
+	"rdlultra.net/agent/internal/ops"
 	"rdlultra.net/agent/internal/version"
 )
 
-const usage = `ultra — RDL Ultra host CLI (break-glass; every action is recorded as source "cli")
+const usage = `ultra — RDL Ultra host CLI (root only; break-glass; every action is recorded as source "cli")
 
   ultra status                          overview
   ultra services                        containers, health, restarts
   ultra logs <service> [-n N] [-f]      redacted logs
   ultra restart <service> -r REASON     restart api|web|valkey|caddy
   ultra maintenance on|off -r REASON    visitor 503 page on/off
-  ultra backup -r REASON                full backup now (verified)
+  ultra backup [-r REASON]              full backup now (verified)
   ultra backups                         list backups
   ultra verify [<backup-id>|latest]     verify a backup
+  ultra restore <backup-id>|latest [--time RFC3339] -r REASON [--yes]
+                                        restore (point in time with --time); works while api/web are down
+  ultra update [--version V] -r REASON  update (default: newest eligible release); pre-update backup + rollback
+  ultra rollback [--version V] -r REASON [--yes]   roll the last update back (within 7 days)
+  ultra updates [--refresh]             signed releases available (update.check)
+  ultra audit [--no-host]               hardening audit (host facts: sshd, firewall, NTP, ports) and its result
   ultra diag [-o FILE]                  redacted diagnostic bundle (zip)
+  ultra admin reset-mfa <email> -r REASON [--yes]
+                                        break-glass MFA reset: prints a one-time enrolment token (24 h)
+  ultra export-migration [-o FILE] [--passphrase-file F | --passphrase-stdin] -r REASON [--yes]
+                                        migration package for a new server (*.ultra)
+  ultra migration verify FILE [--passphrase-file F | --passphrase-stdin] [--target-version V]
+  ultra migration unpack FILE --home DIR [--domain D] [--target-version V] [--force] [passphrase flags]
+  ultra migration import -r REASON [--yes]   restore an unpacked package (install.sh --restore runs these)
   ultra jobs | job <id> [-f]            job list / detail (follow logs)
   ultra cancel <id> -r REASON           cancel a running job
   ultra lock | lock break -r REASON     operations lock (break only when stale)
   ultra heartbeat                       fleet heartbeat payload preview (K28)
+  ultra config [show]                   installed infrastructure settings (config.current)
+  ultra config apply FILE -r REASON [--yes]   apply a settings document (JSON) — the panel is the normal path
+  ultra config bootstrap --templates DIR --config-dir DIR --server-ip IP [--domain D --email E] [--http-proxy URL]
+                                        render the first configuration (install.sh; no agent needed)
   ultra ops                             operation catalogue
   ultra version
 
-Not yet available: restore (O4), update/rollback (O5), admin reset-mfa / export-migration (O7).
+Destructive commands ask for a typed confirmation unless --yes is given. Restore, rollback and the migration
+export are four-eyes operations in the panel; from the host CLI they run as break-glass (root on the server),
+recorded as such in the agent's job history and in the audit log.
 Global: --socket PATH  --key-file PATH  --json
 `
 
@@ -81,12 +101,22 @@ func Main(args []string) int {
 		return 0
 	}
 	switch rest[0] {
-	case "restore":
-		return notYet("restore", "O4")
-	case "update", "rollback":
-		return notYet(rest[0], "O5")
-	case "admin", "export-migration":
-		return notYet(rest[0], "O7")
+	case "config":
+		if len(rest) > 1 && rest[1] == "bootstrap" {
+			return configBootstrap(rest[2:])
+		}
+	case "migration":
+		if len(rest) > 1 && (rest[1] == "verify" || rest[1] == "unpack") {
+			if rest[1] == "unpack" && !isRoot() {
+				fmt.Fprintln(os.Stderr, "ultra migration unpack must run as root")
+				return 2
+			}
+			return migrationLocal(rest[1], rest[2:])
+		}
+	}
+	if !isRoot() {
+		fmt.Fprintln(os.Stderr, "ultra: run as root on the Ultra host (sudo ultra …): the CLI is the break-glass path and talks to the agent's root-only socket")
+		return 2
 	}
 	kb, err := os.ReadFile(*keyFile)
 	if err != nil {
@@ -118,10 +148,8 @@ type exitErr int
 
 func (e exitErr) Error() string { return fmt.Sprintf("exit %d", int(e)) }
 
-func notYet(cmd, phase string) int {
-	fmt.Fprintf(os.Stderr, "ultra %s is not available yet (planned for phase %s). Emergency procedure: see infra/README.md.\n", cmd, phase)
-	return 3
-}
+// isRoot is replaced in tests.
+var isRoot = func() bool { return os.Geteuid() == 0 }
 
 func actor() string {
 	name := os.Getenv("SUDO_USER")
@@ -209,13 +237,20 @@ func flags(name string, args []string) (*flag.FlagSet, *string, *bool, *int, *st
 	follow := fs.Bool("f", false, "follow")
 	n := fs.Int("n", 200, "lines")
 	out := fs.String("o", "", "output file")
+	fs.Bool("refresh", false, "fetch the release site first")
+	fs.Bool("yes", false, "do not ask for confirmation")
+	fs.Bool("no-host", false, "audit without host facts")
+	fs.String("time", "", "restore target time")
+	fs.String("version", "", "release version")
+	fs.String("passphrase-file", "", "passphrase file")
+	fs.Bool("passphrase-stdin", false, "passphrase on stdin")
 	// allow flags after positional arguments
 	var pos, fl []string
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if strings.HasPrefix(a, "-") {
 			fl = append(fl, a)
-			if (a == "-r" || a == "--reason" || a == "-n" || a == "-o") && i+1 < len(args) {
+			if (a == "-r" || a == "--reason" || a == "-n" || a == "-o" || a == "--time" || a == "--version" || a == "--passphrase-file") && i+1 < len(args) {
 				fl = append(fl, args[i+1])
 				i++
 			}
@@ -276,6 +311,70 @@ func (c *client) run(args []string) error {
 		return c.submitAndFollow("maintenance."+pos[0], map[string]any{}, *reason)
 	case "backup":
 		return c.submitAndFollow("backup.run", map[string]any{}, *reason)
+	case "update":
+		v := flagString(fs, "version")
+		if v == "" && len(pos) == 1 {
+			v = pos[0]
+		}
+		return c.update(v, *reason, flagBool(fs, "yes"))
+	case "restore":
+		if len(pos) != 1 {
+			return errors.New("usage: ultra restore <backup-id>|latest [--time RFC3339] -r REASON [--yes]")
+		}
+		return c.restore(pos[0], flagString(fs, "time"), *reason, flagBool(fs, "yes"))
+	case "rollback":
+		return c.rollback(flagString(fs, "version"), *reason, flagBool(fs, "yes"))
+	case "audit":
+		return c.audit(!flagBool(fs, "no-host"))
+	case "admin":
+		if len(pos) != 2 || pos[0] != "reset-mfa" {
+			return errors.New("usage: ultra admin reset-mfa <email> -r REASON [--yes]")
+		}
+		return c.resetMFA(pos[1], *reason, flagBool(fs, "yes"))
+	case "export-migration":
+		return c.exportMigration(*out, *reason, flagBool(fs, "yes"), passphraseSource{file: flagString(fs, "passphrase-file"), stdin: flagBool(fs, "passphrase-stdin")})
+	case "migration":
+		if len(pos) == 1 && pos[0] == "import" {
+			return c.migrationImport(*reason, flagBool(fs, "yes"))
+		}
+		var v any
+		if err := c.getJSON("/v1/migration", &v); err != nil {
+			return err
+		}
+		c.print(v)
+		return nil
+	case "updates":
+		path := "/v1/updates"
+		if fs.Lookup("refresh") != nil && fs.Lookup("refresh").Value.String() == "true" {
+			path += "?refresh=1"
+		}
+		var v map[string]any
+		if err := c.getJSON(path, &v); err != nil {
+			return err
+		}
+		if c.json {
+			c.print(v)
+			return nil
+		}
+		tw := tabwriter.NewWriter(c.out, 0, 2, 2, ' ', 0)
+		fmt.Fprintf(tw, "installed: %v (%v)\tchecked: %v\n", v["current"], v["channel"], v["checkedAt"])
+		if e, ok := v["checkError"].(map[string]any); ok {
+			fmt.Fprintf(tw, "last check failed: %v %v\n", e["code"], e["detail"])
+		}
+		fmt.Fprintln(tw, "VERSION\tELIGIBLE\tSOURCE\tCHANGED")
+		as, _ := v["available"].([]any)
+		for _, a := range as {
+			m, _ := a.(map[string]any)
+			el := fmt.Sprint(m["eligible"])
+			if r, ok := m["ineligibleReason"].(string); ok && r != "" {
+				el += " (" + r + ")"
+			}
+			fmt.Fprintf(tw, "%v\t%s\t%v\t%v\n", m["version"], el, m["source"], m["changed"])
+		}
+		if rb, ok := v["rollback"].(map[string]any); ok && rb["available"] == true {
+			fmt.Fprintf(tw, "rollback to %v offered until %v (%v)\n", rb["toVersion"], rb["until"], rb["mode"])
+		}
+		return tw.Flush()
 	case "backups":
 		var v map[string]any
 		if err := c.getJSON("/v1/backups", &v); err != nil {
@@ -376,16 +475,37 @@ func (c *client) run(args []string) error {
 		}
 		c.print(v)
 		return nil
+	case "config":
+		if len(pos) == 2 && pos[0] == "apply" {
+			return c.configApply(pos[1], *reason, flagBool(fs, "yes"))
+		}
+		if len(pos) > 0 && pos[0] != "show" {
+			break
+		}
+		var v any
+		if err := c.getJSON("/v1/config", &v); err != nil {
+			return err
+		}
+		c.print(v)
+		return nil
 	}
 	fmt.Fprint(os.Stderr, usage)
 	return exitErr(2)
 }
 
 func (c *client) submit(typ string, params map[string]any, reason string) (map[string]any, error) {
+	return c.submitWith(typ, params, reason, nil)
+}
+
+// submitWith adds the break-glass approval (four-eyes operations from the host CLI) and in-memory secrets.
+func (c *client) submitWith(typ string, params map[string]any, reason string, extra map[string]any) (map[string]any, error) {
 	if reason == "" && typ == "backup.run" {
 		reason = "manual backup from the host CLI"
 	}
 	body := map[string]any{"type": typ, "params": params, "requestedBy": actor(), "reason": reason}
+	for k, v := range extra {
+		body[k] = v
+	}
 	resp, err := c.do(http.MethodPost, "/v1/jobs", body, map[string]string{"Idempotency-Key": auth.NewNonce()})
 	if err != nil {
 		var ae *apiError
@@ -544,4 +664,36 @@ func printStatus(w io.Writer, st map[string]any) error {
 		}
 	}
 	return tw.Flush()
+}
+
+// configBootstrap renders the first configuration locally (install.sh): no agent, no key, no Docker.
+func configBootstrap(args []string) int {
+	fs := flag.NewFlagSet("config bootstrap", flag.ContinueOnError)
+	var o ops.BootstrapOptions
+	fs.StringVar(&o.Templates, "templates", "", "")
+	fs.StringVar(&o.ConfigDir, "config-dir", "", "")
+	fs.StringVar(&o.Domain, "domain", "", "")
+	fs.StringVar(&o.Email, "email", "", "")
+	fs.StringVar(&o.ServerIP, "server-ip", "", "")
+	fs.StringVar(&o.HTTPProxy, "http-proxy", "", "")
+	if err := fs.Parse(args); err != nil || fs.NArg() > 0 {
+		fmt.Fprintln(os.Stderr, "usage: ultra config bootstrap --templates DIR --config-dir DIR --server-ip IP [--domain D --email E] [--http-proxy URL]")
+		return 2
+	}
+	res, err := ops.Bootstrap(o)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "ultra config bootstrap:", err)
+		return 1
+	}
+	for _, w := range res.Warnings {
+		fmt.Fprintln(os.Stderr, "warning:", w)
+	}
+	fmt.Printf("settings version %d (%s)\n", res.SettingsVersion, res.Source)
+	for _, f := range res.Written {
+		fmt.Println("written  ", f)
+	}
+	for _, f := range res.Unchanged {
+		fmt.Println("unchanged", f)
+	}
+	return 0
 }
