@@ -41,7 +41,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useReturnFocus } from "@/components/ui/return-focus";
 import { CvNavTree } from "@/features/cv/cv-nav-tree";
@@ -119,23 +119,26 @@ function SideNav({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () => vo
               const Icon = ICONS[item.icon];
               const active = isActive(pathname, item.href);
               return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-e-md border-s-[3px] px-3 py-2 text-sm transition-colors",
-                      active
-                        ? "border-accent bg-accent-soft font-semibold text-accent"
-                        : "border-transparent text-fg/80 hover:bg-surface-2 hover:text-fg",
-                    )}
-                  >
-                    <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted")} aria-hidden="true" />
-                    {t(item.labelKey)}
-                  </Link>
+                <Fragment key={item.href}>
+                  <li>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-3 rounded-e-md border-s-[3px] px-3 py-2 text-sm transition-colors",
+                        active
+                          ? "border-accent bg-accent-soft font-semibold text-accent"
+                          : "border-transparent text-fg/80 hover:bg-surface-2 hover:text-fg",
+                      )}
+                    >
+                      <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted")} aria-hidden="true" />
+                      {t(item.labelKey)}
+                    </Link>
+                  </li>
+                  {/* record groups are sidebar rows of their own, right after "My CV" */}
                   {item.recordTypes ? <CvNavTree cvHref={item.href} onNavigate={onNavigate} /> : null}
-                </li>
+                </Fragment>
               );
             })}
           </ul>

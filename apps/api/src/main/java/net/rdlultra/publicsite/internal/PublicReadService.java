@@ -198,12 +198,26 @@ class PublicReadService {
 
     // ---------------------------------------------------------------- publications
 
+    /**
+     * A work in a public list. {@code detail} is filled only on request (the profile's publication cards): type code,
+     * bibliographic reference, abstract, open access, keywords, SDGs, provider indicators, linked authors, indexes,
+     * quartiles, citations per source and identifiers — never anything the work page itself does not show.
+     */
     record WorkRow(String publicId, String slug, String title, Integer year, String type, String venue,
-                   List<String> authors, String doi, Instant updatedAt) {
+                   List<String> authors, String doi, Instant updatedAt, Map<String, Object> detail) {
+
+        WorkRow withDetail(Map<String, Object> d) {
+            return new WorkRow(publicId, slug, title, year, type, venue, authors, doi, updatedAt, d);
+        }
     }
 
     Page<WorkRow> publications(String q, Integer yearFrom, Integer yearTo, String type, String researcherSlug,
                                String unitSlug, String locale, int page, int size) {
+        return publications(q, yearFrom, yearTo, type, researcherSlug, unitSlug, locale, page, size, false);
+    }
+
+    Page<WorkRow> publications(String q, Integer yearFrom, Integer yearTo, String type, String researcherSlug,
+                               String unitSlug, String locale, int page, int size, boolean detail) {
         List<Object> args = new ArrayList<>();
         StringBuilder where = new StringBuilder("w.deleted_at is null and w.visibility = 'PUBLIC'");
         if (q != null && !q.isBlank()) {
@@ -237,8 +251,9 @@ class PublicReadService {
         List<Object> pageArgs = new ArrayList<>(args);
         pageArgs.add(size);
         pageArgs.add((long) page * size);
+        List<UUID> ids = new ArrayList<>();
         List<WorkRow> rows = jdbc.query("""
-                select w.public_id, %s as title, coalesce(w.title ->> (w.title ->> 'lang'), '') as original_title,
+                select w.id, w.public_id, %s as title, coalesce(w.title ->> (w.title ->> 'lang'), '') as original_title,
                   w.year, %s as type_label, w.venue_name, w.updated_at,
                   (select string_agg(c.name, '||' order by c.position) from publication_contributor c where c.publication_id = w.id) as authors,
                   (select value from publication_identifier i where i.publication_id = w.id and i.scheme = 'doi' and i.deleted_at is null limit 1) as doi
@@ -246,15 +261,95 @@ class PublicReadService {
                 where %s order by w.year desc nulls last, w.updated_at desc limit ? offset ?""".formatted(
                         workTitle("w.title", locale), label("r.labels", locale), where),
                 (rs, i) -> {
+                    ids.add(rs.getObject("id", UUID.class));
                     String title = rs.getString("title");
                     String authors = rs.getString("authors");
                     // canonical slug: from the ORIGINAL-language title (same rule as the sitemap), never the UI locale
                     return new WorkRow(rs.getString("public_id"), Slugs.slugify(rs.getString("original_title"), 80), title,
                             (Integer) rs.getObject("year", Integer.class), rs.getString("type_label"),
                             rs.getString("venue_name"), authors == null ? List.of() : List.of(authors.split("\\|\\|")),
-                            rs.getString("doi"), rs.getTimestamp("updated_at").toInstant());
+                            rs.getString("doi"), rs.getTimestamp("updated_at").toInstant(), null);
                 }, pageArgs.toArray());
+        if (detail && !rows.isEmpty()) {
+            Map<UUID, Map<String, Object>> details = details(ids, locale);
+            List<WorkRow> withDetail = new ArrayList<>(rows.size());
+            for (int i = 0; i < rows.size(); i++) {
+                withDetail.add(rows.get(i).withDetail(details.get(ids.get(i))));
+            }
+            rows = withDetail;
+        }
         return new Page<>(rows, page, size, total == null ? 0 : total);
+    }
+
+    /** Card details of a page of works: one query per facet for the whole page (no N+1). */
+    private Map<UUID, Map<String, Object>> details(List<UUID> ids, String locale) {
+        String any = ids.stream().map(UUID::toString).collect(java.util.stream.Collectors.joining(",", "{", "}"));
+        Map<UUID, Map<String, Object>> out = new LinkedHashMap<>();
+        for (Map<String, Object> w : jdbc.queryForList("""
+                select w.id, w.publication_type as type_code, w.abstract::text as abstract, w.volume, w.issue, w.pages,
+                  w.language, w.url, w.open_access, %s as open_access_label, coalesce((o.meta ->> 'open')::boolean, false) as open,
+                  w.keywords, w.sdgs, w.fwci, w.citation_percentile, w.author_count,
+                  coalesce(cardinality(w.countries), 0) > 1 as international
+                from publication w left join ref_item o on o.list_code = 'open_access_status' and o.code = w.open_access
+                where w.id = any(?::uuid[])""".formatted(label("o.labels", locale)), any)) {
+            Map<String, Object> d = new LinkedHashMap<>();
+            UUID id = (UUID) w.get("id");
+            d.put("typeCode", w.get("type_code"));
+            d.put("abstract", parse(w.get("abstract")));
+            d.put("volume", w.get("volume"));
+            d.put("issue", w.get("issue"));
+            d.put("pages", w.get("pages"));
+            d.put("language", w.get("language"));
+            d.put("url", w.get("url"));
+            d.put("openAccess", w.get("open_access"));
+            d.put("openAccessLabel", w.get("open_access_label"));
+            d.put("open", w.get("open"));
+            d.put("keywords", arr(w.get("keywords")));
+            d.put("sdgs", arr(w.get("sdgs")));
+            d.put("fwci", w.get("fwci"));
+            d.put("citationPercentile", w.get("citation_percentile"));
+            d.put("authorCount", w.get("author_count"));
+            d.put("international", w.get("international"));
+            for (String facet : List.of("contributors", "indexes", "quartiles", "citations", "identifiers")) {
+                d.put(facet, new ArrayList<Map<String, Object>>());
+            }
+            out.put(id, d);
+        }
+        facet(out, "contributors", """
+                select c.publication_id as work, c.name, c.is_corresponding as corresponding,
+                  case when p.id is not null and p.public_profile and p.status = 'ACTIVE' and p.deleted_at is null then p.slug end as researcher_slug
+                from publication_contributor c left join person p on p.id = c.person_id
+                where c.publication_id = any(?::uuid[]) order by c.publication_id, c.position""", any);
+        facet(out, "indexes", """
+                select i.publication_id as work, i.index_code as code, %s as label
+                from publication_index i left join ref_item r on r.list_code = 'index' and r.code = i.index_code
+                where i.publication_id = any(?::uuid[])
+                group by i.publication_id, i.index_code, r.labels, r.meta
+                order by i.publication_id, coalesce((r.meta ->> 'tier')::int, 99), i.index_code""".formatted(
+                        label("r.labels", locale)), any);
+        facet(out, "quartiles", """
+                select publication_id as work, source, best_quartile as quartile, metric_year
+                from publication_quartile where publication_id = any(?::uuid[]) and best_quartile is not null
+                order by publication_id, case source when 'JCR' then 0 when 'SJR' then 1 else 2 end, source""", any);
+        facet(out, "citations", """
+                select publication_id as work, source, citations from publication_source_metric
+                where publication_id = any(?::uuid[]) and active and citations is not null
+                order by publication_id, citations desc, source""", any);
+        facet(out, "identifiers", """
+                select publication_id as work, scheme, value from publication_identifier
+                where publication_id = any(?::uuid[]) and deleted_at is null and scheme <> 'doi'
+                order by publication_id, scheme""", any);
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void facet(Map<UUID, Map<String, Object>> out, String key, String sql, String ids) {
+        for (Map<String, Object> row : rows(sql, ids)) {
+            Map<String, Object> d = out.get((UUID) row.remove("work"));
+            if (d != null) {
+                ((List<Map<String, Object>>) d.get(key)).add(row);
+            }
+        }
     }
 
     /** Everything a work page needs: content, Highwire citation_* data and JSON-LD source fields. */

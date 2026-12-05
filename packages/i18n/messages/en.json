@@ -59,7 +59,7 @@
     "audit": "Audit log",
     "masterData": "Master data",
     "integrations": "Integrations",
-    "cv": "Academic CV",
+    "cv": "Profile",
     "inbox": "Inbox",
     "units": "Organisation",
     "people": "People",
@@ -1124,8 +1124,8 @@
     "restrictedBadge": "restricted list"
   },
   "cv": {
-    "title": "Academic CV",
-    "description": "Your publications, projects and other academic activities. Records follow the institution's form definitions; you decide their visibility on the public profile.",
+    "title": "Profile",
+    "description": "Your photo, employment history, language proficiency and contact details. Your publications, projects and other academic records are in the menu on the left; you decide what the public profile shows.",
     "noPersonTitle": "Your account is not linked to a person record",
     "noPersonBody": "The CV and the inbox are available to accounts linked to the institution's person records. Contact your system administrator to have your account linked.",
     "loading": "Loading records…",
@@ -2220,7 +2220,27 @@
       "photoAlt": "Photo of {name}",
       "navRecords": "Academic CV",
       "recordCount": "{count, plural, one {# record} other {# records}}",
-      "recordOngoing": "ongoing"
+      "recordOngoing": "ongoing",
+      "powerTitle": "Publication power graph",
+      "powerBadge": "Time × Impact × Citations",
+      "powerNote": "Large bubbles towards the top right are the most recent, high-impact (Q) and most-cited publications.",
+      "powerOther": "Other",
+      "powerYear": "Year",
+      "powerQuartile": "Impact (Q)",
+      "powerIndex": "Index",
+      "powerCitations": "Citations",
+      "powerCitationsCount": "{count, plural, one {# citation} other {# citations}}",
+      "powerSummary": "{count, plural, one {# publication} other {# publications}} by year, quartile and citations"
+    },
+    "card": {
+      "showAbstract": "Show abstract",
+      "fwci": "FWCI {value}",
+      "topPercent": "Top {value}% cited",
+      "international": "International co-authorship",
+      "sdg": "SDG {n}",
+      "authorCount": "{count, plural, one {# author} other {# authors}}",
+      "corresponding": "Corresponding author",
+      "citationsBySource": "Citations by source"
     }
   },
   "publicsite": {

@@ -100,9 +100,10 @@ class PublicController {
             @RequestParam(required = false) Integer yearTo, @RequestParam(required = false) String type,
             @RequestParam(required = false) String researcher, @RequestParam(required = false) String unit,
             @RequestParam(defaultValue = "tr") String locale, @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size, jakarta.servlet.http.HttpServletRequest req) {
+            @RequestParam(defaultValue = "20") int size, @RequestParam(defaultValue = "false") boolean detail,
+            jakarta.servlet.http.HttpServletRequest req) {
         searchBudget(q, req);
-        return ok(read.publications(q, yearFrom, yearTo, type, researcher, unit, locale, Math.max(page, 0), size(size)));
+        return ok(read.publications(q, yearFrom, yearTo, type, researcher, unit, locale, Math.max(page, 0), size(size), detail));
     }
 
     /** Accepts "{publicId}" or "{publicId}-{slug}"; the portal canonicalises the slug part. */

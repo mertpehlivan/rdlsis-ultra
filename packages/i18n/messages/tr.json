@@ -59,7 +59,7 @@
     "audit": "Denetim kaydı",
     "masterData": "Ana veriler",
     "integrations": "Entegrasyonlar",
-    "cv": "Akademik Özgeçmiş",
+    "cv": "Profil",
     "inbox": "Gelen kutusu",
     "units": "Organizasyon",
     "people": "Kişiler",
@@ -1124,8 +1124,8 @@
     "restrictedBadge": "kısıtlı liste"
   },
   "cv": {
-    "title": "Akademik Özgeçmiş",
-    "description": "Yayınlarınız, projeleriniz ve diğer akademik etkinlikleriniz. Kayıtlar kurumun form tanımlarına göre girilir; herkese açık profilde görünürlüğünü siz belirlersiniz.",
+    "title": "Profil",
+    "description": "Fotoğrafınız, iş deneyiminiz, dil yeterliğiniz ve iletişim bilgileriniz. Yayın, proje ve diğer akademik kayıtlarınız soldaki menüde; herkese açık profilde neyin görüneceğini siz belirlersiniz.",
     "noPersonTitle": "Hesabınız bir kişi kaydına bağlı değil",
     "noPersonBody": "Özgeçmiş ve gelen kutusu, kurumun kişi kaydına bağlı hesaplar içindir. Hesabınızın kişi kaydınıza bağlanması için sistem yöneticinize başvurun.",
     "loading": "Kayıtlar yükleniyor…",
@@ -2220,7 +2220,27 @@
       "photoAlt": "{name} fotoğrafı",
       "navRecords": "Akademik özgeçmiş",
       "recordCount": "{count, plural, one {# kayıt} other {# kayıt}}",
-      "recordOngoing": "devam ediyor"
+      "recordOngoing": "devam ediyor",
+      "powerTitle": "Yayın Gücü Grafiği",
+      "powerBadge": "Zaman × Etki × Atıf",
+      "powerNote": "Sağ üstteki büyük baloncuklar; en güncel, yüksek etkili (Q) ve çok atıf alan yayınları gösterir.",
+      "powerOther": "Diğer",
+      "powerYear": "Yıl",
+      "powerQuartile": "Etki (Q)",
+      "powerIndex": "İndeks",
+      "powerCitations": "Atıf",
+      "powerCitationsCount": "{count, plural, one {# atıf} other {# atıf}}",
+      "powerSummary": "{count, plural, one {# yayının} other {# yayının}} yıl, çeyrek dilim ve atıf sayısına göre dağılımı"
+    },
+    "card": {
+      "showAbstract": "Özeti göster",
+      "fwci": "FWCI {value}",
+      "topPercent": "Atıfta ilk %{value}",
+      "international": "Uluslararası ortak yazarlık",
+      "sdg": "SKA {n}",
+      "authorCount": "{count, plural, one {# yazar} other {# yazar}}",
+      "corresponding": "Sorumlu yazar",
+      "citationsBySource": "Kaynaklara göre atıf"
     }
   },
   "publicsite": {

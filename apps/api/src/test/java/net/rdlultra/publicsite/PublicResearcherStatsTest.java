@@ -119,7 +119,8 @@ class PublicResearcherStatsTest {
                 .andExpect(header().string("Cache-Control", "max-age=300, public")).andReturn().getResponse().getContentAsString();
         Map<String, Object> stats = net.rdlultra.shared.json.Json.read(body, Map.class);
         assertThat(stats).containsOnlyKeys("summary", "publicationsByYear", "publicationsByType", "topVenues", "topCoAuthors",
-                "sources", "citationsByYear", "openAccess", "authorship", "international", "fwci");
+                "sources", "citationsByYear", "openAccess", "authorship", "international", "fwci",
+                "publicationPower");
         assertThat(body).doesNotContain("Secret Venue").doesNotContain("Saklı").doesNotContain("Gizli eser")
                 .doesNotContain(hiddenSlug).doesNotContain("Cemre");
 
@@ -161,6 +162,43 @@ class PublicResearcherStatsTest {
         assertThat(cy.getFirst().get("year")).isEqualTo(y - 9);
         assertThat(cy.get(8)).isEqualTo(Map.of("year", y - 1, "bySource", Map.of("OPENALEX", 6, "WOS", 4)));
         assertThat(cy.get(9)).isEqualTo(Map.of("year", y, "bySource", Map.of("OPENALEX", 0, "WOS", 2)));
+
+        // power graph: public works only, citations = highest source count, JCR quartile first, strongest index
+        jdbc.update("insert into publication_quartile (publication_id, source, best_quartile, metric_year) values (?, 'SJR', 'Q1', 2022)", w1);
+        jdbc.update("insert into publication_quartile (publication_id, source, best_quartile, metric_year) values (?, 'JCR', 'Q2', 2022)", w1);
+        jdbc.update("insert into publication_index (publication_id, index_code, source) values (?, 'core:scopus', 'MANUAL')", w1);
+        jdbc.update("insert into publication_index (publication_id, index_code, source) values (?, 'wos:sci_e', 'MANUAL')", w1);
+        jdbc.update("insert into publication_index (publication_id, index_code, source) values (?, 'tr:trdizin', 'MANUAL')", w2);
+        List<Map<String, Object>> power = (List<Map<String, Object>>) json(anon.get("/api/v1/public/researchers/" + slug
+                + "/stats?locale=tr")).get("publicationPower");
+        assertThat(power).hasSize(3).noneMatch(x -> String.valueOf(x.get("title")).contains("Gizli"));
+        Map<String, Object> p1 = power.stream().filter(x -> String.valueOf(x.get("title")).startsWith("Birinci")).findFirst().orElseThrow();
+        assertThat(p1).containsEntry("year", 2022).containsEntry("quartile", "Q2").containsEntry("index", "SCIE")
+                .containsEntry("citations", 6);
+        Map<String, Object> p2 = power.stream().filter(x -> String.valueOf(x.get("title")).startsWith("İkinci")).findFirst().orElseThrow();
+        assertThat(p2).containsEntry("quartile", null).containsEntry("index", "TRDIZIN").containsEntry("citations", 2);
+        assertThat(power).anySatisfy(x -> assertThat(x).containsEntry("index", null).containsEntry("citations", 0));
+
+        // publication cards: details only on request, from the same public facts as the work page
+        List<Map<String, Object>> plain = (List<Map<String, Object>>) json(anon.get("/api/v1/public/publications?researcher=" + slug))
+                .get("items");
+        assertThat(plain).allSatisfy(x -> assertThat(x.get("detail")).isNull());
+        List<Map<String, Object>> cards = (List<Map<String, Object>>) json(anon.get("/api/v1/public/publications?researcher="
+                + slug + "&detail=true&locale=en")).get("items");
+        assertThat(cards).hasSize(3);
+        Map<String, Object> c1 = (Map<String, Object>) cards.stream().filter(x -> String.valueOf(x.get("title")).startsWith("Birinci"))
+                .findFirst().orElseThrow().get("detail");
+        assertThat(c1).containsEntry("typeCode", "core:article").containsEntry("openAccess", "core:gold").containsEntry("open", true)
+                .containsEntry("international", true);
+        assertThat((List<Map<String, Object>>) c1.get("indexes")).extracting(x -> x.get("code"))
+                .containsExactly("wos:sci_e", "core:scopus");
+        assertThat((List<Map<String, Object>>) c1.get("quartiles")).extracting(x -> x.get("source")).containsExactly("JCR", "SJR");
+        assertThat((List<Map<String, Object>>) c1.get("citations")).extracting(x -> x.get("source")).containsExactly("OPENALEX", "WOS");
+        List<Map<String, Object>> by = (List<Map<String, Object>>) c1.get("contributors");
+        assertThat(by).extracting(x -> x.get("name")).containsExactly("Sayar, Aylin", "Ortak, B.", "Gizli, C.", "Smith, John");
+        assertThat(by.get(0)).containsEntry("researcherSlug", slug).containsEntry("corresponding", true);
+        assertThat(by.get(1)).containsEntry("researcherSlug", slugOf(colleague));
+        assertThat(by.get(2)).containsEntry("researcherSlug", null);
 
         assertThat(stats.get("openAccess")).isEqualTo(Map.of("open", 1, "known", 2));
         assertThat(stats.get("authorship")).isEqualTo(Map.of("first", 2, "last", 2, "corresponding", 1, "known", 3));

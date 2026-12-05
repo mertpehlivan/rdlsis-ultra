@@ -70,10 +70,19 @@ class PublicStatsService {
     record Fwci(BigDecimal mean, BigDecimal median, int aboveWorldAverage, int known) {
     }
 
+    /**
+     * One work on the publication power graph (rdl-sis "Yayın Gücü Grafiği"): year × journal quartile × citations,
+     * coloured by its strongest index. Quartile: JCR when known, else the best of the other sources; null = none.
+     * Index: SCIE (SCI / SCI-Expanded), SSCI, AHCI, ESCI, SCOPUS, TRDIZIN or null. Citations: the highest count
+     * among the active sources (the same work counted by several databases is not added up).
+     */
+    record PowerPoint(String publicId, String title, int year, String quartile, String index, int citations) {
+    }
+
     record ResearcherStats(Summary summary, List<YearCount> publicationsByYear, List<TypeCount> publicationsByType,
                            List<VenueCount> topVenues, List<CoAuthor> topCoAuthors, List<SourceProfile> sources,
                            List<CitationYear> citationsByYear, OpenAccess openAccess, Authorship authorship,
-                           International international, Fwci fwci) {
+                           International international, Fwci fwci, List<PowerPoint> publicationPower) {
     }
 
     private final JdbcTemplate jdbc;
@@ -98,7 +107,28 @@ class PublicStatsService {
         List<YearCount> byYear = byYear(id);
         List<SourceProfile> sources = sources(id);
         return new ResearcherStats(summary(total, byYear, sources), byYear, byType(id, locale), venues(id), coAuthors(id),
-                sources, citationsByYear(id), openAccess(id), authorship(id), international(id), fwci(id));
+                sources, citationsByYear(id), openAccess(id), authorship(id), international(id), fwci(id), power(id, locale));
+    }
+
+    private List<PowerPoint> power(UUID id, String locale) {
+        return jdbc.query(WORKS + """
+                select w.public_id, %s as title, w.year,
+                  (select q.best_quartile from publication_quartile q
+                     where q.publication_id = w.id and q.best_quartile in ('Q1', 'Q2', 'Q3', 'Q4')
+                     order by case when q.source = 'JCR' then 0 else 1 end, q.best_quartile limit 1) as quartile,
+                  (select case when bool_or(i.index_code in ('wos:sci', 'wos:sci_e')) then 'SCIE'
+                               when bool_or(i.index_code = 'wos:ssci') then 'SSCI'
+                               when bool_or(i.index_code = 'wos:ahci') then 'AHCI'
+                               when bool_or(i.index_code = 'wos:esci') then 'ESCI'
+                               when bool_or(i.index_code = 'core:scopus') then 'SCOPUS'
+                               when bool_or(i.index_code = 'tr:trdizin') then 'TRDIZIN' end
+                     from publication_index i where i.publication_id = w.id) as idx,
+                  coalesce((select max(m.citations) from publication_source_metric m
+                     where m.publication_id = w.id and m.active), 0) as citations
+                from w where w.year is not null order by w.year, w.public_id""".formatted(
+                        PublicReadService.workTitle("w.title", locale)),
+                (rs, i) -> new PowerPoint(rs.getString("public_id"), rs.getString("title"), rs.getInt("year"),
+                        rs.getString("quartile"), rs.getString("idx"), rs.getInt("citations")), id);
     }
 
     // ---------------------------------------------------------------- publications

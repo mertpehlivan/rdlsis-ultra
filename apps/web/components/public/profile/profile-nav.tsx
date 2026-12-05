@@ -4,17 +4,8 @@ import {
   BriefcaseBusiness,
   ChevronDown,
   Contact,
-  Award,
-  Database,
-  FlaskConical,
-  FolderKanban,
-  FolderOpen,
-  GraduationCap,
   Languages,
-  Landmark,
   Lightbulb,
-  Palette,
-  ShieldCheck,
   Microscope,
   LayoutDashboard,
   ScrollText,
@@ -24,6 +15,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import type { PublicRecordType } from "@/lib/public/types";
+import { recordGroupIcon } from "@/lib/record-group-icons";
 import { cn } from "@/lib/utils";
 
 export const PROFILE_TABS = [
@@ -79,18 +71,6 @@ const ICONS: Record<ProfileTab, LucideIcon> = {
   records: ScrollText,
 };
 
-/** Icons of the record groups (record_group reference list); a group added by an institution gets a folder. */
-const GROUP_ICONS: Record<string, LucideIcon> = {
-  projects: FolderKanban,
-  intellectual_property: ShieldCheck,
-  scientific_activities: FlaskConical,
-  achievements: Award,
-  scientific_data: Database,
-  art_works: Palette,
-  institutional_reputation: Landmark,
-  education: GraduationCap,
-  professional_experience: BriefcaseBusiness,
-};
 
 /**
  * Section menu of the public profile, drawn like the panel sidebar a signed-in user sees: uppercase group headings,
@@ -306,7 +286,7 @@ export async function ProfileNav({
   const recordGroup = (g: (typeof recordGroups)[number]) => {
     const open =
       active === "records" && g.types.some((x) => x.code === activeRecordType);
-    const Icon = GROUP_ICONS[g.code] ?? FolderOpen;
+    const Icon = recordGroupIcon(g.code);
     return (
       <li key={g.code}>
         <details open={open} className="group/rg">

@@ -30,7 +30,7 @@ import {
   PublicLanguageTable,
   PublicResearchAreas,
 } from "@/components/public/researcher-cv-parts";
-import { WorkList } from "@/components/public/work-item";
+import { WorkCardList } from "@/components/public/profile/work-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { AppLocale } from "@/i18n/routing";
 import { publicApi } from "@/lib/public/api";
@@ -197,6 +197,7 @@ export default async function ResearcherPage({
           researcher: profile.slug,
           locale,
           type: activeType ?? undefined,
+          detail: true,
           page: page - 1,
           size: listSize,
         })
@@ -331,7 +332,7 @@ export default async function ResearcherPage({
                     title={t("noPublicationsYet")}
                   />
                 ) : (
-                  <WorkList works={works.items} />
+                  <WorkCardList works={works.items} locale={locale} />
                 )}
                 <Pagination
                   path={path}

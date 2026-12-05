@@ -235,7 +235,7 @@ function CvBody({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p className="max-w-2xl text-sm leading-6 text-muted">
           {loading ? t("loading") : t("summary", { count: total })}
-          {!loading && groups.length > 0 ? ` ${t("overviewHint")}` : null}
+          {onBehalf && !loading && groups.length > 0 ? ` ${t("overviewHint")}` : null}
         </p>
         <div className="flex shrink-0 flex-wrap gap-2">
           {inboxButton}
@@ -246,16 +246,20 @@ function CvBody({
 
       {error ? <Callout variant="danger">{problem(error)}</Callout> : null}
 
+      {/* the signed-in researcher reaches every record type from the sidebar tree; the type grid is for an admin
+          editing someone else's CV, whose sidebar has no such tree */}
       {loading ? (
-        <div className="grid items-start gap-4 lg:grid-cols-2" aria-busy="true">
-          <Skeleton className="h-64 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
+        onBehalf ? (
+          <div className="grid items-start gap-4 lg:grid-cols-2" aria-busy="true">
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-40 w-full" />
+          </div>
+        ) : null
       ) : groups.length === 0 ? (
         <div className="rounded-lg border border-border bg-surface">
           <EmptyState icon={BookOpenText} title={t("noTypesTitle")} description={t("noTypesBody")} />
         </div>
-      ) : (
+      ) : !onBehalf ? null : (
         // Masonry columns: groups differ a lot in length (21 publication types vs 1), so a grid would leave holes.
         <div className="gap-4 lg:columns-2">
           {groups.map((g) => {

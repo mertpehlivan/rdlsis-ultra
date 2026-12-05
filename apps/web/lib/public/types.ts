@@ -154,6 +154,23 @@ export interface ResearcherStats {
     aboveWorldAverage: number;
     known: number;
   };
+  /** Publication power graph: one point per dated public work. */
+  publicationPower: PowerPoint[];
+}
+
+/** Strongest index of a work on the power graph (SCIE = SCI / SCI-Expanded). */
+export type PowerIndex =
+  "SCIE" | "SSCI" | "AHCI" | "ESCI" | "SCOPUS" | "TRDIZIN";
+
+export interface PowerPoint {
+  publicId: string;
+  title: string | null;
+  year: number;
+  /** Journal quartile (JCR first), null when unknown. */
+  quartile: "Q1" | "Q2" | "Q3" | "Q4" | null;
+  index: PowerIndex | null;
+  /** Highest citation count among the sources. */
+  citations: number;
 }
 
 export interface PublicResearchArea {
@@ -212,6 +229,40 @@ export interface WorkRow {
   authors: string[];
   doi: string | null;
   updatedAt: Timestamp | null;
+  /** Card details; present only when the list was read with detail=true (profile publication cards). */
+  detail?: WorkDetail | null;
+}
+
+export interface WorkDetail {
+  typeCode: string | null;
+  abstract: LocalizedText | null;
+  volume: string | null;
+  issue: string | null;
+  pages: string | null;
+  language: string | null;
+  url: string | null;
+  openAccess: string | null;
+  openAccessLabel: string | null;
+  open: boolean;
+  keywords: string[];
+  sdgs: number[];
+  fwci: number | null;
+  citationPercentile: number | null;
+  authorCount: number | null;
+  international: boolean;
+  contributors: {
+    name: string;
+    corresponding: boolean | null;
+    researcherSlug: string | null;
+  }[];
+  indexes: { code: string; label: string | null }[];
+  quartiles: {
+    source: string;
+    quartile: string;
+    metricYear: number | null;
+  }[];
+  citations: { source: string; citations: number }[];
+  identifiers: { scheme: string; value: string }[];
 }
 
 export interface PublicAuthor {

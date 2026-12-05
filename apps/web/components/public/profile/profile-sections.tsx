@@ -13,10 +13,11 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getFormatter, getMessages, getTranslations } from "next-intl/server";
 import { AcademicAvatar } from "@/components/public/academic-avatar";
 import { schemeLabel } from "@/components/public/identifiers";
-import { WorkList } from "@/components/public/work-item";
+import { WorkCardList } from "./work-card";
 import { Callout } from "@/components/ui/callout";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Link } from "@/i18n/navigation";
@@ -37,6 +38,9 @@ import { sourceName, sourceShortName } from "@/lib/sources";
 import { cn } from "@/lib/utils";
 import { ProfileCard, StatTile } from "./profile-card";
 import { YearColumns } from "./profile-charts";
+import { PowerGraph } from "./power-graph";
+
+type PortalMessages = { portal: { profile: Record<string, unknown> } };
 import { profileTabHref } from "./profile-nav";
 
 /** Identifier chips coloured like the rdl-sis "academic profiles" box. */
@@ -173,6 +177,23 @@ export async function OverviewTab({
 
   return (
     <div className="flex flex-col gap-6">
+      {stats?.publicationPower?.length ? (
+        <ProfileCard
+          id="power-title"
+          title={tp("powerTitle")}
+          icon={TrendingUp}
+          action={
+            <span className="rounded-md bg-surface-2 px-2 py-1 text-[0.6875rem] text-muted">
+              {tp("powerBadge")}
+            </span>
+          }
+        >
+          {/* the graph is a client island: ship it only the profile strings it reads */}
+          <NextIntlClientProvider messages={{ portal: { profile: ((await getMessages()) as PortalMessages).portal.profile } }}>
+            <PowerGraph points={stats.publicationPower} />
+          </NextIntlClientProvider>
+        </ProfileCard>
+      ) : null}
       {bio ? (
         <ProfileCard id="bio-title" title={t("biography")} icon={UserRound}>
           <div lang={bio.lang} className="flex flex-col gap-3 leading-7">
@@ -316,7 +337,7 @@ export async function OverviewTab({
           <EmptyState icon={BookOpenText} title={t("noPublicationsYet")} />
         ) : (
           <>
-            <WorkList works={recent.items} />
+            <WorkCardList works={recent.items} locale={locale} />
             {recent.total > recent.items.length ? (
               <Link
                 href={profileTabHref(path, "publications")}

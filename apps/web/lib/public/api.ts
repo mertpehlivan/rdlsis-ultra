@@ -76,6 +76,8 @@ export interface PublicationQuery {
   yearTo?: number;
   type?: string;
   researcher?: string;
+  /** Include card details (indexes, quartiles, citations, …). */
+  detail?: boolean;
   unit?: string;
   locale: string;
   page?: number;

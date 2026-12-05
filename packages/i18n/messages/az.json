@@ -59,7 +59,7 @@
     "audit": "Audit jurnalı",
     "masterData": "Əsas məlumatlar",
     "integrations": "İnteqrasiyalar",
-    "cv": "Akademik CV",
+    "cv": "Profil",
     "inbox": "Daxil olanlar",
     "units": "Təşkilati struktur",
     "people": "Şəxslər",
@@ -1124,8 +1124,8 @@
     "restrictedBadge": "məhdud siyahı"
   },
   "cv": {
-    "title": "Akademik CV",
-    "description": "Nəşrləriniz, layihələriniz və digər elmi fəaliyyətiniz. Qeydlər təşkilatın forma təriflərinə uyğun daxil edilir; açıq profildə görünməsini özünüz müəyyən edirsiniz.",
+    "title": "Profil",
+    "description": "Fotoşəkliniz, iş təcrübəniz, dil biliyiniz və əlaqə məlumatlarınız. Nəşrləriniz, layihələriniz və digər elmi qeydləriniz soldakı menyudadır; açıq profildə nəyin görünəcəyini özünüz müəyyən edirsiniz.",
     "noPersonTitle": "Hesabınız şəxs qeydinə bağlı deyil",
     "noPersonBody": "CV və daxil olanlar bölməsi təşkilatın şəxs qeydinə bağlı hesablar üçündür. Hesabınızın şəxs qeydinə bağlanması üçün sistem administratorunuza müraciət edin.",
     "loading": "Qeydlər yüklənir…",
@@ -2220,7 +2220,27 @@
       "photoAlt": "{name} şəkli",
       "navRecords": "Akademik tərcümeyi-hal",
       "recordCount": "{count, plural, one {# qeyd} other {# qeyd}}",
-      "recordOngoing": "davam edir"
+      "recordOngoing": "davam edir",
+      "powerTitle": "Nəşr gücü qrafiki",
+      "powerBadge": "Zaman × Təsir × İstinad",
+      "powerNote": "Yuxarı sağdakı böyük dairələr ən yeni, yüksək təsirli (Q) və çox istinad alan nəşrləri göstərir.",
+      "powerOther": "Digər",
+      "powerYear": "İl",
+      "powerQuartile": "Təsir (Q)",
+      "powerIndex": "İndeks",
+      "powerCitations": "İstinad",
+      "powerCitationsCount": "{count, plural, one {# istinad} other {# istinad}}",
+      "powerSummary": "{count, plural, one {# nəşrin} other {# nəşrin}} il, kvartil və istinad sayına görə paylanması"
+    },
+    "card": {
+      "showAbstract": "Xülasəni göstər",
+      "fwci": "FWCI {value}",
+      "topPercent": "İstinadda ilk %{value}",
+      "international": "Beynəlxalq həmmüəlliflik",
+      "sdg": "DİM {n}",
+      "authorCount": "{count, plural, one {# müəllif} other {# müəllif}}",
+      "corresponding": "Məsul müəllif",
+      "citationsBySource": "Mənbələrə görə istinad"
     }
   },
   "publicsite": {

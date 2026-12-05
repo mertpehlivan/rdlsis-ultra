@@ -23,6 +23,9 @@ export const SOURCE_SHORT: Record<string, string> = {
   TRDIZIN: "TR Dizin",
   OPENALEX: "OpenAlex",
   CROSSREF: "Crossref",
+  JCR: "JCR",
+  SJR: "SJR",
+  SCOPUS_CITESCORE: "CiteScore",
 };
 
 export function sourceShortName(code: string | null | undefined): string {
@@ -36,5 +39,10 @@ export function sourceName(code: string | null | undefined): string {
 }
 
 /** Person-level indicators shown per source (never added up across sources). */
-export const PERSON_METRICS = ["h_index", "citations_total", "works_count", "i10"] as const;
+export const PERSON_METRICS = [
+  "h_index",
+  "citations_total",
+  "works_count",
+  "i10",
+] as const;
 export type PersonMetric = (typeof PERSON_METRICS)[number];
