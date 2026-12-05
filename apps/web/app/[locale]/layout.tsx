@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Inter, Merriweather } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { Providers } from "@/components/providers";
@@ -16,11 +16,12 @@ import "../globals.css";
 
 // latin-ext covers Turkish (ğ ı ş İ) and Azerbaijani (ə U+0259, ğ, ı, ş, ç, ö, ü).
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
-const serif = Source_Serif_4({
+// Headings use Merriweather, the serif of the previous system (rdl-sis), so the look carries over.
+const serif = Merriweather({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-source-serif",
+  variable: "--font-serif-heading",
   display: "swap",
-  weight: ["400", "600", "700"],
+  weight: ["400", "700", "900"],
 });
 
 /**

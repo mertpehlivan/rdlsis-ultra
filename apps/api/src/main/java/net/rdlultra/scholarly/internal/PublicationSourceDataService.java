@@ -48,7 +48,16 @@ class PublicationSourceDataService {
     static final List<String> ID_SCHEMES = List.of("wos", "scopus", "pmid", "openalex");
     static final List<String> CITATION_SOURCES = List.of("WOS", "SCOPUS", "TRDIZIN", "OPENALEX", "SCHOLAR");
     static final List<String> QUARTILE_SOURCES = List.of("JCR", "SJR", "SCOPUS_CITESCORE", "TRDIZIN");
-    static final List<String> SCALARS = List.of("indexes", "fwci", "citation_percentile", "author_count", "countries");
+    static final List<String> SCALARS = List.of("indexes", "fwci", "citation_percentile", "author_count", "countries",
+            "incentive_citations");
+    /**
+     * Citing-work categories of the academic incentive regulation (ATIF rows of its activity table): articles in
+     * SCI/SCI-Expanded/SSCI/AHCI journals, in field-index journals, in other international peer-reviewed journals, in
+     * ULAKBİM-indexed national peer-reviewed journals, and original scholarly books of recognised international or
+     * national publishers.
+     */
+    static final List<String> INCENTIVE_CATEGORIES = List.of("WOS_JOURNAL", "FIELD_INDEX_JOURNAL", "OTHER_INTL_JOURNAL",
+            "ULAKBIM_JOURNAL", "INTL_BOOK", "NATIONAL_BOOK");
 
     private static final TypeReference<HashMap<String, String>> PROV = new TypeReference<>() {
     };
@@ -67,10 +76,13 @@ class PublicationSourceDataService {
     record Quartile(String quartile, Integer metricYear, BigDecimal value) {
     }
 
-    /** One complete set of source values; maps are keyed by identifier scheme / database code. */
+    /**
+     * One complete set of source values; maps are keyed by identifier scheme / database code. {@code
+     * incentiveCitations}: citing year → incentive category → citations (entered by hand; MAW has no such breakdown).
+     */
     record SourceData(Map<String, String> identifiers, Map<String, Citation> citations, Map<String, Quartile> quartiles,
                       List<String> indexes, BigDecimal fwci, BigDecimal citationPercentile, Integer authorCount,
-                      List<String> countries) {
+                      List<String> countries, Map<Integer, Map<String, Integer>> incentiveCitations) {
     }
 
     /**
@@ -216,7 +228,7 @@ class PublicationSourceDataService {
         List<String> countries = s.countries() == null ? null
                 : new TreeSet<>(s.countries().stream().map(c -> c.strip().toUpperCase(Locale.ROOT)).toList()).stream().toList();
         return new SourceData(ids, citations, quartiles, indexes, strip(s.fwci()), strip(s.citationPercentile()),
-                s.authorCount(), countries == null || countries.isEmpty() ? null : countries);
+                s.authorCount(), countries == null || countries.isEmpty() ? null : countries, Map.of());
     }
 
     /** Remembers the MAW values of the latest sync (for "revert to source"). Runs inside the sync transaction. */
@@ -266,9 +278,14 @@ class PublicationSourceDataService {
                         rs.getArray(4) == null ? null : (String[]) rs.getArray(4).getArray()}, pubId);
         List<String> countries = scalars[3] == null ? null
                 : new TreeSet<>(List.of((String[]) scalars[3])).stream().toList();
+        Map<Integer, Map<String, Integer>> incentive = new TreeMap<>();
+        jdbc.query("select year, category, citations from publication_incentive_citation where publication_id = ?",
+                rs -> {
+                    incentive.computeIfAbsent(rs.getInt(1), y -> new TreeMap<>()).put(rs.getString(2), rs.getInt(3));
+                }, pubId);
         return new SourceData(ids, citations, quartiles, indexes, strip((BigDecimal) scalars[0]),
                 strip((BigDecimal) scalars[1]), scalars[2] == null ? null : ((Number) scalars[2]).intValue(),
-                countries == null || countries.isEmpty() ? null : countries);
+                countries == null || countries.isEmpty() ? null : countries, incentive);
     }
 
     SourceData snapshot(UUID pubId) {
@@ -346,6 +363,14 @@ class PublicationSourceDataService {
                     List<String> list = (List<String>) value;
                     jdbc.update("update publication set countries = ?::text[] where id = ?",
                             list == null ? null : "{" + String.join(",", list) + "}", id);
+                }
+                case "incentive_citations" -> {
+                    jdbc.update("delete from publication_incentive_citation where publication_id = ?", id);
+                    @SuppressWarnings("unchecked")
+                    Map<Integer, Map<String, Integer>> byYear = value == null ? Map.of() : (Map<Integer, Map<String, Integer>>) value;
+                    byYear.forEach((year, counts) -> counts.forEach((category, n) -> jdbc.update("""
+                            insert into publication_incentive_citation (publication_id, year, category, citations)
+                            values (?, ?, ?, ?)""", id, year.shortValue(), category, n)));
                 }
                 default -> throw new IllegalArgumentException(key);
             }
@@ -441,7 +466,39 @@ class PublicationSourceDataService {
             }
             countries = set.isEmpty() ? null : List.copyOf(set);
         }
-        return new SourceData(ids, citations, quartiles, indexes, fwci, percentile, authors, countries);
+        return new SourceData(ids, citations, quartiles, indexes, fwci, percentile, authors, countries,
+                incentive(in.incentiveCitations()));
+    }
+
+    /** Incentive citation counts: known categories, citing years up to next year, empty and zero counts dropped. */
+    private Map<Integer, Map<String, Integer>> incentive(Map<Integer, Map<String, Integer>> in) {
+        Map<Integer, Map<String, Integer>> out = new TreeMap<>();
+        if (in == null) {
+            return out;
+        }
+        int maxYear = java.time.LocalDate.now(clock).getYear() + 1;
+        in.forEach((year, counts) -> {
+            if (year == null || year < 1900 || year > maxYear) {
+                throw new DomainException.Invalid("invalid_citation_year", String.valueOf(year));
+            }
+            if (counts == null) {
+                return;
+            }
+            Map<String, Integer> kept = new TreeMap<>();
+            counts.forEach((category, n) -> {
+                if (!INCENTIVE_CATEGORIES.contains(category)) {
+                    throw new DomainException.Invalid("unknown_citation_category", String.valueOf(category));
+                }
+                Integer c = count(n);
+                if (c != null && c > 0) {
+                    kept.put(category, c);
+                }
+            });
+            if (!kept.isEmpty()) {
+                out.put(year, kept);
+            }
+        });
+        return out;
     }
 
     private static String identifier(String scheme, String raw) {
@@ -528,6 +585,8 @@ class PublicationSourceDataService {
             case "citation_percentile" -> d.citationPercentile();
             case "author_count" -> d.authorCount();
             case "countries" -> d.countries();
+            case "incentive_citations" -> d.incentiveCitations() == null || d.incentiveCitations().isEmpty() ? null
+                    : d.incentiveCitations();
             default -> null;
         };
     }

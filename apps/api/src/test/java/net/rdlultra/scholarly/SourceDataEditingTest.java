@@ -173,5 +173,27 @@ class SourceDataEditingTest {
         assertThat((Map<String, Object>) view.get("provenance")).doesNotContainKey("id.pmid");
         assertThat(jdbc.queryForObject("select count(*) from publication_identifier where publication_id = ? and scheme = 'pmid' and deleted_at is null",
                 Integer.class, work)).isZero();
+
+        // 8. citations by academic-incentive category (citing year → category), entered by hand, kept by a re-sync
+        Map<String, Object> incentive = new HashMap<>((Map<String, Object>) view.get("current"));
+        incentive.put("incentiveCitations", Map.of("2024", Map.of("WOS_JOURNAL", 3, "INTL_BOOK", 1, "ULAKBIM_JOURNAL", 0),
+                "2025", Map.of("FIELD_INDEX_JOURNAL", 2)));
+        long v8 = ((Number) view.get("version")).longValue();
+        Map<String, Object> wrongCategory = new HashMap<>(incentive);
+        wrongCategory.put("incentiveCitations", Map.of("2024", Map.of("PATENT", 1)));
+        owner.put(url, Map.of("version", v8, "data", wrongCategory)).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("unknown_citation_category"));
+        wrongCategory.put("incentiveCitations", Map.of("1800", Map.of("WOS_JOURNAL", 1)));
+        owner.put(url, Map.of("version", v8, "data", wrongCategory)).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("invalid_citation_year"));
+        view = json(owner.put(url, Map.of("version", v8, "data", incentive)).andExpect(status().isOk()));
+        assertThat((Map<String, Object>) view.get("provenance")).containsEntry("incentive_citations", "MANUAL");
+        assertThat((Map<String, Object>) ((Map<String, Object>) view.get("current")).get("incentiveCitations"))
+                .isEqualTo(Map.of("2024", Map.of("INTL_BOOK", 1, "WOS_JOURNAL", 3), "2025", Map.of("FIELD_INDEX_JOURNAL", 2)));
+        ingest.upsert(UUID.fromString(person), "core:journal_article", maw(mawId, "Editable source data " + n));
+        assertThat(jdbc.queryForList("""
+                select year || ':' || category || '=' || citations from publication_incentive_citation
+                where publication_id = ? order by 1""", String.class, work))
+                .containsExactly("2024:INTL_BOOK=1", "2024:WOS_JOURNAL=3", "2025:FIELD_INDEX_JOURNAL=2");
     }
 }

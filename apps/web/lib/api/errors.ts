@@ -186,6 +186,8 @@ export const PROBLEM_CODES = [
   "invalid_author_count",
   "invalid_country",
   "unknown_index",
+  "invalid_citation_year",
+  "unknown_citation_category",
   "validation_failed",
   "malformed_request",
   "not_found",

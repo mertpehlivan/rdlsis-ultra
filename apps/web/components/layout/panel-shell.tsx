@@ -49,6 +49,7 @@ import { NotificationBell } from "@/features/notifications/notification-bell";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { NavIcon, NavSection } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
+import { ON_BRAND_ACTIONS, ON_BRAND_LOGO } from "./brand";
 import { LocaleSwitcher } from "./locale-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -112,7 +113,7 @@ function SideNav({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () => vo
     <nav aria-label={t("panelNavigation")} className="flex flex-col gap-6 px-3 py-5">
       {nav.map((section) => (
         <div key={section.key} className="flex flex-col gap-1">
-          <p className="px-3 pb-1 text-xs font-semibold tracking-wider text-muted uppercase">{t(section.key)}</p>
+          <p className="px-3 pb-1 text-[0.6875rem] font-bold tracking-[0.08em] text-muted uppercase">{t(section.key)}</p>
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => {
               const Icon = ICONS[item.icon];
@@ -124,8 +125,10 @@ function SideNav({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () => vo
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
-                      active ? "bg-accent-soft font-medium text-accent" : "text-fg hover:bg-surface-2",
+                      "flex items-center gap-3 rounded-e-md border-s-[3px] px-3 py-2 text-sm transition-colors",
+                      active
+                        ? "border-accent bg-accent-soft font-semibold text-accent"
+                        : "border-transparent text-fg/80 hover:bg-surface-2 hover:text-fg",
                     )}
                   >
                     <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-muted")} aria-hidden="true" />
@@ -142,23 +145,24 @@ function SideNav({ nav, onNavigate }: { nav: NavSection[]; onNavigate?: () => vo
   );
 }
 
+/** Institution mark on the coloured bar at the top of the sidebar. */
 function SidebarBrand({ brand }: { brand: PanelShellProps["brand"] }) {
   return (
-    <Link href="/" className="flex min-w-0 items-center gap-3 rounded-md">
+    <Link href="/" className="flex min-w-0 items-center gap-3 rounded-md text-brand-fg">
       {brand.logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={brand.logoUrl} alt="" className="size-8 shrink-0 rounded-md object-contain" />
+        <img src={brand.logoUrl} alt="" className={cn("size-8 shrink-0 rounded-md object-contain", ON_BRAND_LOGO)} />
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-accent font-serif text-xs font-semibold text-accent-fg"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-fg/15 font-serif text-xs font-semibold"
         >
           {brand.monogram}
         </span>
       )}
       <span className="flex min-w-0 flex-col">
         <span className="truncate font-serif text-sm leading-tight font-semibold">{brand.name}</span>
-        <span className="truncate text-xs text-muted">{brand.tagline}</span>
+        <span className="truncate text-xs text-brand-fg/75">{brand.tagline}</span>
       </span>
     </Link>
   );
@@ -184,7 +188,7 @@ export function PanelShell({ nav, user, brand, banner, children }: PanelShellPro
       </a>
 
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-border bg-surface lg:flex">
-        <div className="flex h-16 items-center border-b border-border px-5">
+        <div className="flex h-16 items-center bg-brand px-5 [--accent:var(--brand-fg)]">
           <SidebarBrand brand={brand} />
         </div>
         <div className="flex-1 overflow-y-auto">
@@ -201,7 +205,12 @@ export function PanelShell({ nav, user, brand, banner, children }: PanelShellPro
             onCloseAutoFocus={drawerFocus.onCloseAutoFocus}
             className="fixed inset-y-0 start-0 z-50 flex w-72 max-w-[85vw] flex-col border-e border-border bg-surface shadow-overlay animate-slide-in-left lg:hidden"
           >
-            <div className="flex h-16 items-center justify-between gap-2 border-b border-border px-4">
+            <div
+              className={cn(
+                "flex h-16 items-center justify-between gap-2 bg-brand px-4 [--accent:var(--brand-fg)]",
+                ON_BRAND_ACTIONS,
+              )}
+            >
               <DialogPrimitive.Title className="sr-only">{t("panelNavigation")}</DialogPrimitive.Title>
               <SidebarBrand brand={brand} />
               <DialogPrimitive.Close asChild>
@@ -218,7 +227,14 @@ export function PanelShell({ nav, user, brand, banner, children }: PanelShellPro
       </DialogPrimitive.Root>
 
       <div className="flex min-h-dvh flex-col lg:ps-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-surface/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-surface/75 sm:px-6">
+        {/* Institution-coloured bar as in rdl-sis; it continues the sidebar's brand strip. */}
+        <header
+          className={cn(
+            "sticky top-0 z-20 flex h-16 items-center gap-2 bg-brand px-3 text-brand-fg shadow-card sm:px-6",
+            "[--accent:var(--brand-fg)]",
+            ON_BRAND_ACTIONS,
+          )}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -233,7 +249,7 @@ export function PanelShell({ nav, user, brand, banner, children }: PanelShellPro
           <div className="min-w-0 flex-1 lg:hidden">
             <p className="truncate font-serif text-sm font-semibold">{brand.name}</p>
           </div>
-          <div className="ms-auto flex items-center gap-1">
+          <div className={cn("ms-auto flex items-center gap-1", ON_BRAND_ACTIONS)}>
             <NotificationBell />
             <LocaleSwitcher compact />
             <ThemeToggle />

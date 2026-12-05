@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
+import { BANNER_PATTERN } from "@/components/public/profile/banner-pattern";
 import { AcademicAvatar } from "@/components/public/academic-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -116,58 +117,65 @@ export function ResearcherOverview({ personId, name, mfaEnabled }: { personId: U
 
   return (
     <div className="flex flex-col gap-6">
-      {/* who you are */}
-      <Card className="overflow-hidden">
-        <div className="flex flex-col gap-5 bg-gradient-to-br from-accent-soft via-surface to-surface p-6 sm:flex-row sm:items-center">
-          {!ready(cv) ? (
-            <Skeleton className="size-20 shrink-0 rounded-full" />
-          ) : profile?.photoVersion ? (
-            // eslint-disable-next-line @next/next/no-img-element -- API-served photo behind the session cookie
-            <img
-              src={cvApi.photoUrl(personId, profile.photoVersion)}
-              alt=""
-              className="size-20 shrink-0 rounded-full border-2 border-surface object-cover shadow-card"
-            />
-          ) : (
-            <AcademicAvatar className="size-20 border-2 border-surface shadow-card" />
-          )}
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="text-xs font-semibold tracking-wider text-accent uppercase">{t("eyebrow")}</p>
-            <h2 className="font-serif text-2xl leading-tight font-semibold">{name}</h2>
-            {checklist.length ? (
-              <div className="flex max-w-md flex-col gap-1.5">
-                <div className="flex items-center justify-between text-xs text-muted">
-                  <span>{t("completeness")}</span>
-                  <span className="font-semibold text-fg tabular-nums">{percent}%</span>
-                </div>
-                <div
-                  className="h-2 overflow-hidden rounded-full bg-surface-2"
-                  role="progressbar"
-                  aria-label={t("completeness")}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={percent}
-                >
-                  <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${percent}%` }} />
-                </div>
-              </div>
+      {/* who you are: institution-coloured banner like the public profile (rdl-sis) */}
+      <Card className="overflow-hidden border-0">
+        <div className="relative bg-brand text-brand-fg [--accent-fg:var(--brand)] [--accent:var(--brand-fg)]">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.05]"
+            style={{ backgroundImage: BANNER_PATTERN }}
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
+            {!ready(cv) ? (
+              <Skeleton className="size-20 shrink-0 rounded-full bg-brand-fg/15" />
+            ) : profile?.photoVersion ? (
+              // eslint-disable-next-line @next/next/no-img-element -- API-served photo behind the session cookie
+              <img
+                src={cvApi.photoUrl(personId, profile.photoVersion)}
+                alt=""
+                className="size-20 shrink-0 rounded-full border-2 border-brand-fg/25 object-cover shadow-overlay"
+              />
             ) : (
-              <Skeleton className="h-6 max-w-md" />
+              <AcademicAvatar className="size-20 border-2 border-brand-fg/25 bg-brand-fg/10 text-brand-fg/80 shadow-overlay" />
             )}
-          </div>
-          <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch">
-            <Button asChild>
-              <Link href={CV}>
-                <FilePlus2 aria-hidden="true" />
-                {t("addRecord")}
-              </Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/panel/me/stats">
-                <BarChart3 aria-hidden="true" />
-                {t("myStats")}
-              </Link>
-            </Button>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <p className="text-xs font-semibold tracking-wider text-brand-fg/70 uppercase">{t("eyebrow")}</p>
+              <h2 className="font-serif text-2xl leading-tight font-bold">{name}</h2>
+              {checklist.length ? (
+                <div className="flex max-w-md flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs text-brand-fg/75">
+                    <span>{t("completeness")}</span>
+                    <span className="font-semibold text-brand-fg tabular-nums">{percent}%</span>
+                  </div>
+                  <div
+                    className="h-2 overflow-hidden rounded-full bg-brand-fg/15"
+                    role="progressbar"
+                    aria-label={t("completeness")}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={percent}
+                  >
+                    <div className="h-full rounded-full bg-brand-fg transition-[width]" style={{ width: `${percent}%` }} />
+                  </div>
+                </div>
+              ) : (
+                <Skeleton className="h-6 max-w-md bg-brand-fg/15" />
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch">
+              <Button asChild>
+                <Link href={CV}>
+                  <FilePlus2 aria-hidden="true" />
+                  {t("addRecord")}
+                </Link>
+              </Button>
+              <Button asChild variant="secondary" className="border-brand-fg/30 bg-transparent text-brand-fg hover:bg-brand-fg/10">
+                <Link href="/panel/me/stats">
+                  <BarChart3 aria-hidden="true" />
+                  {t("myStats")}
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </Card>

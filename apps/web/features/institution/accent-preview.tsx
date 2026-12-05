@@ -3,7 +3,10 @@
 import { useTranslations } from "next-intl";
 import { accentPalette } from "@/lib/color";
 
-/** Live preview of the institution colour in both themes, after the AA contrast adjustment. */
+/**
+ * Live preview of the institution colour in both themes: the header bar in the colour as configured, then text,
+ * buttons and links in the AA-adjusted accent.
+ */
 export function AccentPreview({ color }: { color: string }) {
   const t = useTranslations("institutionForm");
   const p = accentPalette(color);
@@ -18,9 +21,15 @@ export function AccentPreview({ color }: { color: string }) {
         {themes.map((th) => (
           <div
             key={th.key}
-            className="flex flex-col gap-2 rounded-lg border p-4"
+            className="flex flex-col gap-2 overflow-hidden rounded-lg border p-4 pt-0"
             style={{ background: th.bg, color: th.fg, borderColor: th.border }}
           >
+            <span
+              className="-mx-4 mb-2 flex h-9 items-center px-4 font-serif text-sm font-semibold"
+              style={{ background: p.brand, color: p.brandFg }}
+            >
+              {t("previewBar")}
+            </span>
             <span className="text-xs font-semibold tracking-wider uppercase" style={{ color: th.muted }}>
               {th.label}
             </span>

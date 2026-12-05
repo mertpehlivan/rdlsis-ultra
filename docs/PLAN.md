@@ -424,6 +424,7 @@ Aşağıdaki K1–K18 önerileri kullanıcının "geliştir" talimatıyla onayla
 | K35 | Kişi profilleri varsayılan olarak **public değil** (açık rıza): yeni kişinin `publicProfile` değeri kurum ayarı `publicProfileDefault`'tan (kurulum varsayılanı false); mevcut kişiler değişmez. Public profilde iş geçmişi ve dil becerileri kişi açana kadar gizli, araştırma alanları açık. Ayrıntı: [analiz/guvenlik-incelemesi-2026-11-05.md](analiz/guvenlik-incelemesi-2026-11-05.md) M7 | 2026-12-04 |
 | K36 | `stats.level.named`, `stats.export.named`, `stats.class.s1` ayrıcalıklıdır (MFA'lı oturum); MFA'sız oturum istatistikte toplam düzeyde (T) kalır. Ayrıcalıklı hesapların MFA kaydı şifre + tek kullanımlık kayıt token'ı ister (e-posta, yönetici ya da kurulum). | 2026-12-04 |
 | K37 | Kurum geneli yönetim uçları (`audit.view`, `identity.users.manage`, iletişim, destek, ayarlar, referans, form, ingestion, public site, dönem dondurma) yalnız kurum geneli verilmiş yetkiyle açılır; rol atama hedef kapsamda `access.roles.manage` + "kendi yetkinden fazlasını veremezsin" kuralına bağlıdır (kurum geneli rol yöneticisi hariç). | 2026-12-04 |
+| K38 | MAW'dan gelen kaynak verileri (tanımlayıcılar, kaynak başına atıf, çeyrek dilimler, dizinler, FWCI, yüzdelik dilim, yazar sayısı, ülkeler) araştırmacı ya da adına yönetici tarafından düzeltilebilir veya elle girilebilir; elle girilen değer istatistikte sayılır, `field_provenance` ile işaretlenir, MAW eşitlemesi onu korur ve "kaynak değerine dön" son MAW değerini geri getirir. Akademik teşvik yönetmeliğinin atıf kategorileri (atıf yapan eserin türü × takvim yılı) ham veri olarak elle girilir; puan hesaplanmaz (K19 geçerli). | 2026-12-05 |
 
 ## 19. Doküman haritası
 
@@ -473,7 +474,7 @@ Aşağıdaki K1–K18 önerileri kullanıcının "geliştir" talimatıyla onayla
 | Bulgu | Çözüm |
 |---|---|
 | E2 kümesi (eski K2) MAW verisiyle ROR üzerinden kurulamaz | Ad ve alias eşleşmesi + admin onayı + kapsama oranı; MAW'a yapısal adres talebi (§11) |
-| Teşvik/doçentlik atıf maddeleri MAW verisiyle hesaplanamaz | Konu kapsam dışı (K19) |
+| Teşvik/doçentlik atıf maddeleri MAW verisiyle hesaplanamaz | Puan hesabı kapsam dışı (K19); teşvik atıf kategorileri ham veri olarak elle girilir (K38) |
 | `mevzuat.md` yoktu | F0 teslimatı; web doğrulaması sürüyor |
 | Faz bağımlılıkları çelişiyordu | Communication → F0; YÖKSİS içe aktarımı ve asgari MAW istemcisi → F1; göç çıkarımı → F0; F4.5 ve F6a/b/c eklendi |
 | Modulith sıra ve DLQ garantisi vermez | Durum tabanlı projeksiyon, kendi yeniden deneme/DLQ katmanı, olay birleştirme (§5.1) |

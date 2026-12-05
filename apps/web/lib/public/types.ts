@@ -78,6 +78,82 @@ export interface ResearcherProfile {
   languageSkills?: PublicLanguageSkill[];
   /** T4 fields of expertise; empty unless the researcher made the section public (M7). */
   researchAreas?: PublicResearchArea[];
+  /** CV record types (projects, awards, activities, …) the researcher has public records of, in menu order. */
+  recordTypes?: PublicRecordType[];
+}
+
+export interface PublicRecordType {
+  code: string;
+  name: string | null;
+  group: string;
+  groupName: string | null;
+  count: number;
+}
+
+/** One public CV record (GET /public/researchers/{slug}/records?type=…); codes already resolved to labels. */
+export interface PublicRecordRow {
+  publicId: string;
+  title: string | null;
+  subType: string | null;
+  role: string | null;
+  scope: string | null;
+  status: string | null;
+  institution: string | null;
+  funder: string | null;
+  grantor: string | null;
+  studentName: string | null;
+  academicYear: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  ongoing: boolean;
+  eventDate: string | null;
+}
+
+/** Statistics tab of a public profile (GET /public/researchers/{slug}/stats): public, approved works only. */
+export interface ResearcherStats {
+  summary: {
+    totalPublications: number;
+    firstYear: number | null;
+    lastYear: number | null;
+    activeYears: number;
+    avgPerYear: number;
+    mostProductiveYear: number | null;
+    mostProductiveCount: number;
+    totalCitations: number | null;
+    maxHIndex: number | null;
+  };
+  publicationsByYear: { year: number; count: number }[];
+  publicationsByType: { code: string; label: string; count: number }[];
+  topVenues: { name: string; count: number }[];
+  topCoAuthors: {
+    name: string;
+    slug: string | null;
+    photoUrl: string | null;
+    count: number;
+  }[];
+  sources: {
+    source: string;
+    hIndex: number | null;
+    i10: number | null;
+    citations: number | null;
+    documents: number | null;
+    asOf: Timestamp | null;
+  }[];
+  citationsByYear: { year: number; bySource: Record<string, number> }[];
+  openAccess: { open: number; known: number };
+  authorship: {
+    first: number;
+    last: number;
+    corresponding: number;
+    known: number;
+  };
+  international: { international: number; known: number };
+  fwci: {
+    mean: number | null;
+    median: number | null;
+    aboveWorldAverage: number;
+    known: number;
+  };
 }
 
 export interface PublicResearchArea {
@@ -244,7 +320,12 @@ export interface SitemapEntry {
 }
 
 export type CmsKind = "PAGE" | "HOME_BLOCK" | "FAQ" | "ANNOUNCEMENT";
-export const CMS_KINDS: readonly CmsKind[] = ["PAGE", "HOME_BLOCK", "FAQ", "ANNOUNCEMENT"];
+export const CMS_KINDS: readonly CmsKind[] = [
+  "PAGE",
+  "HOME_BLOCK",
+  "FAQ",
+  "ANNOUNCEMENT",
+];
 
 export interface CmsPage {
   id: string;

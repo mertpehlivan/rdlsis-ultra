@@ -24,15 +24,20 @@ class PublicController {
     private static final CacheControl SHORT = CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic();
 
     private final PublicReadService read;
+    private final PublicStatsService stats;
+    private final PublicRecordsService records;
     private final CmsService cms;
     private final net.rdlultra.shared.security.RateLimiter limiter;
     private final int searchesPerMinute;
     private final net.rdlultra.shared.security.InternalClientAddress clientAddress;
 
-    PublicController(PublicReadService read, CmsService cms, net.rdlultra.shared.security.RateLimiter limiter,
+    PublicController(PublicReadService read, PublicStatsService stats, PublicRecordsService records, CmsService cms,
+                     net.rdlultra.shared.security.RateLimiter limiter,
                      @org.springframework.beans.factory.annotation.Value("${app.publicsite.searches-per-minute:120}") int searchesPerMinute,
                      net.rdlultra.shared.security.InternalClientAddress clientAddress) {
         this.read = read;
+        this.stats = stats;
+        this.records = records;
         this.cms = cms;
         this.limiter = limiter;
         this.searchesPerMinute = searchesPerMinute;
@@ -69,7 +74,24 @@ class PublicController {
 
     @GetMapping("/researchers/{slug}")
     ResponseEntity<Map<String, Object>> researcher(@PathVariable String slug, @RequestParam(defaultValue = "tr") String locale) {
-        return ok(read.researcher(slug, locale));
+        Map<String, Object> profile = read.researcher(slug, locale);
+        profile.put("recordTypes", records.types(slug, locale));
+        return ok(profile);
+    }
+
+    /** One record type of a public profile's CV (projects, awards, activities, …): public, confirmed records only. */
+    @GetMapping("/researchers/{slug}/records")
+    ResponseEntity<PublicReadService.Page<PublicRecordsService.RecordRow>> researcherRecords(
+            @PathVariable String slug, @RequestParam String type, @RequestParam(defaultValue = "tr") String locale,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return ok(records.records(slug, type, locale, Math.max(page, 0), size(size)));
+    }
+
+    /** Statistics tab of a public profile: only the works the public publication list shows for the researcher. */
+    @GetMapping("/researchers/{slug}/stats")
+    ResponseEntity<PublicStatsService.ResearcherStats> researcherStats(@PathVariable String slug,
+                                                                      @RequestParam(defaultValue = "tr") String locale) {
+        return ok(stats.researcher(slug, locale));
     }
 
     @GetMapping("/publications")

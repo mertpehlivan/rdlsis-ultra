@@ -45,7 +45,7 @@ class PublicReadService {
                 + column + " ->> 'tr', " + column + " ->> 'en', " + column + " ->> 'az')";
     }
 
-    private static final String PUBLIC_PERSON = "p.deleted_at is null and p.status = 'ACTIVE' and p.public_profile";
+    static final String PUBLIC_PERSON ="p.deleted_at is null and p.status = 'ACTIVE' and p.public_profile";
 
     // ---------------------------------------------------------------- researchers
 

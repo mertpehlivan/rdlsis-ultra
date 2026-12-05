@@ -63,13 +63,16 @@ export interface AccentPalette {
   lightFg: string;
   dark: string;
   darkFg: string;
+  /** The configured colour as-is, for filled surfaces (header bar, profile banner) in both themes. */
+  brand: string;
+  brandFg: string;
 }
 
 export function accentPalette(primary: string | null | undefined): AccentPalette {
   const base = isHexColor(primary) ? primary.toLowerCase() : DEFAULT_ACCENT;
   const light = ensureContrast(base, LIGHT_BG, "#000000");
   const dark = ensureContrast(base, DARK_BG, "#ffffff");
-  return { light, lightFg: foregroundFor(light), dark, darkFg: foregroundFor(dark) };
+  return { light, lightFg: foregroundFor(light), dark, darkFg: foregroundFor(dark), brand: base, brandFg: foregroundFor(base) };
 }
 
 /** CSS custom properties consumed by app/globals.css. */
@@ -80,6 +83,8 @@ export function accentStyle(primary: string | null | undefined): Record<string, 
     "--accent-light-fg": p.lightFg,
     "--accent-dark": p.dark,
     "--accent-dark-fg": p.darkFg,
+    "--brand": p.brand,
+    "--brand-fg": p.brandFg,
   };
 }
 

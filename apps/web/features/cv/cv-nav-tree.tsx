@@ -64,7 +64,8 @@ export function CvNavTree({ cvHref, onNavigate }: { cvHref: string; onNavigate?:
                         aria-current={active ? "page" : undefined}
                         className={cn(
                           "block rounded-md px-2 py-1 text-[13px] leading-snug transition-colors",
-                          active ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-surface-2 hover:text-fg",
+                          // Selected type filled with the accent colour, as in the rdl-sis sidebar.
+                          active ? "bg-accent font-semibold text-accent-fg shadow-card" : "text-muted hover:bg-surface-2 hover:text-fg",
                         )}
                       >
                         {resolveText(type.name, locale) || type.code}

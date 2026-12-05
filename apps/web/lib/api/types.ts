@@ -812,6 +812,14 @@ export interface Publication {
 export type SourceIdScheme = "wos" | "scopus" | "pmid" | "openalex";
 export type SourceCitationKey = "WOS" | "SCOPUS" | "TRDIZIN" | "OPENALEX" | "SCHOLAR";
 export type SourceQuartileKey = "JCR" | "SJR" | "SCOPUS_CITESCORE" | "TRDIZIN";
+/** Citing-work categories of the academic incentive regulation (ATIF rows of its activity table). */
+export type IncentiveCitationCategory =
+  | "WOS_JOURNAL"
+  | "FIELD_INDEX_JOURNAL"
+  | "OTHER_INTL_JOURNAL"
+  | "ULAKBIM_JOURNAL"
+  | "INTL_BOOK"
+  | "NATIONAL_BOOK";
 
 export interface SourceCitation {
   citations: number | null;
@@ -836,6 +844,8 @@ export interface SourceData {
   citationPercentile: number | null;
   authorCount: number | null;
   countries: string[] | null;
+  /** Citing year ("2024") → incentive category → citations; entered by hand (MAW has no such breakdown). */
+  incentiveCitations: Record<string, Partial<Record<IncentiveCitationCategory, number>>> | null;
 }
 
 export interface SourceDataView {

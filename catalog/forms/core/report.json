@@ -228,9 +228,9 @@
           "az": "İndeksləşdiyi bazalar"
         },
         "help": {
-          "tr": "Yalnız kaynak veri tabanlarında görünmeyen dizin bilgisini beyan edin. Dergi çeyrek dilimleri (Q) girilmez; metrikler kaynak veri tabanlarından alınır.",
-          "en": "Declare only index coverage that the source databases do not show. Journal quartiles are not entered here; metrics are taken from the source databases.",
-          "az": "Yalnız mənbə bazalarında görünməyən indeks məlumatını bəyan edin. Jurnal kvartilləri burada daxil edilmir; metriklər mənbə bazalarından götürülür."
+          "tr": "Yalnız kaynak veri tabanlarında görünmeyen dizin bilgisini beyan edin. Dergi çeyrek dilimleri, atıf sayıları ve diğer metrikler aşağıdaki «Kaynak verileri» bölümünde düzeltilir ya da elle girilir.",
+          "en": "Declare only index coverage that the source databases do not show. Journal quartiles, citation counts and other metrics are corrected or entered by hand in the Source data section below.",
+          "az": "Yalnız mənbə bazalarında görünməyən indeks məlumatını bəyan edin. Jurnal kvartilləri, istinad sayları və digər metriklər aşağıdakı «Mənbə məlumatları» bölməsində düzəldilir və ya əl ilə daxil edilir."
         },
         "list": "index",
         "multiple": true,
